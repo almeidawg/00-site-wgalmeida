@@ -16,6 +16,14 @@ export function getConnectedClient() {
   if (!instance) instance = newConnectedClient();
   return instance;
 }
+// Session belongs to the mounted Studio, not the entire SPA.
+export function discardConnectedClient() { instance = undefined; }
+export async function verifyConnectedIdentity(expectedId) {
+  if (!expectedId) throw Error('AUTH_REQUIRED');
+  const result = await getConnectedClient().auth.getUser();
+  if (result.error || result.data?.user?.id !== expectedId || result.data.user.is_anonymous === true) throw Error('AUTH_REQUIRED');
+  return true;
+}
 export function getConnectedAccountFlow() {
   return createMoodboardAccountFlow({newClient:newConnectedClient});
 }
@@ -32,7 +40,7 @@ export async function callConnectedShare(action, payload = {}) {
     headers.Authorization = 'Bearer ' + data.session.access_token;
   }
   const r = await fetch('/api/moodboard-connected-share', { method: 'POST', headers, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', body: JSON.stringify({ action, ...payload }) });
-  if (!r.ok) throw Error(r.status === 404 ? 'NOT_FOUND' : r.status === 429 ? 'RATE_LIMITED' : 'SHARE_FAILED');
+  if (!r.ok) throw Error(r.status === 401 ? 'AUTH_REQUIRED' : r.status === 404 ? 'NOT_FOUND' : r.status === 429 ? 'RATE_LIMITED' : 'SHARE_FAILED');
   return r.json();
 }
 
@@ -40,7 +48,7 @@ async function uploadConnectedAsset(projectId, file) {
   const { data, error } = await getConnectedClient().auth.getSession();
   if (error || !data.session?.access_token) throw Error('AUTH_REQUIRED');
   const r = await fetch('/api/moodboard-connected-assets?' + new URLSearchParams({ projectId }), { method: 'POST', headers: { 'Content-Type': file.type, Authorization: 'Bearer ' + data.session.access_token }, body: file, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
-  if (!r.ok) throw Error(r.status === 413 ? 'INVALID_FILE_SIZE' : r.status === 422 || r.status === 415 ? 'INVALID_FILE_SIGNATURE' : r.status === 429 ? 'RATE_LIMITED' : 'UPLOAD_NOT_CONFIRMED');
+  if (!r.ok) throw Error(r.status === 401 ? 'AUTH_REQUIRED' : r.status === 413 ? 'INVALID_FILE_SIZE' : r.status === 422 || r.status === 415 ? 'INVALID_FILE_SIGNATURE' : r.status === 429 ? 'RATE_LIMITED' : 'UPLOAD_NOT_CONFIRMED');
   return r.json();
 }
 
@@ -48,6 +56,6 @@ async function deleteConnectedAsset(projectId,assetId) {
  const {data,error}=await getConnectedClient().auth.getSession();
  if(error||!data.session?.access_token)throw Error('AUTH_REQUIRED');
  const r=await fetch('/api/moodboard-connected-assets?'+new URLSearchParams({projectId,assetId}),{method:'DELETE',headers:{Authorization:'Bearer '+data.session.access_token},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
- if(!r.ok)throw Error(r.status===409?'ASSET_NOT_ELIGIBLE':r.status===429?'RATE_LIMITED':'CLEANUP_NOT_CONFIRMED');
+ if(!r.ok)throw Error(r.status===401?'AUTH_REQUIRED':r.status===409?'ASSET_NOT_ELIGIBLE':r.status===429?'RATE_LIMITED':'CLEANUP_NOT_CONFIRMED');
  return r.json();
 }

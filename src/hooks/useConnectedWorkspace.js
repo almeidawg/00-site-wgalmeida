@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getConnectedClient, getConnectedRepository, getConnectedAccountFlow, callConnectedShare, connectedEnabled } from '@/services/moodboardConnectedClient';
+import { getConnectedClient, getConnectedRepository, getConnectedAccountFlow, callConnectedShare, connectedEnabled, verifyConnectedIdentity, discardConnectedClient } from '@/services/moodboardConnectedClient';
 import { styleCatalog } from '@/utils/styleCatalog';
 
 const message = error => {
@@ -42,11 +42,19 @@ export function useConnectedWorkspace(workspace) {
  useEffect(() => { if (!workspace.connectedMode || !workspace.isModified) return undefined; const warn = event => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload',warn); return () => window.removeEventListener('beforeunload',warn); },[workspace.connectedMode,workspace.isModified]);
  const snapshot = () => ({ projectName: workspace.projectName, colors: workspace.colors, styles: workspace.styles, selectedMaterials: workspace.selectedMaterials, customImages: workspace.customImages });
  const refresh = async () => setProjects(await getConnectedRepository().listProjects());
- const run = async fn => {
+ const invalidateSession = () => { setReauthRequired(true);setLink('');setLibrary(null);setLibraryOpen(false);setPanel(true); };
+ useEffect(() => () => discardConnectedClient(), []);
+ const run = async (fn, guard = true) => {
   if (lock.current) return false; lock.current = true; setBusy(true); setStatus('');
-  try { await fn(); return true; } catch (e) { if(account&&(e?.code||e?.message)==='AUTH_REQUIRED'){setReauthRequired(true);setPanel(true);}setStatus(message(e)); return false; } finally { lock.current = false; setBusy(false); }
+  try { if (guard && account) { if (reauthRequired) throw Error('AUTH_REQUIRED'); await verifyConnectedIdentity(account.id); } await fn(); return true; } catch (e) { if(account&&(e?.code||e?.message)==='AUTH_REQUIRED')invalidateSession();setStatus(message(e)); return false; } finally { lock.current = false; setBusy(false); }
  };
  const confirmDiscard = () => !workspace.connectedMode || !workspace.isModified || window.confirm(t('moodboardConnected.discard'));
+ // Explicit Studio exit uses the same translated discard policy as leave/logout.
+ const guardExit = event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (lock.current || (workspace.connectedMode && !confirmDiscard())) { event.preventDefault(); return; }
+  if (workspace.connectedMode) {workspace.leaveConnected();setLink('');setLibrary(null);uploaded.current.clear();}
+ };
  const login = (email, password, signup) => run(async () => {
   if (!connectedEnabled) throw Error('CONNECTED_NOT_CONFIGURED');
   const client = getConnectedClient();
@@ -82,13 +90,13 @@ export function useConnectedWorkspace(workspace) {
   const v=await client.auth.getUser();
   if(v.error||v.data?.user?.id!==account.id||v.data.user.is_anonymous===true){await client.auth.signOut();throw Error('AUTH_REQUIRED');}
   setReauthRequired(false);setStatus('reauthOk');
- });
+ }, false);
  const logout = () => {
   if (!confirmDiscard()) return;
   return run(async () => {
    const {error}=await getConnectedClient().auth.signOut(); if(error) throw Error('LOGOUT_FAILED');
    workspace.leaveConnected(); setAccount(null);setAccountStep('login');setReauthRequired(false); setActive(null); setProjects([]); setLink(''); uploaded.current.clear();setLibrary(null);setLibraryOpen(false); setStatus('logoutOk');
-  });
+  }, false);
  };
  const create = (importDraft) => {
   if (workspace.connectedMode || !account) return;
@@ -146,7 +154,7 @@ export function useConnectedWorkspace(workspace) {
   setLibrary(rows);setStatus('libraryUpdated');
  });
  const attachAsset=asset=>{
-  if(lock.current||!active||!account||!workspace.connectedMode||workspace.isAutoComposing||!library?.some(a=>a.id===asset.id&&a.assetPath===asset.assetPath&&a.url===asset.url))return;
+  if(lock.current||reauthRequired||!active||!account||!workspace.connectedMode||workspace.isAutoComposing||!library?.some(a=>a.id===asset.id&&a.assetPath===asset.assetPath&&a.url===asset.url))return;
   if(workspace.customImages.some(a=>a.assetPath===asset.assetPath||a.id===asset.id)){setStatus('duplicate');return;}
   if(workspace.customImages.length>=12){setStatus('maxRefs');return;}
   if(!asset.url){setStatus('refreshFirst');return;}
@@ -174,5 +182,5 @@ export function useConnectedWorkspace(workspace) {
  });
  const statusKey=typeof status==='object'?status.key:status;
  const displayStatus=statusKey?t('moodboardConnected.'+(workspace.isModified&&['saved','savedPreviewFail','opened'].includes(statusKey)?'dirty':statusKey),{revision:status?.revision}):'';
- return {enabled:connectedEnabled,account,projects,active,busy,status:displayStatus,link,panel,setPanel,login,logout,accountStep,setAccountStep,confirmAccount,requestRecovery,resetAccount,reauthRequired,setReauthRequired,reauthenticate,create,open,leave,save,share,revoke,library,libraryOpen,refreshLibrary,attachAsset,removeLibraryAsset,attachedPaths:workspace.customImages.map(a=>a.assetPath).filter(Boolean),imageCount:workspace.customImages.length,composing:workspace.isAutoComposing};
+ return {guardExit,enabled:connectedEnabled,account,projects,active,busy,status:displayStatus,link,panel,setPanel,login,logout,accountStep,setAccountStep,confirmAccount,requestRecovery,resetAccount,reauthRequired,setReauthRequired:invalidateSession,reauthenticate,create,open,leave,save,share,revoke,library,libraryOpen,refreshLibrary,attachAsset,removeLibraryAsset,attachedPaths:workspace.customImages.map(a=>a.assetPath).filter(Boolean),imageCount:workspace.customImages.length,composing:workspace.isAutoComposing};
 }

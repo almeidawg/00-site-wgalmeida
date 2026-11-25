@@ -25,6 +25,7 @@ export default function ConnectedWorkspacePanel({connected,dirty}) {
     <p className="text-sm break-all">{t('moodboardConnected.account',{email:connected.account.email})}</p>
     {connected.reauthRequired?<form className="grid gap-2" onSubmit={async e=>{e.preventDefault();await connected.reauthenticate(password);clear()}}>
      <label className="grid gap-1 text-sm">{t('moodboardConnected.samePassword')}<input type="password" autoComplete="current-password" required minLength={8} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} className="min-h-11 rounded border border-white/20 bg-black p-2"/></label><button className={button} disabled={connected.busy}>{t('moodboardConnected.confirmSession')}</button></form>:<button className={button} type="button" disabled={connected.busy} onClick={()=>{clear();connected.setReauthRequired(true)}}>{t('moodboardConnected.reauth')}</button>}
+    {!connected.reauthRequired&&<>
     {!connected.active&&<><button className={button} type="button" disabled={connected.busy} onClick={()=>connected.create(false)}>{t('moodboardConnected.newProject')}</button><button className={button} type="button" disabled={connected.busy} onClick={()=>connected.create(true)}>{t('moodboardConnected.importDraft')}</button></>}
     <h3 className="mt-2 text-sm font-semibold">{t('moodboardConnected.myProjects')}</h3>
     {connected.projects.length===0&&<p className="text-sm text-slate-300">{t('moodboardConnected.noProjects')}</p>}
@@ -48,6 +49,8 @@ export default function ConnectedWorkspacePanel({connected,dirty}) {
      {dirty&&<p className="text-xs text-slate-300">{t('moodboardConnected.saveBeforeDelete')}</p>}
     </section>}
     {connected.link&&!dirty&&<label className="grid gap-1 text-sm">{t('moodboardConnected.privateLink')}<input readOnly value={connected.link} onFocus={e=>e.target.select()} className="min-h-11 w-full rounded border border-white/20 bg-black p-2"/></label>}
+    </>}
+    {connected.reauthRequired&&connected.active&&<button className={button} type="button" disabled={connected.busy} onClick={connected.leave}>{t('moodboardConnected.leave')}</button>}
     <button className={button} type="button" disabled={connected.busy} onClick={connected.logout}>{t('moodboardConnected.logout')}</button>
    </div>}
   </dialog>
