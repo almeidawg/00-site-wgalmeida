@@ -54,8 +54,9 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
       return;
     }
 
-    setLoading(true);
     const shareUrl = buildShareUrl();
+    if (!shareUrl) { setSubmitError('Não foi possível gerar um link completo do dossiê. Reduza o tamanho das referências.'); return; }
+    setLoading(true);
     const moodboardData = getMoodboardData();
     const stylesStr = moodboardData.styles.map(s => s.name).join(', ');
     
@@ -70,6 +71,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
       metadata: { projectName, shareUrl, styles: stylesStr }
     };
 
+    if (payload.message.length > 1800) { setLoading(false); setSubmitError('O dossiê excede o limite de envio. Reduza as referências ou utilize o compartilhamento manual.'); return; }
     try {
       // Envia para o pipeline de integração (Supabase / Email / Liz)
       const response = await fetch('/api/contact', {
@@ -78,8 +80,9 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
         body: JSON.stringify(payload)
       });
 
-      if (!response.ok) {
-        throw new Error(`Falha ao enviar dossiê (${response.status})`);
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.ok !== true || !['saved', 'duplicate'].includes(result.outcome) || typeof result.requestId !== 'string' || !result.requestId) {
+        throw new Error('Não foi possível confirmar o registro do dossiê.');
       }
 
       setStep('generating');
@@ -93,6 +96,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
 
   const handleWhatsAppDelivery = () => {
     const shareUrl = buildShareUrl();
+    if (!shareUrl) { setSubmitError('Link do dossiê indisponível.'); return; }
     const message = encodeURIComponent(`Olá Liz! Acabei de finalizar meu Dossiê no Moodboard Studio. \n\n📌 Projeto: ${projectName}\n🔗 Acessar meu Dossiê: ${shareUrl}\n\nMeu nome é ${formData.name}, gostaria de validar a viabilidade técnica deste projeto.`);
     window.open(`${COMPANY.whatsapp}?text=${message}`, '_blank', 'noopener,noreferrer');
     onClose();

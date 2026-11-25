@@ -17,7 +17,8 @@ const SOURCE_FILTERS = [
 const getSourceBadge = (source) => {
   if (!source) return { label: 'web', cls: 'bg-black/80 border-white/10 text-white/60' };
   const s = String(source).toLowerCase();
-  if (s.includes('leroy') || s === 'shopping') return { label: 'Leroy', cls: 'bg-green-500/90 border-green-400 text-white' };
+  if (s.includes('leroy')) return { label: 'Leroy', cls: 'bg-green-500/90 border-green-400 text-white' };
+  if (s === 'shopping') return { label: 'Shopping', cls: 'bg-black/80 border-white/10 text-white/80' };
   if (s === 'pinterest') return { label: 'Pinterest', cls: 'bg-red-500/90 border-red-400 text-white' };
   if (s === 'google') return { label: 'Google', cls: 'bg-blue-500/90 border-blue-400 text-white' };
   return { label: s, cls: 'bg-black/80 border-white/10 text-white/60' };
@@ -25,8 +26,7 @@ const getSourceBadge = (source) => {
 
 const isLeroyUrl = (img) =>
   String(img?.url || img?.thumb || '').includes('leroymerlin') ||
-  String(img?.source || '').includes('leroy') ||
-  img?.source === 'shopping';
+  String(img?.source || '').toLowerCase().includes('leroy');
 
 const getSearchPlaceholder = (activeSource, style) => {
   if (activeSource === 'leroy') return 'Buscar em Leroy Merlin...';
@@ -146,7 +146,7 @@ const MoodboardStepSearch = ({ mode, style, onAssetAdd }) => {
             value={query}
             onFocus={() => setIsFocused(true)}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-2xl text-[11px] text-slate-200 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-700"
+            className="min-h-11 w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-2xl text-[11px] text-slate-200 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-700"
           />
         </form>
 
@@ -224,6 +224,7 @@ const MoodboardStepSearch = ({ mode, style, onAssetAdd }) => {
                     thumb: img.thumb || img.url,
                     name: img.title || 'Referência',
                     price: img.price,
+                    priceKind: img.priceKind,
                     type: 'external',
                     source: img.source,
                     category: mode,

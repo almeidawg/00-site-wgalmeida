@@ -16,56 +16,19 @@ const PRESET_PALETTES = styleCatalog.reduce((acc, style) => {
   return acc;
 }, {});
 
-const ColorSwatch = ({ color, isSelected, onClick, onRemove, size = 'md' }) => {
-  const sizes = {
-    sm: 'w-7 h-7',
-    md: 'w-9 h-9',
-    lg: 'w-11 h-11',
-  };
-
-  return (
-    <motion.div
-      whileHover={{ scale: 1.1 }}
-      whileTap={{ scale: 0.95 }}
-      className={`${sizes[size]} rounded-full cursor-pointer relative shadow-lg border-2 shrink-0 ${
-        isSelected ? 'border-orange-500 shadow-orange-500/20' : 'border-white/10'
-      }`}
-      style={{ backgroundColor: color }}
-      role="button"
-      tabIndex={0}
-      aria-label={`Selecionar cor ${color}`}
-      aria-pressed={isSelected}
-      onClick={() => onClick(color)}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          onClick(color);
-        }
-      }}
-    >
-      {isSelected && (
-        <div className="absolute inset-0 flex items-center justify-center">
-          <Check className="w-4 h-4 text-white drop-shadow-lg" />
-        </div>
-      )}
-      {onRemove && (
-        <button
-          type="button"
-          aria-label={`Remover cor ${color}`}
-          title={`Remover cor ${color}`}
-          onClick={(e) => {
-            e.stopPropagation();
-            onRemove(color);
-          }}
-          className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center text-white hover:bg-red-600 shadow-md z-10"
-        >
-          <X className="w-2.5 h-2.5" />
-        </button>
-      )}
-    </motion.div>
-  );
-};
+const ColorSwatch = ({ color, isSelected, onClick, onRemove }) => (
+  <button
+    type="button"
+    className={`h-11 w-11 rounded-full relative shadow-lg border-2 shrink-0 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-wg-orange ${isSelected ? 'border-orange-500 shadow-orange-500/20' : 'border-white/10'}`}
+    style={{ backgroundColor: color }}
+    aria-label={onRemove ? `Remover cor ${color}` : `Selecionar cor ${color}`}
+    aria-pressed={onRemove ? undefined : isSelected}
+    title={onRemove ? `Remover cor ${color}` : `Selecionar cor ${color}`}
+    onClick={() => onRemove ? onRemove(color) : onClick(color)}
+  >
+    {onRemove ? <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white"><X size={14} /></span> : isSelected ? <Check className="w-4 h-4 text-white drop-shadow-lg" /> : null}
+  </button>
+);
 
 const ColorPicker = ({
   selectedColors,
@@ -94,7 +57,7 @@ const ColorPicker = ({
   };
 
   const handleAddCustomColor = () => {
-    if (!selectedColors.includes(customColor) && selectedColors.length < maxColors) {
+    if (/^#[0-9a-f]{6}$/i.test(customColor) && !selectedColors.some(c => c.toLowerCase() === customColor.toLowerCase()) && selectedColors.length < maxColors) {
       onColorsChange([...selectedColors, customColor]);
     }
   };
@@ -258,16 +221,16 @@ const ColorPicker = ({
           <input
             type="color"
             aria-label="Selecionar cor personalizada"
-            value={customColor}
+            value={/^#[0-9a-f]{6}$/i.test(customColor) ? customColor : '#000000'}
             onChange={(e) => setCustomColor(e.target.value)}
-            className="w-10 h-10 rounded-lg cursor-pointer bg-transparent border-none"
+            className="w-11 h-11 shrink-0 rounded-lg cursor-pointer bg-transparent border-none"
           />
           <input
             type="text"
             aria-label="Código hexadecimal da cor personalizada"
             value={customColor}
             onChange={(e) => setCustomColor(e.target.value)}
-            className="flex-1 bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-xs font-mono text-slate-400 focus:border-wg-orange outline-none transition-all"
+            className="min-h-11 min-w-0 flex-1 bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-xs font-mono text-slate-400 focus:border-wg-orange outline-none transition-all"
             placeholder="#000000"
           />
           <button
@@ -275,7 +238,7 @@ const ColorPicker = ({
             aria-label="Adicionar cor personalizada"
             title="Adicionar cor personalizada"
             onClick={handleAddCustomColor}
-            disabled={selectedColors.length >= maxColors}
+            disabled={selectedColors.length >= maxColors || !/^#[0-9a-f]{6}$/i.test(customColor)}
             className="flex min-h-11 min-w-11 items-center justify-center p-2 bg-wg-orange text-white rounded-lg hover:bg-[#de5423] transition-all disabled:opacity-30"
           >
             <Plus size={16} />

@@ -1623,7 +1623,26 @@
       "nextDecor": "下一步：软装装饰",
       "nextAssets": "下一步：素材库",
       "requestValidation": "申请专业技术审核",
-      "clearWorkspace": "清空工作区"
+      "clearWorkspace": "清空工作区",
+      "saveFailed": "无法确认保存成功。请保持此标签页打开并重试。",
+      "autoComposeFailed": "无法自动添加参考素材。请重试或手动选择。",
+      "shareManual": "请选择并复制此灵感板链接。局域网预览链接仅在本地网络中有效。",
+      "shareFailed": "无法生成完整链接。请缩小图片或等待持久化分享功能。",
+      "shareDismiss": "关闭链接",
+      "composeResults": {
+        "success": "已添加 {{count}} 个参考素材。",
+        "partial": "已添加 {{count}} 个参考素材，组合部分完成。",
+        "empty": "没有新的参考素材。",
+        "full": "已达到 12 个参考素材的上限。",
+        "busy": "正在组合。",
+        "error": "暂时无法组合。"
+      },
+      "referenceSubtotal": "参考价格小计",
+      "referenceBudgetNote": "{{pending}} 项未计算；{{reference}} 项价格未经核实。这不是施工报价。",
+      "quantity": "数量",
+      "pdfDownload": "下载 PDF",
+      "pdfExportSuccess": "PDF 已生成，可下载。",
+      "pdfExportError": "无法生成 PDF。"
     },
     "layout": {
       "finishesTab": "饰面",

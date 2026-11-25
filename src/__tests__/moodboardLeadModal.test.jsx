@@ -53,8 +53,17 @@ describe('MoodboardLeadModal submission safety', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument();
   });
 
-  it('moves to the generating state only after a successful HTTP response', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200 }));
+  it('rejects HTTP 200 without confirmed registration', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) }));
+    render(<MoodboardLeadModal isOpen onClose={vi.fn()} />);
+    fillForm();
+    fireEvent.click(screen.getByRole('button', { name: /Receber Dossiê Gratuito/i }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível');
+    expect(screen.queryByText('Gerando sua Experiência')).not.toBeInTheDocument();
+  });
+
+  it('moves to the generating state only after confirmed registration', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true, outcome: 'saved', requestId: 'qa-synthetic-request' }) }));
     render(<MoodboardLeadModal isOpen onClose={vi.fn()} />);
     fillForm();
 

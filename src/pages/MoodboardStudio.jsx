@@ -19,6 +19,8 @@ const StudioContent = () => {
   const [activeTab, setActiveTab] = useState('styles');
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
+  const [manualShareUrl, setManualShareUrl] = useState('');
+  const [composeResult, setComposeResult] = useState(null);
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
 
 
@@ -35,12 +37,13 @@ const StudioContent = () => {
     projectName,
     updateProjectName,
     saveMoodboard,
+    persistenceError,
     buildShareUrl,
     autoComposeMoodboard,
     isAutoComposing
   } = useMoodboard();
 
-  const { exportAsImage, isExporting } = useMoodboardExport();
+  const { exportAsImage, exportAsPDF, isExporting } = useMoodboardExport();
   const primaryStyleTitle = styles[0]?.title || styles[0]?.name || '';
 
   const [lizInsight, setLizInsight] = useState(() => t('moodboardCore.studio.welcome'));
@@ -49,8 +52,12 @@ const StudioContent = () => {
     setIsSaving(true);
     setSaveMessage('');
     try {
-      const savedAt = saveMoodboard();
-      setSaveMessage(t('moodboardCore.studio.savedAt', { time: new Intl.DateTimeFormat(i18n.language || 'pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(savedAt)) }));
+      const result = saveMoodboard();
+      if (result.ok) {
+        setSaveMessage(t('moodboardCore.studio.savedAt', { time: new Intl.DateTimeFormat(i18n.language || 'pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(result.updatedAt)) }));
+      } else {
+        setSaveMessage(t('moodboardCore.studio.saveFailed'));
+      }
     } finally {
       setIsSaving(false);
     }
@@ -61,19 +68,38 @@ const StudioContent = () => {
     setSaveMessage(ok ? t('moodboardCore.studio.imageExportSuccess') : t('moodboardCore.studio.imageExportError'));
   };
 
+  const handlePdf = async () => {
+    const ok = await exportAsPDF('moodboard-canvas');
+    setSaveMessage(t('moodboardCore.studio.' + (ok ? 'pdfExportSuccess' : 'pdfExportError')));
+  };
+
   const handleShare = async () => {
+    setManualShareUrl('');
     const shareUrl = buildShareUrl();
+    try {
+      const parsed = new URL(shareUrl, window.location.origin);
+      if (parsed.origin !== window.location.origin || !parsed.searchParams.get('v')) {
+        setSaveMessage(t('moodboardCore.studio.shareFailed'));
+        return;
+      }
+    } catch {
+      setSaveMessage(t('moodboardCore.studio.shareFailed'));
+      return;
+    }
     try {
       await navigator.clipboard.writeText(shareUrl);
       setSaveMessage(t('moodboardCore.studio.shareSuccess'));
     } catch {
-      setSaveMessage(t('moodboardCore.studio.shareFallback'));
+      setManualShareUrl(shareUrl);
+      setSaveMessage(t('moodboardCore.studio.shareManual'));
     }
   };
 
   const handleClear = () => {
     if (window.confirm(t('moodboardCore.studio.clearConfirm'))) {
       clearMoodboard();
+      setManualShareUrl('');
+      setComposeResult(null);
       setActiveTab('styles');
       setSaveMessage(t('moodboardCore.studio.clearDone'));
     }
@@ -85,8 +111,9 @@ const StudioContent = () => {
       return;
     }
     const styleEntry = styles[0];
-    await autoComposeMoodboard(styleEntry);
-    setLizInsight(t('moodboardCore.studio.autoComposed', { style: styleEntry.name }));
+    setComposeResult(null);
+    const result = await autoComposeMoodboard(styleEntry);
+    if (result.status !== 'cancelled') setComposeResult(result);
   };
 
   useEffect(() => {
@@ -127,25 +154,28 @@ const StudioContent = () => {
           selectedMaterials={selectedMaterials}
           studioMode={true}
           onDownload={handleDownload}
+          onDownloadPdf={handlePdf}
           onShare={handleShare}
           isExporting={isExporting}
         />}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={tab => { setComposeResult(null); setActiveTab(tab); }}
         projectName={projectName}
         onProjectNameChange={updateProjectName}
         onSave={handleSave}
         isSaving={isSaving}
-        saveMessage={saveMessage}
+        saveMessage={persistenceError ? t('moodboardCore.studio.saveFailed') : saveMessage}
+        manualShareUrl={manualShareUrl}
+        onDismissShare={() => setManualShareUrl('')}
         onClear={handleClear}
-        lizInsight={lizInsight}
+        lizInsight={composeResult ? t('moodboardCore.studio.composeResults.' + composeResult.status, { count: composeResult.added }) : lizInsight}
       >
          <div className="space-y-8">
             {activeTab === 'styles' && (
               <div className="space-y-6">
                 <StyleGrid
                   selectedStyles={styles}
-                  onStylesChange={updateStyles}
+                  onStylesChange={next => { setComposeResult(null); updateStyles(next); }}
                 />
 
                 {styles.length > 0 && (

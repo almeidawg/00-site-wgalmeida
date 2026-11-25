@@ -186,7 +186,7 @@ const persistContactOnce = async (fingerprint, payload, requestId) => {
     }
     const savedPayload = await response.json()
     const rpcResult = Array.isArray(savedPayload) ? savedPayload[0] : savedPayload
-    if (!rpcResult?.outcome) {
+    if (!['saved', 'duplicate'].includes(rpcResult?.outcome)) {
       const error = new Error('contact_persist_invalid_response')
       error.statusCode = 502
       throw error
@@ -288,6 +288,9 @@ export default async function handler(req, res) {
     const email = clean(body.email, 180).toLowerCase()
     const phone = clean(body.phone, 40)
     const subject = clean(body.subject, 160)
+    if (conversionContext === 'moodboard' && String(body.message || '').trim().length > 1800) {
+      return respondWithConversion(413, { error: 'Dossie excede o limite de envio.' }, { reason: 'payload_too_large' })
+    }
     const message = clean(body.message, 1800)
     const remoteip = getClientIp(req)
     const rateKey = `${remoteip || 'unknown'}:${email || 'no-email'}`

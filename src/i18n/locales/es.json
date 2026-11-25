@@ -1623,7 +1623,26 @@
       "nextDecor": "Siguiente: Decoración",
       "nextAssets": "Siguiente: Biblioteca",
       "requestValidation": "Solicitar revisión técnica",
-      "clearWorkspace": "Limpiar espacio de trabajo"
+      "clearWorkspace": "Limpiar espacio de trabajo",
+      "saveFailed": "No se pudo confirmar el guardado. Mantén esta pestaña abierta e inténtalo de nuevo.",
+      "autoComposeFailed": "No se pudieron añadir referencias automáticamente. Inténtalo de nuevo o selecciónalas manualmente.",
+      "shareManual": "Selecciona y copia el enlace. En la vista LAN solo funciona en la red local.",
+      "shareFailed": "No se pudo generar un enlace completo. Reduce el tamaño de las imágenes o espera al uso compartido persistente.",
+      "shareDismiss": "Cerrar enlace",
+      "composeResults": {
+        "success": "{{count}} referencias añadidas.",
+        "partial": "{{count}} referencias añadidas; composición parcial.",
+        "empty": "No hay referencias nuevas.",
+        "full": "Límite de 12 referencias alcanzado.",
+        "busy": "Composición en curso.",
+        "error": "No se pudo componer."
+      },
+      "referenceSubtotal": "Subtotal de referencias",
+      "referenceBudgetNote": "{{pending}} artículos sin cálculo; {{reference}} con precio no verificado. No es un presupuesto de obra.",
+      "quantity": "Cantidad",
+      "pdfDownload": "Descargar PDF",
+      "pdfExportSuccess": "PDF generado para descargar.",
+      "pdfExportError": "No se pudo generar el PDF."
     },
     "layout": {
       "finishesTab": "Acabados",

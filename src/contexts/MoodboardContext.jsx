@@ -1,12 +1,82 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { fetchRetailProducts } from '@/services/retailService';
 
 const MoodboardContext = createContext(null);
 
 const STORAGE_KEY = 'wg-moodboard-v3'; // Versão incrementada para nova estrutura de preços
 export const MAX_MOODBOARD_IMAGES = 12;
-const MAX_PERSISTED_IMAGES = MAX_MOODBOARD_IMAGES;
-let storageWarningShown = false;
+export const mergeMoodboardImages = (existing, incoming) => {
+  const images = [...existing];
+  const seen = new Set(existing.map(item => item.url || item.thumb).filter(Boolean));
+  let added = 0, duplicate = 0, skipped = 0;
+  for (const item of incoming) {
+    const url = item?.url || item?.thumb;
+    if (!url) { skipped++; continue; }
+    if (seen.has(url)) { duplicate++; continue; }
+    if (images.length >= MAX_MOODBOARD_IMAGES) { skipped++; continue; }
+    images.push({ ...item, url }); seen.add(url); added++;
+  }
+  return { images, added, duplicate, skipped };
+};
+
+export const MAX_SHARE_URL_LENGTH = 7500;
+export const isShareImageUrl = value => {
+  if (typeof value !== 'string' || !value) return false;
+  if (/^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(value)) return true;
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' || u.protocol === 'http:';
+  } catch { return false; }
+};
+export const createMoodboardShareUrl = (origin, data) => {
+  try {
+    if (data.images.length > MAX_MOODBOARD_IMAGES || data.images.some(item => !isShareImageUrl(item.url || item.thumb))) return '';
+    const payload = btoa(encodeURIComponent(JSON.stringify({
+      p: String(data.projectName || '').slice(0,120),
+      n: 'Visitante', c: data.colors, s: data.styles.map(s => s.slug || s.id),
+      m: data.materials,
+      i: data.images.map(img => ({ u: img.url || img.thumb, t: img.name || img.title || '',
+        p: img.price, q: img.quantity, k: img.priceKind, g: img.category, src: img.source }))
+    })));
+    const url = new URL('/moodboard/share', origin);
+    url.searchParams.set('v',payload);
+    return url.href.length <= MAX_SHARE_URL_LENGTH ? url.href : '';
+  } catch { return ''; }
+};
+export const decodeMoodboardShare = encoded => {
+  if (!encoded || encoded.length > MAX_SHARE_URL_LENGTH) return null;
+  try {
+    const d = JSON.parse(decodeURIComponent(atob(encoded)));
+    if (!d || typeof d !== 'object' || !Array.isArray(d.i) || d.i.length > MAX_MOODBOARD_IMAGES ||
+      !Array.isArray(d.c) || d.c.length > 10 || d.c.some(c => typeof c !== 'string' || !/^#[0-9a-f]{6}$/i.test(c)) ||
+      !Array.isArray(d.s) || d.s.length > 3 || d.s.some(s => typeof s !== 'string') ||
+      d.i.some(img => !img || !isShareImageUrl(img.u))) return null;
+    return { ...d, p: String(d.p || '').slice(0,120), n: String(d.n || 'Visitante').slice(0,120),
+      m: Array.isArray(d.m) ? d.m.filter(x => typeof x === 'string').slice(0,30) : [] };
+  } catch { return null; }
+};
+
+export const parseReferencePrice = (price) => {
+  if (typeof price === 'number') return Number.isFinite(price) && price >= 0 ? { cents: Math.round(price * 100), unit: 'un' } : null;
+  const match = String(price || '').trim().match(/^(?:R\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{2}))?(?:\s*\/\s*(m²|m2|m³|m3|m|un|unidade|kg|l))?$/i);
+  if (!match) return null;
+  const cents = Number(match[1].replace(/\./g, '')) * 100 + Number(match[2] || 0);
+  const unit = (match[3] || 'un').toLowerCase().replace('m2','m²').replace('m3','m³').replace('unidade','un');
+  return Number.isSafeInteger(cents) ? { cents, unit } : null;
+};
+export const estimateMoodboardBudget = (items = []) => {
+  let cents = 0, included = 0, pending = 0, reference = 0;
+  for (const item of items) {
+    if (!item || item.price == null || item.price === '') continue;
+    const parsed = parseReferencePrice(item.price);
+    const quantity = item.quantity == null || item.quantity === '' ? NaN : Number(item.quantity);
+    if (!parsed || !Number.isFinite(quantity) || quantity <= 0 || quantity > 100000 || (parsed.unit === 'un' && !Number.isInteger(quantity))) { pending++; continue; }
+    const line = Math.round(parsed.cents * quantity);
+    if (!Number.isSafeInteger(line) || !Number.isSafeInteger(cents + line)) { pending++; continue; }
+    cents += line; included++; if (item.priceKind !== 'verified') reference++;
+  }
+  return { total: cents / 100, included, pending, reference };
+};
 
 const isQuotaExceededError = (error) =>
   error?.name === 'QuotaExceededError' ||
@@ -52,39 +122,17 @@ const normalizeMoodboardForStorage = (data) => ({
   styles: (data.styles || []).map(stripStyleForStorage),
 });
 
-const persistMoodboardData = (data) => {
-  const storageData = normalizeMoodboardForStorage(data);
+export const persistMoodboardData = (data, storage) => {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(storageData));
-    return;
-  } catch (error) {
-    if (!isQuotaExceededError(error)) throw error;
-  }
-
-  const compactData = {
-    ...storageData,
-    customImages: (data.customImages || [])
-      .slice(-MAX_PERSISTED_IMAGES)
-      .map(stripImageForStorage),
-    storageCompacted: true,
-  };
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(compactData));
-  } catch (error) {
-    if (!isQuotaExceededError(error)) throw error;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        ...compactData,
-        customImages: [],
-        storageCompacted: true,
-      }));
-    } catch {
-      if (!storageWarningShown) {
-        console.warn('[Moodboard] Persistencia local indisponivel; mantendo estado apenas na sessao atual.');
-        storageWarningShown = true;
-      }
+    storage = storage ?? globalThis.localStorage;
+    const serialized = JSON.stringify(normalizeMoodboardForStorage(data));
+    storage.setItem(STORAGE_KEY, serialized);
+    if (storage.getItem(STORAGE_KEY) !== serialized) {
+      return { ok: false, reason: 'verification' };
     }
+    return { ok: true, updatedAt: data.updatedAt };
+  } catch (error) {
+    return { ok: false, reason: isQuotaExceededError(error) ? 'quota' : 'unavailable' };
   }
 };
 
@@ -92,52 +140,39 @@ export const MoodboardProvider = ({ children }) => {
   const [colors, setColors] = useState([]);
   const [styles, setStyles] = useState([]);
   const [customImages, setCustomImages] = useState([]);
+  const imagesRef = useRef([]);
+  const composeGeneration = useRef(0);
+  const composingRef = useRef(false);
+  const replaceImages = useCallback((next) => {
+    imagesRef.current = next;
+    setCustomImages(next);
+  }, []);
   const [selectedMaterials, setSelectedMaterials] = useState([]);
   const [projectName, setProjectName] = useState('Meu Novo Refúgio');
   const [isModified, setIsModified] = useState(false);
+  const [persistenceError, setPersistenceError] = useState(null);
   const [isAutoComposing, setIsAutoComposing] = useState(false);
 
   // --- INTELIGÊNCIA FINANCEIRA: Cálculo de Orçamento ---
-  const totalBudget = useMemo(() => {
-    if (!customImages || customImages.length === 0) return 0;
-
-    return customImages.reduce((sum, image) => {
-      if (!image?.price) return sum;
-      const cleanPrice = String(image.price)
-        .replaceAll('R$', '')
-        .replaceAll('.', '')
-        .replace(',', '.')
-        .split('/')[0]
-        .trim();
-      const numericValue = Number.parseFloat(cleanPrice);
-      return Number.isNaN(numericValue) ? sum : sum + numericValue;
-    }, 0);
-  }, [customImages]);
-
-  const budgetTier = useMemo(() => {
-    if (totalBudget === 0) return null;
-    if (totalBudget < 5000) return { label: 'Essential', color: '#10b981', desc: 'Soluções otimizadas de alto impacto visual.' };
-    if (totalBudget < 25000) return { label: 'Premium', color: '#3b82f6', desc: 'Materiais nobres e curadoria de design assinado.' };
-    return { label: 'Luxury', color: '#8b5e3c', desc: 'Exclusividade absoluta e acabamentos de alto padrão.' };
-  }, [totalBudget]);
+  const budget = useMemo(() => estimateMoodboardBudget(customImages), [customImages]);
+  const totalBudget = budget.total;
+  const budgetTier = null; // A subtotal of references is not a project investment tier.
 
   // --- PERSISTÊNCIA ---
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        const data = JSON.parse(saved);
-        setColors(Array.isArray(data.colors) ? data.colors : []);
-        setStyles(Array.isArray(data.styles) ? data.styles : []);
-        setCustomImages(Array.isArray(data.customImages) ? data.customImages : []);
-        setSelectedMaterials(Array.isArray(data.selectedMaterials) ? data.selectedMaterials : []);
-        if (data.projectName) setProjectName(data.projectName);
-      } catch (error) {
-        console.warn('[Moodboard] Dados locais inválidos foram descartados.', error);
-        localStorage.removeItem(STORAGE_KEY);
-      }
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      const data = JSON.parse(saved);
+      setColors(Array.isArray(data.colors) ? data.colors : []);
+      setStyles(Array.isArray(data.styles) ? data.styles : []);
+      replaceImages(Array.isArray(data.customImages) ? data.customImages.slice(0, MAX_MOODBOARD_IMAGES) : []);
+      setSelectedMaterials(Array.isArray(data.selectedMaterials) ? data.selectedMaterials : []);
+      if (data.projectName) setProjectName(data.projectName);
+    } catch {
+      setPersistenceError('unavailable');
     }
-  }, []);
+  }, [replaceImages]);
 
   useEffect(() => {
     if (isModified) {
@@ -145,42 +180,54 @@ export const MoodboardProvider = ({ children }) => {
         colors, styles, customImages, selectedMaterials, projectName,
         updatedAt: new Date().toISOString()
       };
-      persistMoodboardData(data);
+      const result = persistMoodboardData(data);
+      setPersistenceError(result.ok ? null : result.reason);
     }
   }, [colors, styles, customImages, selectedMaterials, projectName, isModified]);
 
   // --- AUTOMATION: Auto-Compose ---
   const autoComposeMoodboard = useCallback(async (styleEntry) => {
-    if (!styleEntry) return;
+    if (!styleEntry || composingRef.current) return { status: 'busy', added: 0 };
+    if (imagesRef.current.length >= MAX_MOODBOARD_IMAGES) return { status: 'full', added: 0 };
+    composingRef.current = true;
     setIsAutoComposing(true);
-    setIsModified(true);
-
+    const generation = ++composeGeneration.current;
     try {
-      const [finishes, decor] = await Promise.all([
-        fetchRetailProducts({ style: styleEntry.title, category: 'finishes' }),
-        fetchRetailProducts({ style: styleEntry.title, category: 'decor' })
-      ]);
-
-      const topItems = [...(finishes || []).slice(0, 2).map(item => ({ ...item, category: 'finishes' })), ...(decor || []).slice(0, 2).map(item => ({ ...item, category: 'decor' }))].map((item, idx) => ({
-        id: `auto-${item.id}-${Date.now()}-${idx}`,
-        url: item.url || item.thumb,
-        thumb: item.thumb,
-        name: item.title,
-        price: item.price,
-        source: item.source || 'shopping',
-        type: 'external',
-        category: item.category
-      }));
-
-      setCustomImages(prev => [...(prev || []), ...topItems.filter(item => !prev.some(old => old.url === item.url && old.category === item.category))].slice(0, MAX_MOODBOARD_IMAGES));
-      return topItems.length > 0;
-    } catch (e) {
-      console.error('Falha na composição autônoma:', e);
-      return false;
+      const categories = ['finishes', 'decor'];
+      const outcomes = await Promise.allSettled(categories.map(category =>
+        fetchRetailProducts({ style: styleEntry.title || styleEntry.name, category })));
+      if (generation !== composeGeneration.current) return { status: 'cancelled', added: 0 };
+      const candidates = outcomes.flatMap((result, index) =>
+        result.status === 'fulfilled' && Array.isArray(result.value)
+          ? result.value.filter(item => item?.url || item?.thumb).map((item, idx) => ({
+              id: `auto-${categories[index]}-${item.id || idx}-${generation}`,
+              url: item.url || item.thumb, thumb: item.thumb, name: item.title,
+              price: item.price, priceKind: item.priceKind, source: item.source || 'shopping',
+              type: 'external', category: categories[index]
+            })) : []);
+      const seen = new Set(imagesRef.current.map(item => item.url || item.thumb));
+      const selected = [];
+      for (const category of categories) {
+        let n = 0;
+        for (const item of candidates.filter(item => item.category === category)) {
+          if (n >= 2) break;
+          if (seen.has(item.url)) continue;
+          seen.add(item.url); selected.push(item); n++;
+        }
+      }
+      const merged = mergeMoodboardImages(imagesRef.current, selected);
+      if (merged.added) {
+        replaceImages(merged.images); setIsModified(true);
+      }
+      const partial = merged.added < 4;
+      return { status: merged.added ? (partial ? 'partial' : 'success') : 'empty', added: merged.added };
+    } catch {
+      return { status: 'error', added: 0 };
     } finally {
+      composingRef.current = false;
       setIsAutoComposing(false);
     }
-  }, []);
+  }, [replaceImages]);
 
   // --- HANDLERS ---
   const updateColors = useCallback((newColors) => {
@@ -195,6 +242,7 @@ export const MoodboardProvider = ({ children }) => {
 
   const updateStyles = useCallback((newStyles) => {
     const safeStyles = Array.isArray(newStyles) ? newStyles : [];
+    composeGeneration.current++;
     setStyles(safeStyles);
     setIsModified(true);
 
@@ -217,14 +265,19 @@ export const MoodboardProvider = ({ children }) => {
   const addCustomImages = useCallback((images) => {
     if (!images) return;
     const imagesArray = Array.isArray(images) ? images : [images];
-    setCustomImages((prev) => [...(prev || []), ...imagesArray.filter(item => !prev.some(old => old.url === item.url && old.category === item.category))].slice(0, MAX_MOODBOARD_IMAGES));
+    const merged = mergeMoodboardImages(imagesRef.current, imagesArray);
+    if (merged.added) { replaceImages(merged.images); setIsModified(true); }
+  }, [replaceImages]);
+
+  const updateImageQuantity = useCallback((id, quantity) => {
+    replaceImages(imagesRef.current.map(item => item.id === id ? { ...item, quantity } : item));
     setIsModified(true);
-  }, []);
+  }, [replaceImages]);
 
   const removeCustomImage = useCallback((image) => {
-    setCustomImages((prev) => prev.filter((img) => img.id !== image.id));
+    replaceImages(imagesRef.current.filter(img => img.id !== image.id));
     setIsModified(true);
-  }, []);
+  }, [replaceImages]);
 
   const updateProjectName = useCallback((name) => {
     setProjectName(String(name || '').slice(0, 120));
@@ -232,46 +285,35 @@ export const MoodboardProvider = ({ children }) => {
   }, []);
 
   const clearMoodboard = useCallback(() => {
-    setColors([]); setStyles([]); setCustomImages([]); setSelectedMaterials([]);
+    composeGeneration.current++;
+    setColors([]); setStyles([]); replaceImages([]); setSelectedMaterials([]);
     setProjectName('Meu Novo Refúgio');
     localStorage.removeItem(STORAGE_KEY);
+    setPersistenceError(null);
     setIsModified(false);
-  }, []);
+  }, [replaceImages]);
 
   const saveMoodboard = useCallback(() => {
     const updatedAt = new Date().toISOString();
-    persistMoodboardData({ colors, styles, customImages, selectedMaterials, projectName, updatedAt });
-    setIsModified(false);
-    return updatedAt;
+    const result = persistMoodboardData({ colors, styles, customImages, selectedMaterials, projectName, updatedAt });
+    setPersistenceError(result.ok ? null : result.reason);
+    if (result.ok) setIsModified(false);
+    return result;
   }, [colors, styles, customImages, selectedMaterials, projectName]);
 
   const getMoodboardData = useCallback(() => ({
     projectName,
     colors,
     styles,
-    customImages: customImages.slice(0, 8),
+    customImages: customImages.slice(0, MAX_MOODBOARD_IMAGES),
     totalBudget,
     budgetTier,
-  }), [projectName, colors, styles, customImages, totalBudget, budgetTier]);
+    budget,
+  }), [projectName, colors, styles, customImages, totalBudget, budgetTier, budget]);
 
-  const buildShareUrl = useCallback(({ clientName } = {}) => {
-    try {
-      const payload = btoa(encodeURIComponent(JSON.stringify({
-        p: projectName,
-        n: clientName || 'Visitante',
-        c: colors,
-        s: styles.map(s => s.slug || s.id),
-        i: customImages.slice(0, 8).map(img => ({
-          u: img.url || img.thumb || '',
-          t: img.name || img.title || '',
-        })),
-      })));
-      return `${window.location.origin}/moodboard/share?v=${payload}`;
-    } catch (error) {
-      console.warn('[Moodboard] Não foi possível gerar o link compartilhável.', error);
-      return `${window.location.origin}/moodboard/share`;
-    }
-  }, [projectName, colors, styles, customImages]);
+  const buildShareUrl = useCallback(() => createMoodboardShareUrl(window.location.origin, {
+    projectName, colors, styles, materials: selectedMaterials, images: customImages
+  }), [projectName, colors, styles, selectedMaterials, customImages]);
 
   const hasContent = useMemo(
     () => colors.length > 0 || styles.length > 0 || customImages.length > 0,
@@ -280,17 +322,17 @@ export const MoodboardProvider = ({ children }) => {
 
   const value = useMemo(() => ({
     colors, styles, customImages, selectedMaterials, projectName,
-    totalBudget, budgetTier, hasContent,
-    isModified, isAutoComposing,
+    totalBudget, budgetTier, budget, hasContent,
+    isModified, isAutoComposing, persistenceError,
     setProjectName: updateProjectName, updateProjectName, updateColors, updateStyles,
-    updateMaterials, addCustomImages, removeCustomImage,
+    updateMaterials, addCustomImages, removeCustomImage, updateImageQuantity,
     clearMoodboard, saveMoodboard, autoComposeMoodboard,
     getMoodboardData, buildShareUrl,
   }), [
     colors, styles, customImages, selectedMaterials, projectName,
-    totalBudget, budgetTier, hasContent, isModified, isAutoComposing,
+    totalBudget, budgetTier, budget, hasContent, isModified, isAutoComposing, persistenceError,
     updateProjectName, updateColors, updateStyles, updateMaterials,
-    addCustomImages, removeCustomImage, clearMoodboard, saveMoodboard,
+    addCustomImages, removeCustomImage, updateImageQuantity, clearMoodboard, saveMoodboard,
     autoComposeMoodboard, getMoodboardData, buildShareUrl,
   ]);
 

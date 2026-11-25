@@ -1623,7 +1623,26 @@
       "nextDecor": "Suivant : décoration",
       "nextAssets": "Suivant : bibliothèque",
       "requestValidation": "Demander une validation technique",
-      "clearWorkspace": "Effacer l'espace de travail"
+      "clearWorkspace": "Effacer l'espace de travail",
+      "saveFailed": "Impossible de confirmer l’enregistrement. Gardez cet onglet ouvert et réessayez.",
+      "autoComposeFailed": "Impossible d’ajouter automatiquement des références. Réessayez ou sélectionnez-les manuellement.",
+      "shareManual": "Sélectionnez et copiez le lien. En prévisualisation LAN, il fonctionne uniquement sur le réseau local.",
+      "shareFailed": "Impossible de générer un lien complet. Réduisez la taille des images ou attendez le partage persistant.",
+      "shareDismiss": "Fermer le lien",
+      "composeResults": {
+        "success": "{{count}} références ajoutées.",
+        "partial": "{{count}} références ajoutées ; composition partielle.",
+        "empty": "Aucune nouvelle référence disponible.",
+        "full": "Limite de 12 références atteinte.",
+        "busy": "Composition en cours.",
+        "error": "Composition impossible."
+      },
+      "referenceSubtotal": "Sous-total des références",
+      "referenceBudgetNote": "{{pending}} articles non calculés ; {{reference}} aux prix non vérifiés. Ce n’est pas un devis de travaux.",
+      "quantity": "Quantité",
+      "pdfDownload": "Télécharger le PDF",
+      "pdfExportSuccess": "PDF généré pour le téléchargement.",
+      "pdfExportError": "Impossible de générer le PDF."
     },
     "layout": {
       "finishesTab": "Finitions",

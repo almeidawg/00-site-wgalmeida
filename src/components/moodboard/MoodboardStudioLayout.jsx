@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import MoodboardSelectionSummary from './MoodboardSelectionSummary';
 import LanguageSelector from '@/components/LanguageSelector';
 
-const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, projectName, onProjectNameChange, onSave, isSaving, saveMessage, onClear, lizInsight }) => {
+const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, projectName, onProjectNameChange, onSave, isSaving, saveMessage, manualShareUrl, onDismissShare, onClear, lizInsight }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const panelRef = useRef(null);
@@ -54,7 +54,7 @@ const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, proje
             <span className="block text-[10px] font-bold uppercase tracking-widest text-white">Moodboard Studio</span>
             <input type="text" value={projectName} onChange={(e) => onProjectNameChange(e.target.value)}
               placeholder={t('moodboardPage.studio.projectNamePlaceholder')} aria-label={t('moodboardCore.layout.projectName')}
-              maxLength={120} className="w-full max-w-sm bg-transparent border-0 p-0 text-sm text-white outline-none focus:ring-1 focus:ring-wg-orange" />
+              maxLength={120} className="min-h-11 w-full max-w-sm bg-transparent border-0 p-0 text-sm text-white outline-none focus:ring-1 focus:ring-wg-orange" />
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -67,6 +67,13 @@ const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, proje
           <Link to="/" aria-label={t('moodboardCore.layout.exitStudio')} className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-slate-300 hover:bg-white/10"><X size={20} /></Link>
         </div>
         {saveMessage && <p role="status" aria-live="polite" className="w-full text-xs text-slate-200">{saveMessage}</p>}
+        {manualShareUrl && <div className="flex w-full min-w-0 flex-wrap items-center gap-2 rounded-lg border border-white/15 p-2">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-slate-300">
+            {t('moodboardCore.studio.shareManual')}
+            <input readOnly value={manualShareUrl} onFocus={e => e.currentTarget.select()} className="min-h-11 w-full min-w-0 rounded border border-white/20 bg-transparent px-2 text-sm text-white" />
+          </label>
+          <button type="button" onClick={onDismissShare} aria-label={t('moodboardCore.studio.shareDismiss')} className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15"><X size={18}/></button>
+        </div>}
       </header>
       <div className="flex shrink-0 gap-2 border-b border-white/10 px-3 py-2 lg:hidden">
         <button type="button" aria-pressed={sidebarOpen} onClick={() => setSidebarOpen(true)} className={cn('min-h-11 flex-1 rounded-lg border px-2 text-xs font-medium', sidebarOpen ? 'border-wg-orange text-white' : 'border-white/10 text-slate-300')}>{t('moodboardCore.layout.openTools')}</button>

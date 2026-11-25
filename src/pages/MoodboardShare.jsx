@@ -7,6 +7,7 @@ import BrandStar from '@/components/BrandStar';
 import Seo from '@/components/SEO';
 import { styleCatalog } from '@/utils/styleCatalog';
 import useMoodboardExport from '@/hooks/useMoodboardExport';
+import { decodeMoodboardShare } from '@/contexts/MoodboardContext';
 
 const MoodboardSocialPanel = lazy(() => import('@/components/moodboard/MoodboardSocialPanel'));
 
@@ -76,7 +77,8 @@ const MoodboardShare = () => {
   const legacyData = useMemo(() => {
     if (!encodedData) return null;
     try {
-      const decoded = JSON.parse(decodeURIComponent(atob(encodedData)));
+      const decoded = decodeMoodboardShare(encodedData);
+      if (!decoded) return null;
       const resolvedStyles = (decoded.s || []).map(slug =>
         styleCatalog.find(s => (s.slug || s.id) === slug)
       ).filter(Boolean);
@@ -85,6 +87,7 @@ const MoodboardShare = () => {
         projectName: decoded.p || 'Meu Novo Refúgio',
         clientName: decoded.n || 'Visitante',
         colors: decoded.c || [],
+        selectedMaterials: decoded.m || [],
         styles: resolvedStyles,
         customImages: (decoded.i || []).map((img, index) => ({
           id: `share-${index + 1}`,
@@ -92,7 +95,8 @@ const MoodboardShare = () => {
           thumb: img.u,
           title: img.t,
           name: img.t || `Referência ${index + 1}`,
-          source: 'share',
+          source: img.src || 'share',
+          price: img.p, quantity: img.q, priceKind: img.k, category: img.g,
         })),
         likes: 0,
         shareUrl: window.location.href,
@@ -222,7 +226,7 @@ const MoodboardShare = () => {
             </div>
             
             <div className="relative rounded-[48px] overflow-hidden border border-white/10 shadow-2xl bg-slate-900/40 p-4 md:p-8 aspect-[16/10] md:aspect-video group">
-              <MoodboardCanvas colors={data.colors} styles={data.styles} customImages={data.customImages} />
+              <MoodboardCanvas projectName={data.projectName} colors={data.colors} styles={data.styles} customImages={data.customImages} selectedMaterials={data.selectedMaterials || []} />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0b] via-transparent to-transparent opacity-40 pointer-events-none" />
             </div>
           </section>

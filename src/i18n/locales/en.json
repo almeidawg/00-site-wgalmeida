@@ -1623,7 +1623,26 @@
       "nextDecor": "Next: Decoration",
       "nextAssets": "Next: Library",
       "requestValidation": "Request technical review",
-      "clearWorkspace": "Clear Workspace"
+      "clearWorkspace": "Clear Workspace",
+      "saveFailed": "Unable to confirm the save. Keep this tab open and try again.",
+      "autoComposeFailed": "Unable to add references automatically. Try again or select them manually.",
+      "shareManual": "Select and copy this moodboard link. A LAN preview link works only on the local network.",
+      "shareFailed": "Unable to generate a complete link. Reduce image size or wait for persistent sharing.",
+      "shareDismiss": "Close link",
+      "composeResults": {
+        "success": "{{count}} references added.",
+        "partial": "{{count}} references added; partial composition.",
+        "empty": "No new references available.",
+        "full": "12-reference limit reached.",
+        "busy": "Composition in progress.",
+        "error": "Unable to compose now."
+      },
+      "referenceSubtotal": "Reference subtotal",
+      "referenceBudgetNote": "{{pending}} items not calculated; {{reference}} with unverified prices. Not a construction quote.",
+      "quantity": "Quantity",
+      "pdfDownload": "Download PDF",
+      "pdfExportSuccess": "PDF generated for download.",
+      "pdfExportError": "Unable to generate the PDF."
     },
     "layout": {
       "finishesTab": "Finishes",

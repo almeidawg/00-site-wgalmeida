@@ -1623,7 +1623,26 @@
       "nextDecor": "Próximo: Decoração",
       "nextAssets": "Próximo: Biblioteca",
       "requestValidation": "Solicitar validação técnica",
-      "clearWorkspace": "Limpar Workspace"
+      "clearWorkspace": "Limpar Workspace",
+      "saveFailed": "Não foi possível confirmar o salvamento. Mantenha esta aba aberta e tente novamente.",
+      "autoComposeFailed": "Não foi possível adicionar referências automaticamente. Tente novamente ou selecione manualmente.",
+      "shareManual": "Selecione e copie o link deste moodboard. No ambiente LAN, ele só funciona na rede local.",
+      "shareFailed": "Não foi possível gerar um link completo. Reduza o tamanho das imagens ou aguarde o compartilhamento persistente.",
+      "shareDismiss": "Fechar link",
+      "composeResults": {
+        "success": "{{count}} referências adicionadas.",
+        "partial": "{{count}} referências adicionadas; composição parcial.",
+        "empty": "Nenhuma nova referência disponível.",
+        "full": "Limite de 12 referências atingido.",
+        "busy": "Composição em andamento.",
+        "error": "Não foi possível compor agora."
+      },
+      "referenceSubtotal": "Subtotal de referências",
+      "referenceBudgetNote": "{{pending}} itens sem cálculo; {{reference}} com preço não verificado. Não é orçamento de obra.",
+      "quantity": "Quantidade",
+      "pdfDownload": "Baixar PDF",
+      "pdfExportSuccess": "PDF gerado para download.",
+      "pdfExportError": "Não foi possível gerar o PDF."
     },
     "layout": {
       "finishesTab": "Acabamentos",
