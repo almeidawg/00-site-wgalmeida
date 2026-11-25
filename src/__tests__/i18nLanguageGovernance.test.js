@@ -77,9 +77,9 @@ describe('governança de idiomas do site institucional WG', () => {
     expect(i18n.t('home.dashboard.title')).not.toBe(englishTitle);
   });
 
-  it('mantém todos os 1146 caminhos de texto e os mesmos placeholders em cada locale', () => {
+  it('mantém todos os 1152 caminhos de texto e os mesmos placeholders em cada locale', () => {
     const reference = stringPaths(ptBR);
-    expect(Object.keys(reference)).toHaveLength(1146);
+    expect(Object.keys(reference)).toHaveLength(1152);
     for (const [locale, bundle] of Object.entries(localeBundles)) {
       const translated = stringPaths(bundle);
       expect(Object.keys(translated).sort(), `Paridade de chaves em ${locale}`).toEqual(Object.keys(reference).sort());
@@ -125,6 +125,10 @@ describe('governança de idiomas do site institucional WG', () => {
     for (const [locale, bundle] of Object.entries(localeBundles)) {
       await i18n.changeLanguage(locale);
       expect(i18n.t('moodboardCore.studio.prompt')).toBe(bundle.moodboardCore.studio.prompt);
+      for (const key of ['conflictTitle','conflictHelp','conflictExport','conflictLoad','conflictConfirm','conflictLeave']) {
+        expect(i18n.t('moodboardCore.studio.'+key)).toBe(bundle.moodboardCore.studio[key]);
+        expect(bundle.moodboardCore.studio[key]).toBeTruthy();
+      }
       expect(i18n.t('moodboardCore.layout.finishesTab')).toBe(bundle.moodboardCore.layout.finishesTab);
       expect(i18n.t('moodboardCore.grid.filterPlaceholder')).toBe(bundle.moodboardCore.grid.filterPlaceholder);
       expect(i18n.t('moodboardCore.grid.categories.contemporaneo')).toBe(bundle.moodboardCore.grid.categories.contemporaneo);

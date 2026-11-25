@@ -52,12 +52,12 @@ const StudioContent = () => {
 
   const [lizInsight, setLizInsight] = useState(() => t('moodboardCore.studio.welcome'));
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (workspace.connectedMode) return connected.save();
     setIsSaving(true);
     setSaveMessage('');
     try {
-      const result = saveMoodboard();
+      const result = await saveMoodboard();
       if (result.ok) {
         setSaveMessage(t('moodboardCore.studio.savedAt', { time: new Intl.DateTimeFormat(i18n.language || 'pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(result.updatedAt)) }));
       } else {
@@ -101,9 +101,10 @@ const StudioContent = () => {
     }
   };
 
-  const handleClear = () => {
+  const handleClear = async () => {
     if (window.confirm(t('moodboardCore.studio.clearConfirm'))) {
-      clearMoodboard();
+      const result = await clearMoodboard();
+      if(!result.ok)return;
       setManualShareUrl('');
       setComposeResult(null);
       setActiveTab('styles');
@@ -111,6 +112,19 @@ const StudioContent = () => {
     }
   };
 
+  const exportConflictDraft = () => {
+    if(workspace.connectedMode)return;
+    try{
+      const data={format:'wg-moodboard-local-draft-v1',projectName,colors,styles,customImages,selectedMaterials};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download='moodboard-rascunho-local.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch{setSaveMessage(t('moodboardCore.studio.saveFailed'));}
+  };
+  const resolveConflict = () => {
+    if(window.confirm(t('moodboardCore.studio.conflictConfirm'))&&workspace.reloadLatestLocal()){
+      setManualShareUrl('');setComposeResult(null);setSaveMessage('');
+    }
+  };
   const handleAutoCompose = async () => {
     if (styles.length === 0) {
       window.alert(t('moodboardCore.studio.selectAtLeastOne'));
@@ -172,7 +186,15 @@ const StudioContent = () => {
         isSaving={isSaving || connected.busy}
         connectedBusy={connected.busy}
         connectedPanel={connected.enabled ? <ConnectedWorkspacePanel connected={connected} dirty={workspace.isModified}/> : null}
-        saveMessage={workspace.connectedMode ? (workspace.isModified ? ((connected.status && !/^Salvo no projeto conectado|^Revisão .* salva|^Projeto conectado recuperado/.test(connected.status)) ? connected.status : 'Alterações conectadas não salvas.') : (connected.status || 'Projeto conectado · revisão '+connected.active?.revision)) : (persistenceError ? t('moodboardCore.studio.saveFailed') : saveMessage)}
+        saveMessage={workspace.connectedMode ? (workspace.isModified ? ((connected.status && !/^Salvo no projeto conectado|^Revisão .* salva|^Projeto conectado recuperado/.test(connected.status)) ? connected.status : 'Alterações conectadas não salvas.') : (connected.status || 'Projeto conectado · revisão '+connected.active?.revision)) : (persistenceError ? t('moodboardCore.studio.'+(persistenceError==='conflict'?'conflictTitle':'saveFailed')) : saveMessage)}
+        conflictPanel={!workspace.connectedMode&&persistenceError==='conflict' ? <section data-testid="local-draft-conflict" aria-label={t('moodboardCore.studio.conflictTitle')} className="w-full rounded-lg border border-wg-orange/50 p-2 text-xs text-slate-200">
+          <p role="alert" className="font-semibold">{t('moodboardCore.studio.conflictTitle')}</p>
+          <p className="mt-1">{t('moodboardCore.studio.conflictHelp')}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={exportConflictDraft} className="min-h-11 rounded border border-white/30 px-3">{t('moodboardCore.studio.conflictExport')}</button>
+            <button type="button" onClick={resolveConflict} className="min-h-11 rounded border border-white/30 px-3">{t('moodboardCore.studio.conflictLoad')}</button>
+          </div>
+        </section>:null}
         manualShareUrl={workspace.connectedMode ? '' : manualShareUrl}
         onDismissShare={() => setManualShareUrl('')}
         onClear={handleClear}

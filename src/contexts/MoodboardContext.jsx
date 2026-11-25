@@ -122,15 +122,42 @@ const normalizeMoodboardForStorage = (data) => ({
   styles: (data.styles || []).map(stripStyleForStorage),
 });
 
-export const persistMoodboardData = (data, storage) => {
+// Use one origin-wide IndexedDB read/write transaction as a mutex for every
+// localStorage mutation, including on HTTP LAN origins. No draft data in IDB.
+export const withMoodboardLocalLock = (operation, factory = globalThis.indexedDB) => new Promise(resolve => {
+  if (!factory) { resolve({ok:false,reason:'unavailable'}); return; }
+  let request, db, tx, settled=false, result={ok:false,reason:'unavailable'};
+  const finish = value => { if(settled)return; settled=true; clearTimeout(timer); db?.close(); resolve(value); };
+  const timer = setTimeout(()=>{try{tx?.abort();}catch{/* already finished */}finish({ok:false,reason:'unavailable'});}, 5000);
+  try {
+    request=factory.open('wg-moodboard-coordination',1);
+    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('mutex'))request.result.createObjectStore('mutex');};
+    request.onerror=()=>finish({ok:false,reason:'unavailable'});
+    request.onblocked=()=>finish({ok:false,reason:'unavailable'});
+    request.onsuccess=()=>{
+      db=request.result;
+      if(settled){db.close();return;}
+      try{
+        tx=db.transaction('mutex','readwrite');
+        const gate=tx.objectStore('mutex').get('local-draft');
+        gate.onsuccess=()=>{if(settled)return;try{result=operation();}catch{result={ok:false,reason:'unavailable'};}};
+        tx.oncomplete=()=>finish(result);
+        tx.onerror=tx.onabort=()=>finish({ok:false,reason:'unavailable'});
+      }catch{finish({ok:false,reason:'unavailable'});}
+    };
+  }catch{finish({ok:false,reason:'unavailable'});}
+});
+
+export const persistMoodboardData = (data, storage, expectedRaw) => {
   try {
     storage = storage ?? globalThis.localStorage;
+    if (expectedRaw !== undefined && storage.getItem(STORAGE_KEY) !== expectedRaw) return { ok: false, reason: 'conflict' };
     const serialized = JSON.stringify(normalizeMoodboardForStorage(data));
     storage.setItem(STORAGE_KEY, serialized);
     if (storage.getItem(STORAGE_KEY) !== serialized) {
       return { ok: false, reason: 'verification' };
     }
-    return { ok: true, updatedAt: data.updatedAt };
+    return { ok: true, updatedAt: data.updatedAt, ...(expectedRaw !== undefined ? { serialized } : {}) };
   } catch (error) {
     return { ok: false, reason: isQuotaExceededError(error) ? 'quota' : 'unavailable' };
   }
@@ -152,6 +179,7 @@ export const MoodboardProvider = ({ children }) => {
   const [isModified, setIsModified] = useState(false);
   const [connectedMode, setConnectedMode] = useState(false);
   const [persistenceError, setPersistenceError] = useState(null);
+  const [localUnsafe,setLocalUnsafe]=useState(false);
   const [isAutoComposing, setIsAutoComposing] = useState(false);
 
   // --- INTELIGÊNCIA FINANCEIRA: Cálculo de Orçamento ---
@@ -160,20 +188,56 @@ export const MoodboardProvider = ({ children }) => {
   const budgetTier = null; // A subtotal of references is not a project investment tier.
 
   // --- PERSISTÊNCIA ---
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) return;
-      const data = JSON.parse(saved);
-      setColors(Array.isArray(data.colors) ? data.colors : []);
-      setStyles(Array.isArray(data.styles) ? data.styles : []);
-      replaceImages(Array.isArray(data.customImages) ? data.customImages.slice(0, MAX_MOODBOARD_IMAGES) : []);
-      setSelectedMaterials(Array.isArray(data.selectedMaterials) ? data.selectedMaterials : []);
-      if (data.projectName) setProjectName(data.projectName);
-    } catch {
-      setPersistenceError('unavailable');
-    }
+  const persistedRaw = useRef(undefined);
+  const localEpoch=useRef(0), mounted=useRef(false), modeRef=useRef(false), editVersion=useRef(0), dirtyRef=useRef(false);
+  const markDirty=useCallback(()=>{editVersion.current++;dirtyRef.current=true;setIsModified(true);if(!modeRef.current)setLocalUnsafe(true);},[]);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;localEpoch.current++;};},[]);
+
+  const loadLocal = useCallback((raw) => {
+    const data = raw ? JSON.parse(raw) : {};
+    localEpoch.current++; composeGeneration.current++;
+    setColors(Array.isArray(data.colors) ? data.colors : []);
+    setStyles(Array.isArray(data.styles) ? data.styles : []);
+    replaceImages(Array.isArray(data.customImages) ? data.customImages.slice(0, MAX_MOODBOARD_IMAGES) : []);
+    setSelectedMaterials(Array.isArray(data.selectedMaterials) ? data.selectedMaterials : []);
+    setProjectName(data.projectName || 'Meu Novo Refúgio');
+    persistedRaw.current = raw; dirtyRef.current=false;setIsModified(false); setPersistenceError(null);setLocalUnsafe(false);
   }, [replaceImages]);
+  const writeLocal = useCallback(async (data, cancelled=()=>false) => {
+    const epoch=localEpoch.current,version=editVersion.current;
+    const valid=()=>!cancelled()&&mounted.current&&!modeRef.current&&epoch===localEpoch.current&&version===editVersion.current;
+    let result=await withMoodboardLocalLock(()=>{
+      if(!valid())return {ok:false,reason:'cancelled'};
+      if(persistedRaw.current===undefined)return {ok:false,reason:'unavailable'};
+      const result=persistMoodboardData(data,undefined,persistedRaw.current);
+      if(result.ok)persistedRaw.current=result.serialized;
+      return result;
+    });
+    if(!valid())return {ok:false,reason:'cancelled'};
+    if(result.ok){try{if(localStorage.getItem(STORAGE_KEY)!==persistedRaw.current)result={ok:false,reason:'conflict'};}catch{result={ok:false,reason:'unavailable'};}}
+    if(result.reason!=='cancelled'){setPersistenceError(result.ok?null:result.reason);setLocalUnsafe(!result.ok);if(result.ok){dirtyRef.current=false;setIsModified(false);}}
+    return result;
+  }, []);
+  const reloadLatestLocal=useCallback(()=>{
+    if(modeRef.current)return false;
+    try{loadLocal(localStorage.getItem(STORAGE_KEY));return true;}catch{setPersistenceError('unavailable');return false;}
+  },[loadLocal]);
+  useEffect(() => {
+    try { loadLocal(localStorage.getItem(STORAGE_KEY)); } catch { setPersistenceError('unavailable'); }
+  }, [loadLocal]);
+  useEffect(() => {
+    const onStorage = event => {
+      if (modeRef.current || (event.key !== STORAGE_KEY && event.key !== null)) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === persistedRaw.current) return;
+        if (dirtyRef.current || composingRef.current) { setPersistenceError('conflict');setLocalUnsafe(true);return; }
+        loadLocal(raw);
+      } catch { setPersistenceError('unavailable'); }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [loadLocal]);
 
   useEffect(() => {
     if (isModified && !connectedMode) {
@@ -181,10 +245,11 @@ export const MoodboardProvider = ({ children }) => {
         colors, styles, customImages, selectedMaterials, projectName,
         updatedAt: new Date().toISOString()
       };
-      const result = persistMoodboardData(data);
-      setPersistenceError(result.ok ? null : result.reason);
+      let cancelled=false;
+      void writeLocal(data,()=>cancelled);
+      return ()=>{cancelled=true;};
     }
-  }, [colors, styles, customImages, selectedMaterials, projectName, isModified, connectedMode]);
+  }, [colors, styles, customImages, selectedMaterials, projectName, isModified, connectedMode, writeLocal]);
 
   // --- AUTOMATION: Auto-Compose ---
   const autoComposeMoodboard = useCallback(async (styleEntry) => {
@@ -218,7 +283,7 @@ export const MoodboardProvider = ({ children }) => {
       }
       const merged = mergeMoodboardImages(imagesRef.current, selected);
       if (merged.added) {
-        replaceImages(merged.images); setIsModified(true);
+        replaceImages(merged.images); markDirty();
       }
       const partial = merged.added < 4;
       return { status: merged.added ? (partial ? 'partial' : 'success') : 'empty', added: merged.added };
@@ -228,24 +293,24 @@ export const MoodboardProvider = ({ children }) => {
       composingRef.current = false;
       setIsAutoComposing(false);
     }
-  }, [replaceImages]);
+  }, [replaceImages,markDirty]);
 
   // --- HANDLERS ---
   const updateColors = useCallback((newColors) => {
     setColors(Array.isArray(newColors) ? newColors : []);
-    setIsModified(true);
-  }, []);
+    markDirty();
+  }, [markDirty]);
 
   const updateMaterials = useCallback((newMaterials) => {
     setSelectedMaterials(Array.isArray(newMaterials) ? newMaterials : []);
-    setIsModified(true);
-  }, []);
+    markDirty();
+  }, [markDirty]);
 
   const updateStyles = useCallback((newStyles) => {
     const safeStyles = Array.isArray(newStyles) ? newStyles : [];
     composeGeneration.current++;
     setStyles(safeStyles);
-    setIsModified(true);
+    markDirty();
 
     if (safeStyles.length > 0) {
       // Tenta pegar cores do objeto style, senão usa fallback técnico de luxo
@@ -261,56 +326,65 @@ export const MoodboardProvider = ({ children }) => {
     } else {
       setColors([]);
     }
-  }, []);
+  }, [markDirty]);
 
   const addCustomImages = useCallback((images) => {
     if (!images) return;
     const imagesArray = Array.isArray(images) ? images : [images];
     const merged = mergeMoodboardImages(imagesRef.current, imagesArray);
-    if (merged.added) { replaceImages(merged.images); setIsModified(true); }
-  }, [replaceImages]);
+    if (merged.added) { replaceImages(merged.images); markDirty(); }
+  }, [replaceImages,markDirty]);
 
   const updateImageQuantity = useCallback((id, quantity) => {
     replaceImages(imagesRef.current.map(item => item.id === id ? { ...item, quantity } : item));
-    setIsModified(true);
-  }, [replaceImages]);
+    markDirty();
+  }, [replaceImages,markDirty]);
 
   const removeCustomImage = useCallback((image) => {
     replaceImages(imagesRef.current.filter(img => img.id !== image.id));
-    setIsModified(true);
-  }, [replaceImages]);
+    markDirty();
+  }, [replaceImages,markDirty]);
 
   const updateProjectName = useCallback((name) => {
     setProjectName(String(name || '').slice(0, 120));
-    setIsModified(true);
-  }, []);
+    markDirty();
+  }, [markDirty]);
 
-  const clearMoodboard = useCallback(() => {
+  const clearMoodboard = useCallback(async () => {
+    const epoch=++localEpoch.current, version=editVersion.current;
+    if (!connectedMode) {
+      const result=await withMoodboardLocalLock(()=>{
+        if(!mounted.current||modeRef.current||epoch!==localEpoch.current||version!==editVersion.current)return {ok:false,reason:'cancelled'};
+        if(persistedRaw.current===undefined||localStorage.getItem(STORAGE_KEY)!==persistedRaw.current)return {ok:false,reason:'conflict'};
+        localStorage.removeItem(STORAGE_KEY);
+        if(localStorage.getItem(STORAGE_KEY)!==null)return {ok:false,reason:'verification'};
+        persistedRaw.current=null;return {ok:true};
+      });
+      if(!result.ok){if(result.reason!=='cancelled'&&mounted.current){setPersistenceError(result.reason);setLocalUnsafe(true);}return result;}
+    }
+    if(!mounted.current||epoch!==localEpoch.current||version!==editVersion.current)return {ok:false,reason:'cancelled'};
     composeGeneration.current++;
-    setColors([]); setStyles([]); replaceImages([]); setSelectedMaterials([]);
-    setProjectName('Meu Novo Refúgio');
-    if (!connectedMode) localStorage.removeItem(STORAGE_KEY);
-    setPersistenceError(null);
-    setIsModified(connectedMode);
-  }, [replaceImages, connectedMode]);
+    setColors([]);setStyles([]);replaceImages([]);setSelectedMaterials([]);setProjectName('Meu Novo Refúgio');
+    setPersistenceError(null);dirtyRef.current=connectedMode;setIsModified(connectedMode);setLocalUnsafe(false);return {ok:true};
+  }, [replaceImages,connectedMode]);
 
   const enterConnected = useCallback((data, dirty = false) => {
-    composeGeneration.current++; setConnectedMode(true); setProjectName(data.projectName); setColors(data.colors || []); setStyles(data.styles || []); replaceImages(data.customImages || []); setSelectedMaterials(data.selectedMaterials || []); setIsModified(dirty); setPersistenceError(null);
+    localEpoch.current++; modeRef.current=true; composeGeneration.current++; setConnectedMode(true); setProjectName(data.projectName); setColors(data.colors || []); setStyles(data.styles || []); replaceImages(data.customImages || []); setSelectedMaterials(data.selectedMaterials || []); dirtyRef.current=dirty;setIsModified(dirty); setPersistenceError(null);setLocalUnsafe(false);
   }, [replaceImages]);
   const leaveConnected = useCallback(() => {
     if (!connectedMode) return;
-    composeGeneration.current++; let data = {}; try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { setPersistenceError('unavailable'); }
-    setConnectedMode(false); setColors(data.colors || []); setStyles(data.styles || []); replaceImages(data.customImages || []); setSelectedMaterials(data.selectedMaterials || []); setProjectName(data.projectName || 'Meu Novo Refúgio'); setIsModified(false);
-  }, [connectedMode, replaceImages]);
+    localEpoch.current++; modeRef.current=false; composeGeneration.current++; setConnectedMode(false);
+    try { loadLocal(localStorage.getItem(STORAGE_KEY)); } catch { persistedRaw.current = undefined; setColors([]); setStyles([]); replaceImages([]); setSelectedMaterials([]); setProjectName('Meu Novo Refúgio'); dirtyRef.current=false;setIsModified(false); setPersistenceError('unavailable');setLocalUnsafe(false); }
+  }, [connectedMode, loadLocal, replaceImages]);
 
-  const saveMoodboard = useCallback(() => {
+  const saveMoodboard = useCallback(async () => {
     if (connectedMode) return { ok: false, reason: 'connected' };
     const updatedAt = new Date().toISOString();
-    const result = persistMoodboardData({ colors, styles, customImages, selectedMaterials, projectName, updatedAt });
-    setPersistenceError(result.ok ? null : result.reason);
-    if (result.ok) setIsModified(false);
-    return result;
-  }, [colors, styles, customImages, selectedMaterials, projectName, connectedMode]);
+    const version=editVersion.current;
+    const result = await writeLocal({ colors, styles, customImages, selectedMaterials, projectName, updatedAt });
+    if(result.ok&&version===editVersion.current&&!modeRef.current){dirtyRef.current=false;setIsModified(false);}
+    return result.ok&&version!==editVersion.current?{ok:false,reason:'pending'}:result;
+  }, [colors, styles, customImages, selectedMaterials, projectName, connectedMode, writeLocal]);
 
   const getMoodboardData = useCallback(() => ({
     projectName,
@@ -334,14 +408,14 @@ export const MoodboardProvider = ({ children }) => {
   const value = useMemo(() => ({
     colors, styles, customImages, selectedMaterials, projectName,
     totalBudget, budgetTier, budget, hasContent,
-    isModified, isAutoComposing, persistenceError, connectedMode, enterConnected, leaveConnected,
+    isModified, isAutoComposing, persistenceError, localUnsafe, connectedMode, enterConnected, leaveConnected,
     setProjectName: updateProjectName, updateProjectName, updateColors, updateStyles,
     updateMaterials, addCustomImages, removeCustomImage, updateImageQuantity,
-    clearMoodboard, saveMoodboard, autoComposeMoodboard,
+    clearMoodboard, saveMoodboard, reloadLatestLocal, autoComposeMoodboard,
     getMoodboardData, buildShareUrl,
   }), [
     colors, styles, customImages, selectedMaterials, projectName,
-    totalBudget, budgetTier, budget, hasContent, isModified, isAutoComposing, persistenceError, connectedMode, enterConnected, leaveConnected,
+    totalBudget, budgetTier, budget, hasContent, isModified, isAutoComposing, persistenceError, localUnsafe, connectedMode, enterConnected, leaveConnected,
     updateProjectName, updateColors, updateStyles, updateMaterials,
     addCustomImages, removeCustomImage, updateImageQuantity, clearMoodboard, saveMoodboard,
     autoComposeMoodboard, getMoodboardData, buildShareUrl,

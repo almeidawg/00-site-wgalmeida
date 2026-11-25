@@ -40,7 +40,7 @@ export function useConnectedWorkspace(workspace) {
  const [library,setLibrary]=useState(null);
  const [libraryOpen,setLibraryOpen]=useState(false);
  const lock = useRef(false), uploaded = useRef(new Map());
- useEffect(() => { if (!workspace.connectedMode || (!workspace.isModified && !busy)) return undefined; const warn = event => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload',warn); return () => window.removeEventListener('beforeunload',warn); },[workspace.connectedMode,workspace.isModified,busy]);
+ useEffect(() => { if ((!workspace.connectedMode || (!workspace.isModified && !busy)) && !workspace.localUnsafe) return undefined; const warn = event => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload',warn); return () => window.removeEventListener('beforeunload',warn); },[workspace.connectedMode,workspace.isModified,busy,workspace.localUnsafe]);
  const snapshot = () => ({ projectName: workspace.projectName, colors: workspace.colors, styles: workspace.styles, selectedMaterials: workspace.selectedMaterials, customImages: workspace.customImages });
  const refresh = async () => setProjects(await getConnectedRepository().listProjects());
  const invalidateSession = () => { setReauthRequired(true);setLink('');setLibrary(null);setLibraryOpen(false);setPanel(true); };
@@ -52,7 +52,7 @@ export function useConnectedWorkspace(workspace) {
  const confirmDiscard = () => !workspace.connectedMode || !workspace.isModified || window.confirm(t('moodboardConnected.discard'));
  // Route transitions, including browser POP, share a single confirmation boundary.
  const blocker = useBlocker(({currentLocation,nextLocation}) => {
-  if (!workspace.connectedMode && !account && !lock.current) return false;
+  if (!workspace.connectedMode && !account && !lock.current && !workspace.localUnsafe) return false;
   return currentLocation.pathname!==nextLocation.pathname || currentLocation.search!==nextLocation.search || currentLocation.hash!==nextLocation.hash;
  });
  const handlingTransition=useRef(false);
@@ -60,11 +60,11 @@ export function useConnectedWorkspace(workspace) {
   if(blocker.state!=='blocked'){handlingTransition.current=false;return;}
   if(handlingTransition.current)return;
   handlingTransition.current=true;
-  if(lock.current||!confirmDiscard()){blocker.reset();return;}
+  if(lock.current||!confirmDiscard()||(!workspace.connectedMode&&workspace.localUnsafe&&!window.confirm(t('moodboardCore.studio.conflictLeave')))){blocker.reset();return;}
   if(workspace.connectedMode)workspace.leaveConnected();
   discardConnectedClient();setAccount(null);setActive(null);setProjects([]);setLink('');setLibrary(null);setLibraryOpen(false);setReauthRequired(false);setAccountStep('login');setPanel(false);uploaded.current.clear();
   blocker.proceed();
- },[blocker,workspace.connectedMode,workspace.isModified,account]);
+ },[blocker,workspace.connectedMode,workspace.isModified,workspace.localUnsafe,account]);
  const login = (email, password, signup) => run(async () => {
   if (!connectedEnabled) throw Error('CONNECTED_NOT_CONFIGURED');
   const client = getConnectedClient();
@@ -110,9 +110,9 @@ export function useConnectedWorkspace(workspace) {
  };
  const create = (importDraft) => {
   if (workspace.connectedMode || !account) return;
-  const draft=snapshot();
-  if (!workspace.saveMoodboard().ok) { setStatus('preserveFailedCreate'); return; }
   return run(async () => {
+   const draft=snapshot();
+   if (!(await workspace.saveMoodboard()).ok) { setStatus('preserveFailedCreate'); return; }
    const row=await getConnectedRepository().create(importDraft ? draft.projectName : t('moodboardConnected.newProject'));
    workspace.enterConnected(importDraft ? draft : asDraft(row), importDraft);
    setActive({id:row.id,revision:row.revision,name:row.name}); setLink(''); uploaded.current.clear();setLibrary(null);setLibraryOpen(false); await refresh();
@@ -121,8 +121,8 @@ export function useConnectedWorkspace(workspace) {
  };
  const open = id => {
   if (!confirmDiscard()) return;
-  if (!workspace.connectedMode && !workspace.saveMoodboard().ok) {setStatus('preserveFailed');return;}
   return run(async () => {
+   if (!workspace.connectedMode && !(await workspace.saveMoodboard()).ok) {setStatus('preserveFailed');return;}
    const row=await getConnectedRepository().load(id);
    workspace.enterConnected(asDraft(row),false);
    setActive({id:row.id,revision:row.revision,name:row.name}); setLink(''); uploaded.current.clear();setLibrary(null);setLibraryOpen(false); setPanel(false); setStatus('opened');
