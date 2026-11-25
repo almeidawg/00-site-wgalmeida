@@ -1,5 +1,6 @@
 import { applyRateLimitHeaders, checkRateLimit, getClientIp, isOriginAllowed } from './_requestGuard.js'
 import handleSiteEvent, { ehEventoDeSite } from './_siteEvent.js'
+import { dispatchMoodboardRequest } from '../server/moodboard/dispatcher.mjs'
 
 const MAX_BODY_BYTES = 8 * 1024
 const RATE_LIMIT = {
@@ -49,6 +50,7 @@ const parseBody = async (req) => {
 }
 
 export default async function handler(req, res) {
+  if (await dispatchMoodboardRequest(req, res)) return
   if (ehEventoDeSite(req)) return handleSiteEvent(req, res)
 
   res.setHeader('Vary', 'Origin')

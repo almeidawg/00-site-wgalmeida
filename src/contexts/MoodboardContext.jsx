@@ -150,6 +150,7 @@ export const MoodboardProvider = ({ children }) => {
   const [selectedMaterials, setSelectedMaterials] = useState([]);
   const [projectName, setProjectName] = useState('Meu Novo Refúgio');
   const [isModified, setIsModified] = useState(false);
+  const [connectedMode, setConnectedMode] = useState(false);
   const [persistenceError, setPersistenceError] = useState(null);
   const [isAutoComposing, setIsAutoComposing] = useState(false);
 
@@ -175,7 +176,7 @@ export const MoodboardProvider = ({ children }) => {
   }, [replaceImages]);
 
   useEffect(() => {
-    if (isModified) {
+    if (isModified && !connectedMode) {
       const data = {
         colors, styles, customImages, selectedMaterials, projectName,
         updatedAt: new Date().toISOString()
@@ -183,7 +184,7 @@ export const MoodboardProvider = ({ children }) => {
       const result = persistMoodboardData(data);
       setPersistenceError(result.ok ? null : result.reason);
     }
-  }, [colors, styles, customImages, selectedMaterials, projectName, isModified]);
+  }, [colors, styles, customImages, selectedMaterials, projectName, isModified, connectedMode]);
 
   // --- AUTOMATION: Auto-Compose ---
   const autoComposeMoodboard = useCallback(async (styleEntry) => {
@@ -288,18 +289,28 @@ export const MoodboardProvider = ({ children }) => {
     composeGeneration.current++;
     setColors([]); setStyles([]); replaceImages([]); setSelectedMaterials([]);
     setProjectName('Meu Novo Refúgio');
-    localStorage.removeItem(STORAGE_KEY);
+    if (!connectedMode) localStorage.removeItem(STORAGE_KEY);
     setPersistenceError(null);
-    setIsModified(false);
+    setIsModified(connectedMode);
+  }, [replaceImages, connectedMode]);
+
+  const enterConnected = useCallback((data, dirty = false) => {
+    composeGeneration.current++; setConnectedMode(true); setProjectName(data.projectName); setColors(data.colors || []); setStyles(data.styles || []); replaceImages(data.customImages || []); setSelectedMaterials(data.selectedMaterials || []); setIsModified(dirty); setPersistenceError(null);
   }, [replaceImages]);
+  const leaveConnected = useCallback(() => {
+    if (!connectedMode) return;
+    composeGeneration.current++; let data = {}; try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { setPersistenceError('unavailable'); }
+    setConnectedMode(false); setColors(data.colors || []); setStyles(data.styles || []); replaceImages(data.customImages || []); setSelectedMaterials(data.selectedMaterials || []); setProjectName(data.projectName || 'Meu Novo Refúgio'); setIsModified(false);
+  }, [connectedMode, replaceImages]);
 
   const saveMoodboard = useCallback(() => {
+    if (connectedMode) return { ok: false, reason: 'connected' };
     const updatedAt = new Date().toISOString();
     const result = persistMoodboardData({ colors, styles, customImages, selectedMaterials, projectName, updatedAt });
     setPersistenceError(result.ok ? null : result.reason);
     if (result.ok) setIsModified(false);
     return result;
-  }, [colors, styles, customImages, selectedMaterials, projectName]);
+  }, [colors, styles, customImages, selectedMaterials, projectName, connectedMode]);
 
   const getMoodboardData = useCallback(() => ({
     projectName,
@@ -311,9 +322,9 @@ export const MoodboardProvider = ({ children }) => {
     budget,
   }), [projectName, colors, styles, customImages, totalBudget, budgetTier, budget]);
 
-  const buildShareUrl = useCallback(() => createMoodboardShareUrl(window.location.origin, {
+  const buildShareUrl = useCallback(() => connectedMode ? '' : createMoodboardShareUrl(window.location.origin, {
     projectName, colors, styles, materials: selectedMaterials, images: customImages
-  }), [projectName, colors, styles, selectedMaterials, customImages]);
+  }), [projectName, colors, styles, selectedMaterials, customImages, connectedMode]);
 
   const hasContent = useMemo(
     () => colors.length > 0 || styles.length > 0 || customImages.length > 0,
@@ -323,14 +334,14 @@ export const MoodboardProvider = ({ children }) => {
   const value = useMemo(() => ({
     colors, styles, customImages, selectedMaterials, projectName,
     totalBudget, budgetTier, budget, hasContent,
-    isModified, isAutoComposing, persistenceError,
+    isModified, isAutoComposing, persistenceError, connectedMode, enterConnected, leaveConnected,
     setProjectName: updateProjectName, updateProjectName, updateColors, updateStyles,
     updateMaterials, addCustomImages, removeCustomImage, updateImageQuantity,
     clearMoodboard, saveMoodboard, autoComposeMoodboard,
     getMoodboardData, buildShareUrl,
   }), [
     colors, styles, customImages, selectedMaterials, projectName,
-    totalBudget, budgetTier, budget, hasContent, isModified, isAutoComposing, persistenceError,
+    totalBudget, budgetTier, budget, hasContent, isModified, isAutoComposing, persistenceError, connectedMode, enterConnected, leaveConnected,
     updateProjectName, updateColors, updateStyles, updateMaterials,
     addCustomImages, removeCustomImage, updateImageQuantity, clearMoodboard, saveMoodboard,
     autoComposeMoodboard, getMoodboardData, buildShareUrl,

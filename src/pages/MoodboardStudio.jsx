@@ -13,6 +13,8 @@ import Seo from '@/components/SEO';
 import { useState, useEffect } from 'react';
 import { ArrowRight, Layers, Loader2, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useConnectedWorkspace } from '@/hooks/useConnectedWorkspace';
+import ConnectedWorkspacePanel from '@/components/moodboard/ConnectedWorkspacePanel';
 
 const StudioContent = () => {
   const { t, i18n } = useTranslation();
@@ -24,6 +26,8 @@ const StudioContent = () => {
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
 
 
+  const workspace = useMoodboard();
+  const connected = useConnectedWorkspace(workspace);
   const {
     colors,
     styles,
@@ -41,7 +45,7 @@ const StudioContent = () => {
     buildShareUrl,
     autoComposeMoodboard,
     isAutoComposing
-  } = useMoodboard();
+  } = workspace;
 
   const { exportAsImage, exportAsPDF, isExporting } = useMoodboardExport();
   const primaryStyleTitle = styles[0]?.title || styles[0]?.name || '';
@@ -49,6 +53,7 @@ const StudioContent = () => {
   const [lizInsight, setLizInsight] = useState(() => t('moodboardCore.studio.welcome'));
 
   const handleSave = () => {
+    if (workspace.connectedMode) return connected.save();
     setIsSaving(true);
     setSaveMessage('');
     try {
@@ -74,6 +79,7 @@ const StudioContent = () => {
   };
 
   const handleShare = async () => {
+    if (workspace.connectedMode) return connected.share();
     setManualShareUrl('');
     const shareUrl = buildShareUrl();
     try {
@@ -163,9 +169,11 @@ const StudioContent = () => {
         projectName={projectName}
         onProjectNameChange={updateProjectName}
         onSave={handleSave}
-        isSaving={isSaving}
-        saveMessage={persistenceError ? t('moodboardCore.studio.saveFailed') : saveMessage}
-        manualShareUrl={manualShareUrl}
+        isSaving={isSaving || connected.busy}
+        connectedBusy={connected.busy}
+        connectedPanel={connected.enabled ? <ConnectedWorkspacePanel connected={connected} dirty={workspace.isModified}/> : null}
+        saveMessage={workspace.connectedMode ? (workspace.isModified ? ((connected.status && !/^Salvo no projeto conectado|^Revisão .* salva|^Projeto conectado recuperado/.test(connected.status)) ? connected.status : 'Alterações conectadas não salvas.') : (connected.status || 'Projeto conectado · revisão '+connected.active?.revision)) : (persistenceError ? t('moodboardCore.studio.saveFailed') : saveMessage)}
+        manualShareUrl={workspace.connectedMode ? '' : manualShareUrl}
         onDismissShare={() => setManualShareUrl('')}
         onClear={handleClear}
         lizInsight={composeResult ? t('moodboardCore.studio.composeResults.' + composeResult.status, { count: composeResult.added }) : lizInsight}
@@ -276,7 +284,7 @@ const StudioContent = () => {
                 </button>
               )}
 
-              {styles.length > 0 && (
+              {styles.length > 0 && !workspace.connectedMode && (
                 <button
                   type="button"
                   onClick={() => setIsLeadModalOpen(true)}
@@ -300,7 +308,7 @@ const StudioContent = () => {
 
 
       <MoodboardLeadModal
-        isOpen={isLeadModalOpen}
+        isOpen={isLeadModalOpen && !workspace.connectedMode}
         onClose={() => setIsLeadModalOpen(false)}
       />
     </>

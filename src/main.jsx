@@ -6,6 +6,17 @@ import App from '@/App';
 import '@/index.css';
 import '@/i18n'; // Internacionalizacao
 import AnalyticsEvents from '@/components/AnalyticsEvents';
+import ConnectedShareView from '@/pages/ConnectedShareView';
+const initialGrant = globalThis.__wgPrivateShareGrant;
+delete globalThis.__wgPrivateShareGrant;
+const moodboardInitialPath = /^\/moodboard(?:\/|$)/.test(window.location.pathname);
+if (/^\/moodboard\/share\/?$/.test(window.location.pathname)) {
+  for (const name of ['robots', 'googlebot']) {
+    let meta = document.querySelector('meta[name="' + name + '"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = name; document.head.appendChild(meta); }
+    meta.content = 'noindex, nofollow';
+  }
+}
 import { CartProvider } from '@/hooks/useCart';
 import { getBasePath, withBasePath } from '@/utils/assetPaths';
 
@@ -144,7 +155,7 @@ function DeferredClientEnhancements() {
 }
 
 // Ativar monitoramento em todos os ambientes (envio condicional via GTM)
-reportWebVitals(sendToAnalytics);
+if (!moodboardInitialPath) reportWebVitals(sendToAnalytics);
 
 // Em caso de regressao de midia/cache, removemos SW ativamente ate reestabilizar producao.
 if ('serviceWorker' in navigator && (isLocalPreview || disableServiceWorkerTemporarily)) {
@@ -186,9 +197,9 @@ const app = (
     <HelmetProvider>
       <BrowserRouter basename={getBasePath() || undefined}>
         <CartProvider>
-          <AnalyticsEvents />
-          <App />
-          <DeferredClientEnhancements />
+          {!moodboardInitialPath && <AnalyticsEvents />}
+          {typeof initialGrant === 'string' ? <ConnectedShareView grant={initialGrant}/> : <App />}
+          {!moodboardInitialPath && <DeferredClientEnhancements />}
         </CartProvider>
       </BrowserRouter>
     </HelmetProvider>

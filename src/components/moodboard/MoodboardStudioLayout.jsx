@@ -7,10 +7,12 @@ import { useTranslation } from 'react-i18next';
 import MoodboardSelectionSummary from './MoodboardSelectionSummary';
 import LanguageSelector from '@/components/LanguageSelector';
 
-const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, projectName, onProjectNameChange, onSave, isSaving, saveMessage, manualShareUrl, onDismissShare, onClear, lizInsight }) => {
+const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, projectName, onProjectNameChange, onSave, isSaving, saveMessage, manualShareUrl, onDismissShare, onClear, lizInsight, connectedBusy, connectedPanel }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const panelRef = useRef(null);
+  const workspaceRef = useRef(null);
+  useEffect(() => { const el = workspaceRef.current; if (el) el.inert = Boolean(connectedBusy); }, [connectedBusy]);
   const { t } = useTranslation();
 
   useEffect(() => {
@@ -46,7 +48,7 @@ const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, proje
   };
 
   return (
-    <div data-testid="studio-workspace" className="flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-[#08080a] text-slate-200 font-inter">
+    <div ref={workspaceRef} data-testid="studio-workspace" className="flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-[#08080a] text-slate-200 font-inter">
       <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#101014] px-3 py-2 sm:px-5">
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <BrandStar className="h-5 w-5 shrink-0 text-wg-orange" alt="WG Almeida" />
@@ -58,6 +60,7 @@ const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, proje
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {connectedPanel}
           <LanguageSelector variant="header" buttonClassName="border-white/15 text-slate-300 hover:bg-white/10" />
           <button type="button" onClick={onSave} disabled={isSaving} aria-label={t('moodboardPage.studio.saveButton')}
             className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-wg-orange px-3 text-xs font-medium text-white disabled:opacity-50">
