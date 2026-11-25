@@ -77,9 +77,9 @@ describe('governança de idiomas do site institucional WG', () => {
     expect(i18n.t('home.dashboard.title')).not.toBe(englishTitle);
   });
 
-  it('mantém todos os 1035 caminhos de texto e os mesmos placeholders em cada locale', () => {
+  it('mantém todos os 1146 caminhos de texto e os mesmos placeholders em cada locale', () => {
     const reference = stringPaths(ptBR);
-    expect(Object.keys(reference)).toHaveLength(1035);
+    expect(Object.keys(reference)).toHaveLength(1146);
     for (const [locale, bundle] of Object.entries(localeBundles)) {
       const translated = stringPaths(bundle);
       expect(Object.keys(translated).sort(), `Paridade de chaves em ${locale}`).toEqual(Object.keys(reference).sort());
@@ -130,6 +130,18 @@ describe('governança de idiomas do site institucional WG', () => {
       expect(i18n.t('moodboardCore.grid.categories.contemporaneo')).toBe(bundle.moodboardCore.grid.categories.contemporaneo);
       expect(i18n.t('moodboardCore.summary.title')).toBe(bundle.moodboardCore.summary.title);
       expect(i18n.t('moodboardCore.card.selectStyle', { name: 'Japandi' })).toContain('Japandi');
+    }
+  });
+  it('mantém as 111 traduções conectadas completas e interpoladas em todos os idiomas', async () => {
+    for (const [locale, bundle] of Object.entries(localeBundles)) {
+      expect(Object.keys(bundle.moodboardConnected)).toHaveLength(111);
+      await i18n.changeLanguage(locale);
+      for (const [key, value] of Object.entries(bundle.moodboardConnected)) {
+        const params = Object.fromEntries(placeholders(value).map(name => [name, 'QA42']));
+        const translated = i18n.t('moodboardConnected.' + key, params);
+        expect(translated).toBe(value.replace(/\{\{\s*([^}]+?)\s*\}\}/g, 'QA42'));
+        expect(translated).not.toContain('{{');
+      }
     }
   });
 });

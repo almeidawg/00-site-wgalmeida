@@ -56,7 +56,7 @@ const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, proje
             <span className="block text-[10px] font-bold uppercase tracking-widest text-white">Moodboard Studio</span>
             <input type="text" value={projectName} onChange={(e) => onProjectNameChange(e.target.value)}
               placeholder={t('moodboardPage.studio.projectNamePlaceholder')} aria-label={t('moodboardCore.layout.projectName')}
-              maxLength={120} className="min-h-11 w-full max-w-sm bg-transparent border-0 p-0 text-sm text-white outline-none focus:ring-1 focus:ring-wg-orange" />
+              disabled={Boolean(connectedBusy)} maxLength={120} className="min-h-11 w-full max-w-sm bg-transparent border-0 p-0 text-sm text-white outline-none focus:ring-1 focus:ring-wg-orange" />
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
