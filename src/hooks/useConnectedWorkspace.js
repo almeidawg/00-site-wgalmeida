@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { useBlocker } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getConnectedClient, getConnectedRepository, getConnectedAccountFlow, callConnectedShare, connectedEnabled, verifyConnectedIdentity, discardConnectedClient } from '@/services/moodboardConnectedClient';
 import { styleCatalog } from '@/utils/styleCatalog';
@@ -39,7 +40,7 @@ export function useConnectedWorkspace(workspace) {
  const [library,setLibrary]=useState(null);
  const [libraryOpen,setLibraryOpen]=useState(false);
  const lock = useRef(false), uploaded = useRef(new Map());
- useEffect(() => { if (!workspace.connectedMode || !workspace.isModified) return undefined; const warn = event => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload',warn); return () => window.removeEventListener('beforeunload',warn); },[workspace.connectedMode,workspace.isModified]);
+ useEffect(() => { if (!workspace.connectedMode || (!workspace.isModified && !busy)) return undefined; const warn = event => { event.preventDefault(); event.returnValue = ''; }; window.addEventListener('beforeunload',warn); return () => window.removeEventListener('beforeunload',warn); },[workspace.connectedMode,workspace.isModified,busy]);
  const snapshot = () => ({ projectName: workspace.projectName, colors: workspace.colors, styles: workspace.styles, selectedMaterials: workspace.selectedMaterials, customImages: workspace.customImages });
  const refresh = async () => setProjects(await getConnectedRepository().listProjects());
  const invalidateSession = () => { setReauthRequired(true);setLink('');setLibrary(null);setLibraryOpen(false);setPanel(true); };
@@ -49,12 +50,21 @@ export function useConnectedWorkspace(workspace) {
   try { if (guard && account) { if (reauthRequired) throw Error('AUTH_REQUIRED'); await verifyConnectedIdentity(account.id); } await fn(); return true; } catch (e) { if(account&&(e?.code||e?.message)==='AUTH_REQUIRED')invalidateSession();setStatus(message(e)); return false; } finally { lock.current = false; setBusy(false); }
  };
  const confirmDiscard = () => !workspace.connectedMode || !workspace.isModified || window.confirm(t('moodboardConnected.discard'));
- // Explicit Studio exit uses the same translated discard policy as leave/logout.
- const guardExit = event => {
-  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  if (lock.current || (workspace.connectedMode && !confirmDiscard())) { event.preventDefault(); return; }
-  if (workspace.connectedMode) {workspace.leaveConnected();setLink('');setLibrary(null);uploaded.current.clear();}
- };
+ // Route transitions, including browser POP, share a single confirmation boundary.
+ const blocker = useBlocker(({currentLocation,nextLocation}) => {
+  if (!workspace.connectedMode && !account && !lock.current) return false;
+  return currentLocation.pathname!==nextLocation.pathname || currentLocation.search!==nextLocation.search || currentLocation.hash!==nextLocation.hash;
+ });
+ const handlingTransition=useRef(false);
+ useEffect(()=>{
+  if(blocker.state!=='blocked'){handlingTransition.current=false;return;}
+  if(handlingTransition.current)return;
+  handlingTransition.current=true;
+  if(lock.current||!confirmDiscard()){blocker.reset();return;}
+  if(workspace.connectedMode)workspace.leaveConnected();
+  discardConnectedClient();setAccount(null);setActive(null);setProjects([]);setLink('');setLibrary(null);setLibraryOpen(false);setReauthRequired(false);setAccountStep('login');setPanel(false);uploaded.current.clear();
+  blocker.proceed();
+ },[blocker,workspace.connectedMode,workspace.isModified,account]);
  const login = (email, password, signup) => run(async () => {
   if (!connectedEnabled) throw Error('CONNECTED_NOT_CONFIGURED');
   const client = getConnectedClient();
@@ -182,5 +192,5 @@ export function useConnectedWorkspace(workspace) {
  });
  const statusKey=typeof status==='object'?status.key:status;
  const displayStatus=statusKey?t('moodboardConnected.'+(workspace.isModified&&['saved','savedPreviewFail','opened'].includes(statusKey)?'dirty':statusKey),{revision:status?.revision}):'';
- return {guardExit,enabled:connectedEnabled,account,projects,active,busy,status:displayStatus,link,panel,setPanel,login,logout,accountStep,setAccountStep,confirmAccount,requestRecovery,resetAccount,reauthRequired,setReauthRequired:invalidateSession,reauthenticate,create,open,leave,save,share,revoke,library,libraryOpen,refreshLibrary,attachAsset,removeLibraryAsset,attachedPaths:workspace.customImages.map(a=>a.assetPath).filter(Boolean),imageCount:workspace.customImages.length,composing:workspace.isAutoComposing};
+ return {enabled:connectedEnabled,account,projects,active,busy,status:displayStatus,link,panel,setPanel,login,logout,accountStep,setAccountStep,confirmAccount,requestRecovery,resetAccount,reauthRequired,setReauthRequired:invalidateSession,reauthenticate,create,open,leave,save,share,revoke,library,libraryOpen,refreshLibrary,attachAsset,removeLibraryAsset,attachedPaths:workspace.customImages.map(a=>a.assetPath).filter(Boolean),imageCount:workspace.customImages.length,composing:workspace.isAutoComposing};
 }

@@ -171,7 +171,6 @@ const StudioContent = () => {
         onSave={handleSave}
         isSaving={isSaving || connected.busy}
         connectedBusy={connected.busy}
-        onExit={connected.guardExit}
         connectedPanel={connected.enabled ? <ConnectedWorkspacePanel connected={connected} dirty={workspace.isModified}/> : null}
         saveMessage={workspace.connectedMode ? (workspace.isModified ? ((connected.status && !/^Salvo no projeto conectado|^Revisão .* salva|^Projeto conectado recuperado/.test(connected.status)) ? connected.status : 'Alterações conectadas não salvas.') : (connected.status || 'Projeto conectado · revisão '+connected.active?.revision)) : (persistenceError ? t('moodboardCore.studio.saveFailed') : saveMessage)}
         manualShareUrl={workspace.connectedMode ? '' : manualShareUrl}

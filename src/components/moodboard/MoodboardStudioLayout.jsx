@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import MoodboardSelectionSummary from './MoodboardSelectionSummary';
 import LanguageSelector from '@/components/LanguageSelector';
 
-const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, projectName, onProjectNameChange, onSave, isSaving, saveMessage, manualShareUrl, onDismissShare, onClear, lizInsight, connectedBusy, connectedPanel, onExit }) => {
+const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, projectName, onProjectNameChange, onSave, isSaving, saveMessage, manualShareUrl, onDismissShare, onClear, lizInsight, connectedBusy, connectedPanel }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const panelRef = useRef(null);
@@ -67,7 +67,7 @@ const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, proje
             {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
             <span className="hidden sm:inline">{isSaving ? t('moodboardPage.studio.saving') : t('moodboardPage.studio.saveButton')}</span>
           </button>
-          <Link to="/" onClick={onExit} aria-label={t('moodboardCore.layout.exitStudio')} className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-slate-300 hover:bg-white/10"><X size={20} /></Link>
+          <Link to="/" aria-label={t('moodboardCore.layout.exitStudio')} className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-slate-300 hover:bg-white/10"><X size={20} /></Link>
         </div>
         {saveMessage && <p role="status" aria-live="polite" className="w-full text-xs text-slate-200">{saveMessage}</p>}
         {manualShareUrl && <div className="flex w-full min-w-0 flex-wrap items-center gap-2 rounded-lg border border-white/15 p-2">

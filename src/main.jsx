@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import App from '@/App';
 import '@/index.css';
@@ -192,16 +192,30 @@ if ('serviceWorker' in navigator && import.meta.env.PROD && !isLocalPreview && !
 const rootElement = document.getElementById('root');
 const rootKey = '__wgAlmeidaReactRoot__';
 
+// Do not mount private Studio/share UI in a document started on a tracked public route.
+function MoodboardDocumentEntry({ children }) {
+  const location = useLocation();
+  const requiresFreshDocument = !moodboardInitialPath && /^\/moodboard(?:\/|$)/.test(location.pathname);
+  React.useLayoutEffect(() => {
+    if (requiresFreshDocument) window.location.replace(window.location.href);
+  }, [requiresFreshDocument]);
+  if (requiresFreshDocument) return null;
+  return children;
+}
+
+const router = createBrowserRouter([{path:'*',element:(
+  <MoodboardDocumentEntry>
+  <CartProvider>
+    {!moodboardInitialPath && <AnalyticsEvents />}
+    {typeof initialGrant === 'string' ? <ConnectedShareView grant={initialGrant}/> : <App />}
+    {!moodboardInitialPath && <DeferredClientEnhancements />}
+  </CartProvider>
+  </MoodboardDocumentEntry>
+)}], {basename:getBasePath() || undefined});
 const app = (
   <AppErrorBoundary>
     <HelmetProvider>
-      <BrowserRouter basename={getBasePath() || undefined}>
-        <CartProvider>
-          {!moodboardInitialPath && <AnalyticsEvents />}
-          {typeof initialGrant === 'string' ? <ConnectedShareView grant={initialGrant}/> : <App />}
-          {!moodboardInitialPath && <DeferredClientEnhancements />}
-        </CartProvider>
-      </BrowserRouter>
+      <RouterProvider router={router}/>
     </HelmetProvider>
   </AppErrorBoundary>
 );
