@@ -32,7 +32,7 @@ A ilusão de economia ao contratar "direto com quem faz" é um dos maiores risco
 | **Retrabalho** | Quase nulo (Planejado) | Frequente (Erros de interface) |
 | **Garantia** | Jurídica e Corporativa | Pessoal e Volátil |
 | **Relatórios** | Digitais e Diários | Verbais e Informais |
-| **Custo Final** | Conforme o ICCRI (Previsível) | Variável e Incerto |
+| **Custo Final** | Conforme escopo e orçamento técnico | Variável e Incerto |
 
 ---
 
@@ -66,6 +66,6 @@ Sua casa é seu maior ativo. Não deixe a execução nas mãos de quem não poss
 
 ### Proximo passo
 
-Entenda os números reais da sua reforma com nossa base ICCRI.
+Conheça os critérios técnicos da sua reforma. As estimativas comerciais ICCRI estão em homologação.
 - [Análise de Viabilidade Técnica](https://wgalmeida.com.br/contato)
 - [Como Funciona nosso Gerenciamento](https://wgalmeida.com.br/processo)

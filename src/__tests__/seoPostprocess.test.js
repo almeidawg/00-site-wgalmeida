@@ -3,6 +3,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
+import { getCommercialPackages, getCommercialPackageNumericRange, resolveCommercialTokens } from '../data/commercialGovernance.js'
 import {
   buildCanonicalRouteSet,
   isDirectExecution,
@@ -27,7 +28,12 @@ describe('seo postprocess', () => {
     const html = '<p>{{COMMERCIAL_RANGE:iccri-reforma-civil-sp:essencial}}</p>'
     const resolved = resolveCommercialTokensInHtml(html)
 
-    expect(resolved).toMatch(/R\$\s[\d.]+/)
+    expect(resolved).toContain('Em homologação')
+    expect(resolved).not.toMatch(/R\$\s*\d/)
+    expect(getCommercialPackageNumericRange('iccri-reforma-civil-sp', 'essencial')).toEqual({ minValue: null, maxValue: null })
+    expect(getCommercialPackages('iccri-reforma-civil-sp')).toHaveLength(4)
+    expect(resolveCommercialTokens('{{COMMERCIAL_SUMMARY:iccri-reforma-civil-sp:essencial}}')).toContain('Em homologação')
+    expect(resolveCommercialTokens('{{COMMERCIAL_RANGE:marcenaria-sob-medida:essencial}}')).toMatch(/R\$\s*\d/)
     expect(resolved).not.toContain('{{COMMERCIAL_RANGE:')
   })
 

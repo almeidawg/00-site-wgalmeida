@@ -109,8 +109,8 @@ export const SEO_CONFIG = {
   ),
   "/iccri": page(
     "/iccri",
-    "ICCRI 2026 | Índice de Custo de Construção e Reforma Inteligente",
-    "Índice proprietário da WG Almeida para estimar custo de reforma por m2 com base em dados reais de obras e variação de mercado.",
+    "ICCRI 2026 | Referência técnica em homologação",
+    "Conheça o ICCRI da WG Almeida. Estimativas comerciais suspensas durante a homologação dos dados, metodologia e preços.",
     `${BASE_URL}/og-engenharia-1200x630.jpg`
   ),
   "/wgeasy": page(
@@ -122,7 +122,7 @@ export const SEO_CONFIG = {
   "/iccri-para-imobiliarias": page(
     "/iccri-para-imobiliarias",
     "ICCRI para Imobiliarias, Corretores e Bancos | WG Almeida",
-    "Use o ICCRI como referência técnica para precificação, análise de viabilidade e apoio comercial no mercado imobiliário.",
+    "Conheça a proposta técnica do ICCRI para o mercado imobiliário. Estimativas comerciais em homologação.",
     `${BASE_URL}/og-engenharia-1200x630.jpg`
   ),
   "/faq": page(

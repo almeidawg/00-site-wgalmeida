@@ -22,7 +22,7 @@ export default function CommercialGovernancePanel({ article, serviceId, packageF
     },
   });
 
-  if (!profile.service) return null;
+  if (!profile.service || (profile.serviceId === 'iccri-reforma-civil-sp' && profile.service.status === 'pending_source')) return null;
 
   const theme = getEditorialTheme({ editorialThemeId: profile.service.nucleus });
   const packages = getCommercialPackages(profile.service.id);

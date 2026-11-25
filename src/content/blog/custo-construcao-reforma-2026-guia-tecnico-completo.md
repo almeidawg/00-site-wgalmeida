@@ -29,7 +29,7 @@ Este guia existe para separar tres coisas que o mercado costuma misturar:
 Em outras palavras:
 
 - **SINAPI e CUB** ajudam a entender comportamento de custo;
-- **ICCRI** organiza a leitura oficial de reforma publicada pela WG Almeida;
+- **ICCRI** organiza critérios técnicos de reforma; as faixas comerciais estão em homologação;
 - **EVF, cronograma e medicao** transformam a referencia em decisao de obra.
 
 ## Como ler construcao e reforma sem cair em tabela solta
@@ -77,18 +77,18 @@ Ajuda a responder o que a tabela sozinha nao responde:
 - o que pressiona caixa;
 - o que costuma gerar retrabalho.
 
-## Faixa oficial de reforma publicada pela WG Almeida
+## Padrões de reforma ICCRI em homologação
 
-Para reforma residencial em Sao Paulo, a leitura publica oficial desta camada segue a regua ICCRI:
+Para reforma residencial em São Paulo, a metodologia ICCRI distingue padrões de escopo. A publicação dos valores está suspensa:
 
-| Faixa editorial | Custo por m2 homologado | Leitura operacional |
+| Faixa editorial | Situação comercial | Leitura operacional |
 |-----------------|-------------------------|---------------------|
 | Essencial | {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:essencial}} | {{COMMERCIAL_SUMMARY:iccri-reforma-civil-sp:essencial}} |
 | Equilibrado | {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:equilibrado}} | {{COMMERCIAL_SUMMARY:iccri-reforma-civil-sp:equilibrado}} |
 | Superior | {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:superior}} | {{COMMERCIAL_SUMMARY:iccri-reforma-civil-sp:superior}} |
 | Exclusivo | {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:exclusivo}} | {{COMMERCIAL_SUMMARY:iccri-reforma-civil-sp:exclusivo}} |
 
-Essas faixas sao a fonte publica correta para reforma civil. Todo o resto deve ser lido como complemento de escopo, nao como tabela paralela que concorre com a governanca oficial.
+Não há faixa ICCRI comercial vigente nesta publicação. Os demais serviços possuem bases próprias e não substituem a homologação do índice.
 
 ## Onde o custo real costuma subir
 

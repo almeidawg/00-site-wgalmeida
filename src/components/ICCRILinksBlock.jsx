@@ -1,6 +1,6 @@
 import { BarChart3, Calculator, ExternalLink } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { getICCRIWidgetCopy } from '@/data/iccriPageI18n'
+import { getICCRIWidgetCopy, getICCRICommercialHoldCopy, ICCRI_COMMERCIAL_RELEASE_ENABLED } from '@/data/iccriPageI18n'
 import { Link } from 'react-router-dom'
 import { trackCtaClick } from '@/lib/analytics'
 import { PRODUCT_URLS } from '@/data/company';
@@ -52,6 +52,15 @@ const renderNavLink = (item) => {
 export default function ICCRILinksBlock({ context = 'custo', className = '' }) {
   const { i18n } = useTranslation()
   const copy = getICCRIWidgetCopy(i18n.resolvedLanguage || i18n.language)
+  const hold = getICCRICommercialHoldCopy(i18n.resolvedLanguage || i18n.language)
+  if (!ICCRI_COMMERCIAL_RELEASE_ENABLED) {
+    return <section className={`rounded-2xl border border-gray-200 bg-[#FAFAFA] p-6 md:p-8 ${className}`.trim()}>
+      <h2 className="mb-3 font-playfair text-xl font-light text-wg-black">{hold.title}</h2>
+      <p className="mb-4 text-sm text-wg-gray">{hold.message}</p>
+      <Link to="/iccri" className="text-wg-blue underline">ICCRI</Link>
+      <Link to="/contato" className="ml-4 text-wg-blue underline">{hold.contact}</Link>
+    </section>
+  }
   const contextLabel = copy.context[context] || copy.context.custo
   const related = RELATED_CONTENT.map((item, index) => ({ ...item, label: copy.related[index] }))
   const tools = TOOL_LINKS.map((item, index) => ({ ...item, label: copy.tools[index] }))

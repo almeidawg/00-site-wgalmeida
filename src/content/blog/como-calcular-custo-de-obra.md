@@ -55,7 +55,7 @@ Se alguma dessas respostas ainda estiver aberta, o número deve ser lido como es
 
 - Imóvel: 80 m²
 - Faixa de referência: {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:equilibrado}}
-- Estimativa base: `80 x faixa oficial por m² = leitura inicial do investimento`
+- Exemplo metodológico: área × custo unitário homologado. Sem faixa ICCRI vigente, não se gera estimativa monetária.
 
 Essa conta é apenas a primeira leitura. O valor pode subir ou descer conforme:
 
@@ -91,7 +91,7 @@ Esses fatores quase nunca aparecem direito quando alguém tenta fechar o número
 
 ---
 
-## Use o ICCRI como base técnica
+## Conheça a metodologia ICCRI em homologação
 
 O ICCRI não deve ser lido apenas como um índice por m². Ele é a camada proprietária da WG Almeida que organiza:
 
