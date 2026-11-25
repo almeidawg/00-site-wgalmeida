@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from '@/lib/motion-lite';
 import { Search, Grid, List } from 'lucide-react';
 import StyleCard from './StyleCard';
+import { useTranslation } from 'react-i18next';
 import { styleCatalog } from '@/utils/styleCatalog';
 
 // Carrega todos os estilos do catálogo oficial
@@ -19,6 +20,7 @@ const CATEGORIES = [
 ];
 
 const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('todos');
   const [viewMode, setViewMode] = useState('grid');
@@ -65,15 +67,15 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
       {/* Header Compacto para Sidebar */}
       <div className="flex items-center justify-between">
         <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest">
-          {selectedStyles.length}/{maxStyles} Selecionados
+          {selectedStyles.length}/{maxStyles} {t('moodboardCore.grid.selected')}
         </p>
         <div className="flex items-center gap-1">
           <button
             type="button"
-            aria-label="Visualizar estilos em grade"
+            aria-label={t('moodboardCore.grid.gridView')}
             aria-pressed={viewMode === 'grid'}
             onClick={() => setViewMode('grid')}
-            className={`p-1.5 rounded ${
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded ${
               viewMode === 'grid' ? 'bg-wg-orange text-white' : 'text-slate-500 hover:text-slate-300'
             }`}
           >
@@ -81,10 +83,10 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
           </button>
           <button
             type="button"
-            aria-label="Visualizar estilos em lista"
+            aria-label={t('moodboardCore.grid.listView')}
             aria-pressed={viewMode === 'list'}
             onClick={() => setViewMode('list')}
-            className={`p-1.5 rounded ${
+            className={`inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded ${
               viewMode === 'list' ? 'bg-wg-orange text-white' : 'text-slate-500 hover:text-slate-300'
             }`}
           >
@@ -99,8 +101,8 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500 w-3.5 h-3.5" />
           <input
             type="text"
-            aria-label="Filtrar estilos"
-            placeholder="Filtrar estilos..."
+            aria-label={t('moodboardCore.grid.filterAria')}
+            placeholder={t('moodboardCore.grid.filterPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-700"
@@ -113,13 +115,13 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
               type="button"
               key={category.id}
               onClick={() => setActiveCategory(category.id)}
-              className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-tighter transition-all ${
+              className={`min-h-11 px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-tighter transition-all ${
                 activeCategory === category.id
                   ? 'bg-slate-200 text-slate-900'
                   : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
               }`}
             >
-              {category.name}
+              {t(`moodboardCore.grid.categories.${category.id}`, { defaultValue: category.name })}
             </button>
           ))}
         </div>
@@ -158,7 +160,7 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
 
       {filteredStyles.length === 0 && (
         <div className="text-center py-8">
-          <p className="text-[10px] text-slate-600 uppercase font-bold">Nenhum estilo encontrado</p>
+          <p className="text-[10px] text-slate-300 uppercase font-bold">{t('moodboardCore.grid.noneFound')}</p>
         </div>
       )}
     </div>

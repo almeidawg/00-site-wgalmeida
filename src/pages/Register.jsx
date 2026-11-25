@@ -19,6 +19,7 @@ const PasswordRequirement = ({ met, text }) => (
 
 const Register = () => {
   const { t } = useTranslation()
+  const hasAuthConfiguration = Boolean(import.meta.env.VITE_SUPABASE_URL?.trim() && import.meta.env.VITE_SUPABASE_ANON_KEY?.trim())
   const [nome, setNome] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -47,14 +48,15 @@ const Register = () => {
 
   const handleRegister = async (e) => {
     e.preventDefault()
+    if (!hasAuthConfiguration || loading) return
 
     // Validar senha antes de enviar
     if (!passwordValidation.isStrong) {
       toast({
         variant: 'destructive',
-        title: 'Senha fraca',
+        title: t('registerPage.toasts.weakTitle'),
         description:
-          'Sua senha deve ter pelo menos 8 caracteres, incluindo letras maiúsculas, minúsculas e números.',
+          t('registerPage.toasts.weakDescription'),
       })
       return
     }
@@ -76,17 +78,17 @@ const Register = () => {
 
     if (error) {
       // Traduzir erros comuns do Supabase
-      let errorMessage = error.message
+      let errorMessage = t('registerPage.toasts.error')
       if (error.message?.includes('weak_password')) {
         errorMessage =
-          'Senha muito fraca. Use pelo menos 8 caracteres com letras maiúsculas, minúsculas e números.'
+          t('registerPage.toasts.weakDescription')
       } else if (error.message?.includes('already registered')) {
-        errorMessage = 'Este email já está cadastrado.'
+        errorMessage = t('registerPage.toasts.alreadyRegistered')
       }
 
       toast({
         variant: 'destructive',
-        title: 'Erro no cadastro',
+        title: t('registerPage.toasts.error'),
         description: errorMessage,
       })
       setLoading(false)
@@ -196,22 +198,22 @@ const Register = () => {
                   animate={{ opacity: 1, height: 'auto' }}
                   className="p-3 bg-gray-50 rounded-md space-y-1"
                 >
-                  <p className="text-xs font-medium text-gray-600 mb-2">Requisitos da senha:</p>
+                  <p className="text-xs font-medium text-gray-600 mb-2">{t('registerPage.requirements.heading')}</p>
                   <PasswordRequirement
                     met={passwordValidation.minLength}
-                    text="Mínimo 8 caracteres"
+                    text={t('registerPage.requirements.length')}
                   />
                   <PasswordRequirement
                     met={passwordValidation.hasLowercase}
-                    text="Pelo menos uma letra minúscula (a-z)"
+                    text={t('registerPage.requirements.lower')}
                   />
                   <PasswordRequirement
                     met={passwordValidation.hasUppercase}
-                    text="Pelo menos uma letra maiúscula (A-Z)"
+                    text={t('registerPage.requirements.upper')}
                   />
                   <PasswordRequirement
                     met={passwordValidation.hasNumber}
-                    text="Pelo menos um número (0-9)"
+                    text={t('registerPage.requirements.number')}
                   />
                 </motion.div>
               )}
@@ -231,7 +233,8 @@ const Register = () => {
             </div>
 
             <div>
-              <Button type="submit" className="w-full btn-primary" disabled={loading}>
+              {!hasAuthConfiguration && <p role="status" className="mb-3 text-sm text-wg-gray">{t('registerPage.unavailable')}</p>}
+              <Button type="submit" className="w-full btn-primary" disabled={loading || !hasAuthConfiguration}>
                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {loading ? t('registerPage.submitting') : t('registerPage.submit')}
               </Button>

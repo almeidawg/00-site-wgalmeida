@@ -80,20 +80,20 @@ const MoodboardCanvas = ({
     <div
       ref={canvasRef}
       id="moodboard-canvas"
-      className="bg-[#050506] h-full w-full relative overflow-hidden flex flex-col pt-6"
+      className="bg-[#050506] min-h-full w-full min-w-0 relative flex flex-col pt-4"
     >
       {/* 1. INVESTMENT INTELLIGENCE HEADER */}
-      <div className="px-10 mb-8">
-        <div className="flex items-end justify-between border-b border-white/5 pb-6">
+      <div className="px-4 sm:px-6 mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div className="space-y-1">
              <div className="flex items-center gap-2 mb-1">
                 <Target className="w-3 h-3 text-wg-orange" />
                 <span className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.3em]">Dossiê Técnico de Projeto</span>
              </div>
-             <h1 className="text-3xl font-light text-white tracking-tight">{projectName}</h1>
+             <h1 className="text-xl sm:text-2xl font-light text-white tracking-tight break-words">{projectName}</h1>
           </div>
 
-          <div className="flex gap-4 items-center">
+          <div className="flex flex-wrap gap-2 items-center">
             {totalBudget > 0 && budgetTier && (
               <motion.div
                 initial={{ opacity: 0, x: 20 }}
@@ -141,16 +141,16 @@ const MoodboardCanvas = ({
           </p>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto custom-scrollbar px-10 pb-20 space-y-12 relative z-10">
+        <div className="flex-1 px-4 sm:px-6 pb-8 space-y-8 relative z-10">
 
           {/* Progress Indicator */}
-          <div className="grid grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
              {[
                { id: 1, label: 'Estilos', active: styles.length > 0 },
                { id: 2, label: 'Paletas', active: colors.length > 0 },
-               { id: 3, label: 'Acabamentos', active: normalizedCustomImages.some((i) => i?.source === 'shopping' || String(i?.id || '').includes('auto')) },
-               { id: 4, label: 'Decoração', active: normalizedCustomImages.length > 4 },
-               { id: 5, label: 'Ativos', active: normalizedCustomImages.length > 8 }
+               { id: 3, label: 'Acabamentos', active: normalizedCustomImages.some(i => i.category === 'finishes') },
+               { id: 4, label: 'Decoração', active: normalizedCustomImages.some(i => i.category === 'decor') },
+               { id: 5, label: 'Ativos', active: normalizedCustomImages.some(i => i.source === 'upload' || ['upload', 'local', 'url'].includes(i.type)) }
              ].map((item) => (
                <div key={item.id} className="space-y-2">
                   <div className={`h-1 rounded-full transition-all duration-1000 ${item.active ? 'bg-wg-orange shadow-[0_0_10px_rgba(242,92,38,0.4)]' : 'bg-white/10'}`} />

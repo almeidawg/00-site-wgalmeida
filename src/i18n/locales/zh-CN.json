@@ -1,0 +1,1684 @@
+{
+  "registerPage": {
+    "logoAlt": "WG Almeida 集团标志",
+    "heading": "创建账户",
+    "subtitle": "填写信息以创建您的账户。",
+    "namePlaceholder": "姓名",
+    "emailPlaceholder": "电子邮箱",
+    "passwordPlaceholder": "密码",
+    "confirmPasswordPlaceholder": "确认密码",
+    "submitting": "正在创建账户...",
+    "submit": "创建账户",
+    "hasAccount": "已有账户？",
+    "loginLink": "登录",
+    "toasts": {
+      "passwordMismatch": "两次输入的密码不一致。",
+      "successTitle": "已提交注册申请",
+      "successDescription": "如需确认，请查收电子邮件以完成注册。",
+      "weakTitle": "密码强度不足",
+      "weakDescription": "密码至少为 8 个字符，包含大小写字母和数字。",
+      "alreadyRegistered": "此电子邮箱已注册。",
+      "error": "无法创建账户，请重试。"
+    },
+    "requirements": {
+      "heading": "密码要求：",
+      "length": "至少 8 个字符",
+      "lower": "一个小写字母 (a-z)",
+      "upper": "一个大写字母 (A-Z)",
+      "number": "一个数字 (0-9)"
+    },
+    "unavailable": "当前环境暂不支持注册。"
+  },
+  "contactValidation": {
+    "invalidPhone": "请输入有效的电话号码，包含区号或国际区号 (+)。"
+  },
+  "roomVisualizerUnavailable": {
+    "heading": "空间可视化工具",
+    "description": "当前环境暂不支持可视化服务。您仍可体验 Moodboard Studio 或联系我们的团队。",
+    "cta": "体验 Moodboard Studio"
+  },
+  "common": {
+    "loading": "加载中…",
+    "error": "发生错误",
+    "retry": "重试",
+    "close": "关闭",
+    "back": "返回",
+    "next": "下一步",
+    "previous": "上一步",
+    "seeAll": "查看全部",
+    "search": "搜索",
+    "compact": "紧凑型",
+    "intermediate": "中等",
+    "wide": "宽敞型",
+    "special": "特别",
+    "select": "选择",
+    "share": "分享",
+    "copied": "链接已复制"
+  },
+  "cta": {
+    "learnMore": "了解更多"
+  },
+  "nav": {
+    "home": "首页",
+    "about": "关于我们",
+    "brand": "品牌故事",
+    "architecture": "建筑设计",
+    "engineering": "工程施工",
+    "carpentry": "定制木作",
+    "projects": "项目案例",
+    "process": "服务流程",
+    "testimonials": "客户评价",
+    "contact": "联系我们",
+    "store": "精选商店",
+    "blog": "博客与文章",
+    "requestQuote": "获取报价",
+    "login": "登录",
+    "myAccount": "我的账户",
+    "architectureCorporate": "商业空间设计",
+    "builderHighEnd": "圣保罗高端建筑施工",
+    "renovationItaim": "Itaim 公寓翻新",
+    "turnKeyWork": "交钥匙工程",
+    "styleMagazine": "设计风格杂志",
+    "moodboardGenerator": "情绪板生成器",
+    "roomVisualizer": "空间可视化",
+    "styleGuide": "风格指南",
+    "requestProposal": "获取方案"
+  },
+  "header": {
+    "unitsLabel": "专业领域",
+    "cartAria": "打开购物车",
+    "wgEasyAccess": "进入 WG Easy",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "languageLabel": "网站语言",
+    "selectLanguage": "选择语言",
+    "ctaSpecialist": "咨询专家",
+    "saasMenuLabel": "查看数字产品"
+  },
+  "footer": {
+    "description": "我们将故事转化为兼具技术、设计与意义的空间。",
+    "navigation": "网站导航",
+    "units": "专业领域",
+    "regions": "服务区域",
+    "contact": "联系方式",
+    "whatsapp": "WhatsApp",
+    "address": "巴西圣保罗 Brooklin",
+    "wgEasyAccess": "访问 WG Easy 系统",
+    "rights": "版权所有",
+    "followInstagram": "关注我们的 Instagram",
+    "followFacebook": "关注我们的 Facebook",
+    "followLinkedin": "在 LinkedIn 关注我们",
+    "quickLinks": "快捷链接",
+    "followUs": "关注我们",
+    "privacy": "隐私政策",
+    "terms": "使用条款",
+    "resources": "资源中心",
+    "digitalTools": "数字工具",
+    "faq": "常见问题",
+    "requestProposal": "获取方案"
+  },
+  "projectGallery": {
+    "kicker": "项目画廊",
+    "previous": "上一个项目",
+    "next": "下一个项目",
+    "goToPage": "前往第 {{page}} 页",
+    "viewInstagram": "在 Instagram 查看更多",
+    "close": "关闭画廊",
+    "previousPhoto": "上一张照片",
+    "nextPhoto": "下一张照片"
+  },
+  "instagramGallery": {
+    "kicker": "项目作品",
+    "previous": "上一页",
+    "next": "下一页",
+    "postAlt": "WG Almeida 的 Instagram 项目 {{id}}",
+    "viewOnInstagram": "在 Instagram 查看",
+    "goToPage": "前往第 {{page}} 页",
+    "viewMore": "在 Instagram 查看更多",
+    "close": "关闭",
+    "previousPhoto": "上一张照片",
+    "nextPhoto": "下一张照片",
+    "openOnInstagram": "打开 Instagram"
+  },
+  "seo": {
+    "home": {
+      "title": "建筑设计、工程与定制木作 | Grupo WG Almeida",
+      "description": "自2011年以来，Grupo WG Almeida 在圣保罗提供一体化建筑设计、工程施工及高端定制木作服务。"
+    },
+    "proposal": {
+      "title": "获取项目方案 | Grupo WG Almeida",
+      "description": "获取高端建筑设计、工程施工和定制木作的个性化方案。"
+    },
+    "blog": {
+      "title": "设计博客与风格杂志 | Grupo WG Almeida",
+      "description": "获取建筑与室内设计的灵感、趋势和专业知识。"
+    },
+    "contact": {
+      "title": "联系我们 | Grupo WG Almeida",
+      "description": "联系 Grupo WG Almeida，咨询圣保罗的建筑设计、工程施工与定制木作服务。",
+      "keywords": "Grupo WG Almeida 联系方式, 圣保罗建筑设计, 圣保罗工程施工, 高端定制木作, 交钥匙工程"
+    },
+    "login": {
+      "title": "登录 | Grupo WG Almeida",
+      "description": "登录账户，查看项目和方案进度。"
+    },
+    "register": {
+      "title": "注册账户 | Grupo WG Almeida",
+      "description": "创建账户，跟进项目与订单。"
+    },
+    "account": {
+      "title": "我的账户 | Grupo WG Almeida",
+      "description": "管理个人资料、订单和项目。"
+    },
+    "success": {
+      "title": "订单已确认",
+      "description": "您的订单已成功确认，我们将尽快联系您并说明后续步骤。"
+    },
+    "testimonials": {
+      "title": "客户评价 | Grupo WG Almeida",
+      "description": "查看 Grupo WG Almeida 在圣保罗建筑、工程和定制木作项目中的客户评价。",
+      "keywords": "Grupo WG Almeida 客户评价, 圣保罗建筑设计, 圣保罗工程, 高端木作"
+    }
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Grupo WG Almeida · 始于2011年",
+      "title": "建筑设计 · 工程施工 · 定制木作。",
+      "subtitle": "从创意构想到精致交付的一体化设计与施工。",
+      "support": "自2011年以来，我们整合建筑设计、工程施工与定制木作，以专业规划、精湛工艺和细致服务完成每一个项目。",
+      "subheadline": "自2011年以来，以统一的管理理念连接设计、施工和交付。",
+      "ctaPrimary": "财务可行性评估",
+      "ctaSecondary": "了解高端交钥匙服务"
+    },
+    "impactPhrases": [
+      "每一道线条都体现专业，每一处细节都彰显品质。",
+      "从设计到交付，流程清晰无忧。",
+      "同一个团队，同一份热爱，同一套高标准。",
+      "让每个细节都有意义。"
+    ],
+    "about": {
+      "kicker": "自2011年以来，不断建设与进化",
+      "title": "从设计到交付，以协同与责任贯穿全程。",
+      "paragraphs": [
+        "Grupo WG Almeida 将建筑设计、工程施工与定制木作融为一体，连接团队、流程、决策和交付。",
+        "交钥匙服务贯通设计、施工与定制木作，以规划、技术协调和明确责任保障全程协作。"
+      ]
+    },
+    "stats": {
+      "since": "创立之年",
+      "nuclei": "业务板块",
+      "turnkey": "全流程整合",
+      "buildtech": "WG/Build.tech 成立"
+    },
+    "units": {
+      "kicker": "我们的专业领域",
+      "title": "专业分工 · 一体化协作",
+      "subtitle": "三大业务板块协同运作，各有所长，责任清晰。",
+      "architecture": {
+        "title": "建筑设计",
+        "description": "完整的建筑及室内设计、专业图纸、技术协调与各专业管理。",
+        "highlight": "让设计兼顾美学、逻辑与工程可行性。"
+      },
+      "engineering": {
+        "title": "工程施工",
+        "description": "住宅与商业交钥匙工程，涵盖规划、进度、成本及供应商管理。",
+        "highlight": "从开始到交付，坚持严谨、专业和负责。"
+      },
+      "carpentry": {
+        "title": "定制木作",
+        "description": "与整体设计和施工深度融合的高端定制家具与木作。",
+        "highlight": "让木作成为建筑空间的自然延伸。"
+      }
+    },
+    "methodology": {
+      "kicker": "我们的工作方法",
+      "title": "服务流程",
+      "subtitle": "以透明、严谨和负责的方式推进每个环节。",
+      "steps": [
+        {
+          "title": "深入了解需求",
+          "desc": "详细了解客户需求与空间条件"
+        },
+        {
+          "title": "施工深化设计",
+          "desc": "完整、详细的技术设计文件"
+        },
+        {
+          "title": "项目规划",
+          "desc": "预算、技术与工期安排"
+        },
+        {
+          "title": "一体化施工",
+          "desc": "严格管理每一项工程"
+        },
+        {
+          "title": "高端定制木作",
+          "desc": "定制家具与精致饰面"
+        },
+        {
+          "title": "交付与后续支持",
+          "desc": "竣工后的服务与跟进"
+        }
+      ],
+      "quote": "“卓越不是一句承诺，而是一套方法。”"
+    },
+    "colorTransformer": {
+      "palettes": {
+        "earth": "大地色系",
+        "blue": "现代蓝色系",
+        "green": "自然绿色系"
+      },
+      "images": {
+        "armchair": "扶手椅",
+        "livingRoom": "客厅",
+        "bedroom": "卧室"
+      },
+      "labels": {
+        "original": "原始效果",
+        "transformed": "调整后效果",
+        "palette": "配色方案",
+        "dragToCompare": "拖动查看对比",
+        "originalAlt": "原始空间",
+        "transformedAlt": "应用新颜色后的空间"
+      },
+      "cta": "探索更多空间"
+    },
+    "turnKey": {
+      "kicker": "高端交钥匙工程",
+      "title": "从设计到交付，全程负责。",
+      "points": [
+        "设计与审批",
+        "施工管理与实施",
+        "家具与软装"
+      ],
+      "paragraph": "我们统一协调所有专业和施工环节，让您无需逐一管理供应商。单一对接窗口，统一交付标准。",
+      "quote": "从第一笔设计到最后一处细节，让您的工程安心托付。"
+    },
+    "turnKeyBadge": {
+      "unit": "交钥匙工程",
+      "tag": "一体化管理",
+      "label": "工程与施工管理"
+    },
+    "turnKeyBlock": {
+      "paragraph": "设计、施工、定制木作与交付贯穿同一流程，实现技术管理、成本可控及责任明确。",
+      "benefits": [
+        "深化设计与施工无缝衔接",
+        "实时跟踪工期与成本",
+        "从规划阶段整合木作",
+        "按照 WG Almeida 标准完成交付"
+      ],
+      "quote": "让客户的体验保持简单，把复杂留给我们的团队。",
+      "cta": "了解交钥匙服务流程",
+      "kicker": "WG Almeida 交钥匙服务",
+      "title": "设计、施工与交付，一体化完成。",
+      "imageAlt": "由 Grupo WG Almeida 管理的高端施工项目"
+    },
+    "closing": {
+      "title": "以专业智慧和全面掌控实现您的项目。",
+      "ctaPrimary": "获取项目方案",
+      "ctaSecondary": "了解我们的服务流程"
+    },
+    "dashboard": {
+      "kicker": "体验与管理",
+      "title": "全面掌控您的工程。",
+      "paragraph": "通过 WG Easy 系统，无论身在何处，您都能查看实时施工进度、实际财务情况以及工地每日照片。",
+      "features": [
+        "实时施工进度",
+        "成本与工程量管理",
+        "图文施工日志",
+        "与项目团队直接沟通",
+        "电子文档归档"
+      ],
+      "cards": [
+        {
+          "label": "平均进度",
+          "value": "已完成67%"
+        },
+        {
+          "label": "平均工期",
+          "value": "提前5天"
+        }
+      ],
+      "systemUrl": "sistema.wgalmeida.com.br",
+      "panel": {
+        "phase": {
+          "label": "当前阶段",
+          "value": "饰面施工"
+        },
+        "deadline": {
+          "label": "工期",
+          "value": "按计划进行"
+        },
+        "control": {
+          "label": "管理",
+          "value": "严格"
+        },
+        "items": [
+          {
+            "label": "饰面铺装",
+            "status": "已完成"
+          },
+          {
+            "label": "定制木作",
+            "status": "生产中"
+          },
+          {
+            "label": "涂装",
+            "status": "等待中"
+          }
+        ],
+        "status": {
+          "label": "工程状态",
+          "value": "优秀",
+          "helper": "技术合规指数"
+        }
+      }
+    }
+  },
+  "premiumIntro": {
+    "whatsappMessage": "您好！我浏览了 WG Almeida 网站，希望启动自己的项目。",
+    "whatsappAria": "通过 WhatsApp 联系",
+    "tagline": "建筑设计 • 工程施工 • 定制木作",
+    "cta": {
+      "subtitle": "现在就与我们的团队沟通",
+      "button": "通过 WhatsApp 联系"
+    },
+    "skip": "跳过",
+    "stages": {
+      "whoWeAre": {
+        "kicker": "关于我们",
+        "line1": "以卓越品质",
+        "line2": "实现梦想。"
+      },
+      "ecosystem": {
+        "line1": "完整的服务体系",
+        "line2": "一体化解决方案。"
+      },
+      "whatWeDo": {
+        "kicker": "我们的服务",
+        "line1": "从概念到交付。",
+        "line2": "从最初构想到每一处细节。"
+      },
+      "units": {
+        "kicker": "专业领域",
+        "line1": "三大专业领域。",
+        "line2": "一体化协作方式。"
+      },
+      "architecture": {
+        "title": "建筑设计",
+        "subtitle": "独特设计与美学品位。"
+      },
+      "engineering": {
+        "title": "工程施工",
+        "subtitle": "精密技术与严谨施工。"
+      },
+      "carpentry": {
+        "title": "定制木作",
+        "subtitle": "高端定制家具。"
+      },
+      "howWeWork": {
+        "kicker": "工作方法",
+        "line1": "卓越不仅是承诺。",
+        "line2": "更是我们的工作方式。"
+      },
+      "impact": {
+        "line1": "让每一处细节",
+        "line2": "都有意义。"
+      },
+      "finalCta": {
+        "line1": "每一个项目背后",
+        "line2": "都有一个故事",
+        "line2Prefix": "都有一个",
+        "line2Highlight": "故事",
+        "line3": "等待被讲述。"
+      },
+      "wgEasy": {
+        "kicker": "自主技术系统",
+        "subtitle": "无论身在何处，都能掌控您的工程。",
+        "features": [
+          "实时工程进度",
+          "实际财务数据",
+          "每日现场照片"
+        ]
+      }
+    }
+  },
+  "contactPage": {
+    "hero": {
+      "kicker": "联系我们",
+      "title": "与我们联系",
+      "subtitle": "选择您方便的联系方式，我们的团队随时准备为您的项目提供支持。",
+      "imageAlt": "Grupo WG Almeida 联系方式"
+    },
+    "info": {
+      "title": "直接联系",
+      "subtitle": "请选择适合您的沟通方式。我们的团队将协助明确需求并制定下一步计划。",
+      "phoneLabel": "电话",
+      "phoneSupport": "WhatsApp 和电话",
+      "emailLabel": "电子邮件",
+      "emailSupport": "通过邮件回复",
+      "addressLabel": "地址",
+      "addressSupport": "仅限预约到访",
+      "addressValue": "巴西圣保罗 Brooklin，Rua Guararapes 305号",
+      "hoursLabel": "工作时间",
+      "hoursSupport": "WhatsApp 在线支持",
+      "hoursValue": "周一至周五 9:00–18:00",
+      "whatsappCta": "立即通过 WhatsApp 咨询",
+      "kicker": "直接服务"
+    },
+    "form": {
+      "antiSpamLabel": "反垃圾信息验证",
+      "name": "姓名",
+      "email": "电子邮箱",
+      "phone": "WhatsApp",
+      "phonePlaceholder": "(11) 99999-9999",
+      "subject": "主题",
+      "message": "留言内容",
+      "submit": "发送消息",
+      "sending": "发送中…",
+      "introKicker": "联系表单",
+      "introTitle": "给我们留言",
+      "introSubtitle": "请填写以下信息，我们会尽快与您联系。",
+      "validation": {
+        "invalidEmail": "请输入有效的邮箱地址",
+        "antiSpamRequired": "请先完成反垃圾信息验证。",
+        "generalError": "无法登记您的联系请求。"
+      }
+    },
+    "toast": {
+      "successTitle": "消息已发送",
+      "successDescription": "感谢您！我们将尽快回复。",
+      "errorTitle": "发送失败",
+      "errorDescription": "暂时无法发送消息，请稍后再试。"
+    }
+  },
+  "aboutPage": {
+    "hero": {
+      "kicker": "关于 Grupo WG Almeida",
+      "title": "自2011年以来，实践经验不断发展为一体化服务体系。",
+      "subtitle": "建筑设计、工程施工与定制木作，源于实践的协同服务。",
+      "imageAlt": "Grupo WG Almeida 高端空间项目"
+    },
+    "stats": {
+      "since": "创立至今",
+      "nuclei": "业务板块",
+      "turnkey": "设计与施工一体化",
+      "buildtech": "WG/Build.tech 成立"
+    },
+    "story": {
+      "title": "从构思到交付，一体化服务的发展历程。",
+      "paragraphs": [
+        "自2011年以来，Grupo WG Almeida 在建筑设计、工程、定制木作与项目管理领域积累了丰富的实践经验。",
+        "这些专业能力逐步形成交钥匙服务体系，将设计、施工、材料、木作、管理与交付整合在一起，减少沟通成本和返工。",
+        "这一历程形成了整合规划、施工与精细收尾的工作方式，让决策与责任更加清晰。"
+      ]
+    },
+    "values": {
+      "mission": {
+        "title": "使命",
+        "description": "以专业方法、美学理念和责任感，将创意转化为高端空间。"
+      },
+      "vision": {
+        "title": "愿景",
+        "description": "成为贯穿项目全程、整合建筑设计、工程施工与定制木作的行业标杆。"
+      },
+      "values": {
+        "title": "价值观",
+        "description": "透明沟通、技术严谨、尊重客户、精细工艺与交付承诺。"
+      },
+      "purpose": {
+        "title": "初心",
+        "description": "创造更宜居、更具个性与价值的空间，让设计连接理想和现实。"
+      }
+    },
+    "ceo": {
+      "role": "创始人 · 运营者 · 建设者",
+      "name": "William Almeida",
+      "imageAlt": "Grupo WG Almeida 创始人 William Almeida",
+      "paragraphs": [
+        "William Almeida 通过创办和经营实体企业积累了实践经验。",
+        "多年来，他直接参与预算、工期、供应商、客户、设计、施工及关键决策。",
+        "他不将软件视为独立于业务的系统，而是将真实问题转化为流程、数据和实用工具。",
+        "积累的经验指导团队、流程和决策的协同，从设计贯穿至施工。",
+        "如今，他将商业视野、管理与执行相结合，以改善客户体验和项目交付。"
+      ],
+      "signature": "William Almeida · Grupo WG Almeida"
+    },
+    "differential": {
+      "kicker": "WG 的优势",
+      "title": "真正实现设计、施工与交付一体化。",
+      "paragraph": "客户无需独自协调供应商、专业团队和技术决策之间的分歧。",
+      "quote": "卓越源于流程、方法与持续跟进。"
+    }
+  },
+  "projectsPage": {
+    "hero": {
+      "kicker": "WG Almeida 项目案例",
+      "title": "连接设计理念、工程实施与完美交付。",
+      "subtitle": "精选住宅与商业项目，展示建筑设计、工程及木作的一致品质标准。",
+      "imageAlt": "Grupo WG Almeida 建筑、工程与木作项目"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "全部"
+      },
+      {
+        "id": "residential",
+        "label": "住宅"
+      },
+      {
+        "id": "corporate",
+        "label": "商业"
+      }
+    ],
+    "meta": {
+      "area": "面积",
+      "duration": "工期"
+    },
+    "cta": {
+      "title": "让您的下一个创意成为现实项目。",
+      "subtitle": "告诉我们您的需求，我们将为您规划合适的服务方案。",
+      "button": "启动项目"
+    },
+    "projects": [
+      {
+        "id": 1,
+        "title": "Acapulco Home Resort 住宅",
+        "category": "residential",
+        "tags": [
+          "建筑设计",
+          "工程施工",
+          "定制木作"
+        ],
+        "area": "650m²",
+        "duration": "24个月",
+        "location": "Acapulco, Guarujá - SP",
+        "description": "高端封闭式社区内的完整住宅项目，将建筑设计理念、专业施工与定制木作融为一体。",
+        "images": [
+          {
+            "label": "主立面"
+          },
+          {
+            "label": "一体化客厅"
+          },
+          {
+            "label": "美食休闲区"
+          },
+          {
+            "label": "带平台的泳池"
+          },
+          {
+            "label": "主卧套房"
+          },
+          {
+            "label": "定制木作细节"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Alphaville 企业办公项目",
+        "category": "corporate",
+        "tags": [
+          "建筑设计",
+          "工程施工",
+          "定制木作"
+        ],
+        "area": "1.200m²",
+        "duration": "18个月",
+        "location": "Alphaville, Barueri - SP",
+        "description": "现代企业办公空间一体化项目，兼顾技术要求、当代设计语言和高端饰面品质。",
+        "images": [
+          {
+            "label": "企业建筑立面"
+          },
+          {
+            "label": "行政接待区"
+          },
+          {
+            "label": "开放式办公区"
+          },
+          {
+            "label": "会议室"
+          },
+          {
+            "label": "管理层办公室"
+          },
+          {
+            "label": "休闲餐厨区"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Porta do Sol 社区住宅",
+        "category": "residential",
+        "tags": [
+          "建筑设计",
+          "工程施工"
+        ],
+        "area": "420m²",
+        "duration": "16个月",
+        "location": "Mairinque - SP",
+        "description": "封闭式住宅社区中的现代住宅，将当代建筑、结构工程与当地自然景观结合。",
+        "images": [
+          {
+            "label": "正面视图"
+          },
+          {
+            "label": "社交生活区"
+          },
+          {
+            "label": "花园"
+          },
+          {
+            "label": "泳池"
+          },
+          {
+            "label": "建筑结构"
+          },
+          {
+            "label": "饰面细节"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "住宅整体改造",
+        "category": "residential",
+        "tags": [
+          "翻新",
+          "改造前后对比",
+          "交钥匙服务"
+        ],
+        "area": "280m²",
+        "duration": "12个月",
+        "location": "São Paulo - SP",
+        "description": "采用交钥匙模式完成整体住宅翻新，将规划、施工和最终交付融入统一流程，改善空间使用体验。",
+        "images": [
+          {
+            "label": "最终效果 1"
+          },
+          {
+            "label": "最终效果 2"
+          },
+          {
+            "label": "最终效果 3"
+          },
+          {
+            "label": "最终效果 4"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Perdizes 在建翻新项目",
+        "category": "residential",
+        "tags": [
+          "工程施工",
+          "住宅翻新"
+        ],
+        "area": "127m²",
+        "duration": "进行中",
+        "location": "Perdizes, São Paulo - SP",
+        "description": "正在进行的住宅施工项目，涵盖工程管理、专业技术监督和现场执行控制。",
+        "images": [
+          {
+            "label": "Perdizes · 记录01"
+          },
+          {
+            "label": "Perdizes · 记录02"
+          },
+          {
+            "label": "Perdizes · 记录03"
+          },
+          {
+            "label": "Perdizes · 记录04"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Morumbi 住宅",
+        "category": "residential",
+        "tags": [
+          "工程施工",
+          "高端住宅"
+        ],
+        "area": "160m²",
+        "duration": "管理中",
+        "location": "Morumbi, São Paulo - SP",
+        "description": "采用工程导向的技术执行方案，协调施工阶段并有序组织现场管理。",
+        "images": [
+          {
+            "label": "Morumbi · 记录01"
+          },
+          {
+            "label": "Morumbi · 记录02"
+          },
+          {
+            "label": "Morumbi · 记录03"
+          }
+        ]
+      }
+    ]
+  },
+  "moodboardPage": {
+    "studio": {
+      "title": "Moodboard Studio",
+      "subtitle": "Pro Design Engine v2.0",
+      "editMode": "沉浸式设计工作室",
+      "editingNow": "正在编辑",
+      "projectNamePlaceholder": "项目名称…",
+      "statusActive": "草稿已保存在此浏览器中",
+      "saveButton": "保存情绪板",
+      "saving": "正在保存…",
+      "tabs": {
+        "styles": "风格",
+        "colors": "配色",
+        "assets": "素材库"
+      },
+      "tooltips": {
+        "undo": "撤销",
+        "redo": "重做",
+        "clear": "全部清除",
+        "fullscreen": "全屏查看"
+      }
+    }
+  },
+  "regions": {
+    "defaults": {
+      "servicesTitle": "一体化高端服务",
+      "coverage": "我们在 {{region}} 的服务",
+      "highlightsTitle": "为什么在 {{region}} 选择 WG Almeida？",
+      "ctaTitle": "准备在 {{region}} 启动项目？",
+      "ctaDescription": "我们的团队将协助明确需求、项目范围和下一步专业沟通。",
+      "quote": "在 {{region}}，为高端物业提供一体化设计、施工和定制木作服务。",
+      "services": [
+        {
+          "title": "建筑设计",
+          "items": [
+            "住宅建筑设计",
+            "原创室内设计",
+            "整体翻新"
+          ]
+        },
+        {
+          "title": "工程施工",
+          "items": [
+            "交钥匙工程",
+            "项目管理",
+            "技术监督"
+          ]
+        },
+        {
+          "title": "定制木作",
+          "items": [
+            "定制家具",
+            "高端饰面",
+            "一体化设计施工"
+          ]
+        }
+      ]
+    },
+    "itaim": {
+      "name": "Itaim Bibi",
+      "title": "Itaim Bibi 高端建筑设计与工程施工",
+      "metaDescription": "Itaim Bibi 交钥匙翻新与室内设计服务，利用 ICCRI 成本分析提供合理估算及严谨施工管理。",
+      "intro": [
+        "Itaim Bibi 是圣保罗最具活力的地区之一，精致生活与城市便利在此交融。Grupo WG Almeida 在这里提供涵盖原创建筑设计、精密工程和高端定制木作的一体化服务。",
+        "我们采用 ICCRI（智能建筑与翻新成本指数），依据真实市场数据制定透明、可核实的预算，通过专业工程管理支持您在 Itaim Bibi 的投资决策。"
+      ],
+      "highlights": [
+        "熟悉 Itaim 高端公寓的建筑管理规定",
+        "基于真实数据的工程预算（ICCRI）",
+        "适合当地条件的施工物流安排",
+        "自有木作团队打造精致饰面"
+      ]
+    },
+    "vila-nova-conceicao": {
+      "name": "Vila Nova Conceição",
+      "title": "Vila Nova Conceição 豪宅设计与交钥匙工程",
+      "metaDescription": "为 Vila Nova Conceição 提供高端建筑、工程和定制木作服务，从概念到交付，以严谨管理保障质量。",
+      "intro": [
+        "Vila Nova Conceição 对品质的要求极高。Grupo WG Almeida 提供与社区的高端审美和独特定位相匹配的交钥匙服务。",
+        "我们将室内设计的审美与土木工程的严谨相结合，规划翻新的每个细节，让施工过程有序、整洁，并忠实实现已经批准的设计。"
+      ],
+      "highlights": [
+        "提升 Vila Nova 物业价值的室内设计",
+        "交钥匙管理：您确认设计，我们负责交付",
+        "专属木作生产，满足个性化需求",
+        "通过 WG Easy 实时跟踪工程进度"
+      ]
+    },
+    "brooklin": {
+      "name": "Brooklin",
+      "title": "Brooklin 高端翻新与建筑设计",
+      "metaDescription": "Grupo WG Almeida 为 Brooklin 的物业提供一体化建筑设计、工程施工和定制木作服务，提升舒适度与长期价值。",
+      "intro": [
+        "我们的运营基地位于 Brooklin，熟悉当地住宅与商业空间的需求。我们为希望安全、精致地完成翻新的客户提供一体化服务。",
+        "建筑、工程与木作团队紧密配合，让 Brooklin 的施工进度更可预测。从结构计算到木作细节，所有环节都遵循统一的 WG 管理标准。"
+      ],
+      "highlights": [
+        "本地团队，响应迅速",
+        "熟悉 Brooklin 的旧楼改造与物业价值提升",
+        "住宅与商业项目一体化设计",
+        "通过 WG Easy 清晰跟踪工程财务"
+      ]
+    }
+  },
+  "units": {
+    "architecture": {
+      "methodTitle": "高端建筑设计应先明确决策，再确定饰面细节",
+      "methodDesc": "设计阶段需明确布局、材料、技术接口，以及须在施工之前完成审批或测量的工作，避免影响工期和成本。",
+      "addonTitle": "在完善所有图纸前，先开展引导式审美方案讨论",
+      "addonDesc": "这一阶段有助于启动项目、进行前期咨询，并在确定关键材料和重要设计之前，让客户、建筑师和家庭成员形成共识。",
+      "addonPoints": [
+        "明确主要风格、色彩方案与期望氛围，减少犹豫。",
+        "减少因需求说明不清、参考资料不一致而导致的返工。",
+        "连接情绪板、空间可视化与专业方案。"
+      ],
+      "addonButton": "加入项目"
+    },
+    "engineering": {
+      "kicker": "交钥匙服务 · 技术工序",
+      "title": "工程总承包（工程施工）",
+      "subtitle": "按合理顺序安排各阶段，每一步完成审批后才能推进下一阶段。",
+      "methodTitle": "优秀工程不仅在于施工，更在于工序、验收与现场管理",
+      "methodDesc": "现场管理要求在正确时间启动工作，封闭前完成测试，提前安排关键采购，并协调可并行施工的专业团队。",
+      "addonTitle": "视觉决策越清晰，工程推进越高效",
+      "addonDesc": "整理视觉参考可减少后期修改，让客户对效果的期望与采购、测量和各项施工审批相衔接。",
+      "addonPoints": [
+        "提前做出容易拖延工期或造成返工的选择。",
+        "让技术协调、审批与施工顺序所需的需求说明更加清楚。",
+        "为高端翻新、改造和前期方案提供引导式入口。"
+      ],
+      "addonButton": "加入项目方案",
+      "etapas": {
+        "approved": "已批准",
+        "locked": "未解锁",
+        "approveAction": "批准此阶段",
+        "waitAction": "请先完成上一阶段"
+      }
+    },
+    "carpentry": {
+      "methodTitle": "定制木作不能留到最后：必须及时测量、确认和生产",
+      "methodDesc": "协调良好的项目会为木作设立独立的测量、审批、生产和安装时间窗口。",
+      "addonTitle": "生产前确认视觉方案，让定制木作品质更稳定",
+      "addonDesc": "视觉方案帮助在最终测量、施工深化和定制生产之前明确风格、氛围与使用需求。",
+      "addonPoints": [
+        "更轻松地确认材料、饰面及整体效果。",
+        "促进客户、设计师与生产团队达成共识。",
+        "为深化设计、安装和最终交付提供清晰依据。"
+      ],
+      "addonButton": "加入服务范围"
+    }
+  },
+  "proposalPage": {
+    "hero": {
+      "kicker": "简单四步",
+      "title": "开始制定您的项目预算。",
+      "subtitle": "回答四个简短问题，我们的技术团队将据此为您的项目准备合适的专业方案。"
+    },
+    "benefits": {
+      "visual": "视觉设计体验",
+      "addon": "针对客户的增值服务",
+      "action": "转化为实际行动"
+    },
+    "contexts": {
+      "moodboard": "您从情绪板开始了解项目。让我们将视觉方向转化为需求说明、方案和实际的下一步。",
+      "room": "您体验了空间可视化。现在我们可以将视觉效果转化为项目范围、服务方案或专业咨询。",
+      "buildtech": "您通过 WG/Build.tech 了解我们。让我们结合您的业务或运营需求制定适用的解决方案。",
+      "process": "您已了解我们的工作方法。下一步是与专业团队沟通，制定更加合适的项目方案。",
+      "architecture": "您关注建筑设计。视觉体验有助于加快审美方向、需求说明和设计确认。",
+      "engineering": "您关注工程施工。让我们将视觉选择与施工工序、关键采购和各阶段验收相结合。",
+      "carpentry": "您关注定制木作。我们可以通过可视化方案减少测量、审批与生产过程中的返工。",
+      "turnkey": "您关注交钥匙服务。让我们将视觉设计与设计、施工及一体化交付流程结合起来。",
+      "vila-nova": "您从高端室内设计页面了解我们。让我们将这些审美灵感转化为需求说明、材料选择和专业项目方案。"
+    },
+    "intents": {
+      "obra": "您对工程施工或翻新感兴趣。我们将根据成本、工期和技术要求评估您的项目。",
+      "marcenaria": "您对定制木作感兴趣。我们可以先从视觉需求说明入手，再进行测量与报价。",
+      "design": "我们已经记录您的视觉偏好，用于指导需求说明、项目范围和材料选择；最终方案仍需 WG 技术团队审核。",
+      "investimento": "您希望评估投资。我们可以整合财务可行性研究（EVF）、资产估值（AVM）与工程成本，形成一份方案。"
+    }
+  },
+  "architecturePage": {
+    "hero": {
+      "kicker": "WG Almeida 建筑设计",
+      "title": "让原创建筑设计兼顾施工可行性。",
+      "subtitle": "从最初决策开始，将住宅与商业项目的设计理念、布局、技术和实际施工紧密结合。",
+      "badge": "设计方案、专业协调与深化图纸",
+      "imageAlt": "Grupo WG Almeida 高端建筑设计项目"
+    },
+    "servicesKicker": "建筑设计服务",
+    "servicesTitle": "从概念方案到施工深化。",
+    "servicesSubtitle": "建筑设计整合美学目标、客户需求、人体工学、专业协调，以及影响施工、木作和预算的关键决策。",
+    "services": [
+      {
+        "title": "建筑方案设计",
+        "description": "从项目初期统筹空间布局、形态、场地条件及设计语言，并结合技术可行性进行分析。"
+      },
+      {
+        "title": "原创室内设计",
+        "description": "为住宅与商业空间精心选择材料、灯光、饰面与整体氛围。"
+      },
+      {
+        "title": "施工深化设计",
+        "description": "通过详细技术图纸减少施工疑问、返工、采购错误和专业冲突。"
+      },
+      {
+        "title": "一体化专业协调",
+        "description": "让建筑设计与工程、定制木作、供应商及施工进度紧密衔接。"
+      }
+    ],
+    "commitment": {
+      "imageAlt": "将建筑设计与施工一体化的高端空间",
+      "badge": "从设计阶段就为真实施工做好准备。",
+      "kicker": "技术承诺",
+      "title": "在同一流程中兼顾美学、方法与决策。",
+      "paragraphs": [
+        "建筑设计需要把愿景转化为具体决定：尺寸、材料、技术接口、优先事项及各方责任。",
+        "项目从一开始就与施工相连，客户就能更清楚地理解投资，工程也更具可预测性。",
+        "我们将审美、技术和管理结合，让每一个选择都有明确的目标与实际影响。"
+      ]
+    },
+    "cta": "咨询我的项目"
+  },
+  "engineeringPage": {
+    "hero": {
+      "imageAlt": "高端施工现场的一体化工程与项目管理"
+    },
+    "servicesKicker": "施工组织流程",
+    "servicesTitle": "让工程管理真正服务于现场施工。",
+    "services": [
+      {
+        "title": "施工规划",
+        "description": "开工前安排各阶段、关键采购、施工班组与所需审批。"
+      },
+      {
+        "title": "专业技术协调",
+        "description": "综合考虑建筑、设备安装、定制木作、供应商和施工现场限制。"
+      },
+      {
+        "title": "施工执行管理",
+        "description": "现场跟进各工序、协调工作面、审批阶段成果并减少返工。"
+      },
+      {
+        "title": "协助交付",
+        "description": "最终验收、饰面调整及清晰有序的项目交付。"
+      }
+    ],
+    "commitment": {
+      "imageAlt": "技术团队监督高端工程现场",
+      "kicker": "工程技术承诺",
+      "title": "将过程控制、进度预见与交付统一起来。",
+      "paragraphs": [
+        "工程管理将设计方案转化为可执行的施工顺序，在工期和预算受到压力前明确关键决策。",
+        "每个工作面都需要清晰的开工条件、责任分工和成本影响。",
+        "我们统一跟进进度、供应商、采购与施工，以减少临时变更并保障最终质量。"
+      ],
+      "quote": "卓越不是临时应变，而是方法、标准与持续监督。"
+    },
+    "cta": "咨询我的工程"
+  },
+  "carpentryPage": {
+    "hero": {
+      "kicker": "定制木作",
+      "title": "让原创木作设计融入整体项目与施工。",
+      "subtitle": "为高端住宅和商业空间提供定制家具、技术深化设计和协调生产。",
+      "badge": "依照 WG 标准定制生产。",
+      "imageAlt": "高端室内空间的定制木作"
+    },
+    "servicesKicker": "深化设计与生产",
+    "servicesTitle": "从项目初期同步规划定制木作。",
+    "servicesSubtitle": "统筹尺寸、使用方式、饰面及制造工艺，让设计效果与实际施工保持一致。",
+    "services": [
+      {
+        "title": "定制家具设计",
+        "description": "家具结构、模块、人体工学、五金及其与空间布局的技术深化设计。"
+      },
+      {
+        "title": "饰面材料精选",
+        "description": "根据设计选择木皮、纹理、色彩、质感和协调的材料搭配。"
+      },
+      {
+        "title": "协调生产",
+        "description": "按照施工进度安排测量、确认、制造与安装。"
+      },
+      {
+        "title": "安装与交付",
+        "description": "全过程安装监督、最终调整及饰面检查，确保交付质量。"
+      }
+    ],
+    "commitment": {
+      "imageAlt": "高端定制木作与精致饰面细节",
+      "badge": "每个细节的品质都来自及时、明确的决策。",
+      "kicker": "饰面品质承诺",
+      "title": "精确尺寸、优质材料与可控安装。",
+      "paragraphs": [
+        "在墙体封闭、电气点位和最终尺寸确定前，就应规划定制木作。",
+        "当设计、测量和生产高效协同时，饰面效果更加精准，项目进度更加可控。",
+        "我们将技术图纸、材料选择与安装管理相结合，减少客户期望与实际交付之间的偏差。"
+      ]
+    },
+    "cta": "咨询我的定制木作"
+  },
+  "storePage": {
+    "hero": {
+      "imageAlt": "Grupo WG Almeida 高端家居装饰与设计商店",
+      "title": "高端家居装饰与设计商店",
+      "subtitle": "为高端建筑、室内设计和定制木作项目精选的优质产品。",
+      "badge": "WG Almeida 精选"
+    },
+    "loading": "正在加载商品…",
+    "errors": {
+      "loadFailed": "无法加载商品。",
+      "loadError": "加载商品时出错：{{error}}"
+    },
+    "empty": {
+      "title": "目前没有可购买的商品。",
+      "subtitle": "欢迎稍后回来查看 WG Almeida 精选新品。"
+    },
+    "productFallback": {
+      "add": "添加"
+    },
+    "cart": {
+      "title": "购物车",
+      "empty": "购物车为空。",
+      "emptyTitle": "空购物车",
+      "emptyDescription": "请先添加商品再结算。",
+      "checkout": "结算",
+      "total": "合计",
+      "remove": "移除",
+      "checkoutErrorTitle": "无法开始结算",
+      "checkoutErrorDescription": "请稍后重试。",
+      "errorTitle": "无法添加到购物车",
+      "addedTitle": "已添加商品",
+      "addedDescription": "{{title}} 已添加到购物车。"
+    },
+    "productDetail": {
+      "addedTitle": "已添加商品",
+      "addedDescription": "{{quantity}} 件 {{title}}（{{variant}}）已添加到购物车。",
+      "errorTitle": "无法添加到购物车",
+      "loadFailed": "无法加载此商品。",
+      "backToStore": "返回商店",
+      "loadError": "加载商品时出错：{{error}}",
+      "prevImage": "上一张图片",
+      "nextImage": "下一张图片",
+      "goToImage": "查看第 {{index}} 张图片",
+      "options": "选项",
+      "addToCart": "加入购物车",
+      "inStock": "库存 {{count}} 件",
+      "lowStock": "仅剩 {{count}} 件",
+      "unavailable": "商品暂不可用"
+    }
+  },
+  "blogPage": {
+    "hero": {
+      "featured": "精选文章",
+      "cta": "阅读文章"
+    },
+    "notFound": {
+      "title": "没有找到符合筛选条件的文章。"
+    },
+    "newsletter": {
+      "title": "通过电子邮件获取设计灵感",
+      "subtitle": "设计趋势、专业指南与参考资料，帮助您在设计、翻新或施工前做出更好的决定。",
+      "placeholder": "您的电子邮箱",
+      "button": "订阅",
+      "leadName": "博客电子报订阅者",
+      "leadSubject": "订阅博客电子报",
+      "leadMessage": "订阅 WG Almeida 博客电子报。",
+      "successMessage": "订阅已确认。您将通过此电子邮件地址收到我们的内容。",
+      "submitError": "暂时无法完成订阅，请稍后重试。"
+    },
+    "leadCapture": {
+      "offers": {
+        "architecture": {
+          "eyebrow": "项目下一步",
+          "title": "想把这些灵感转化为清晰的项目需求？",
+          "description": "留下联系方式，我们会将您正在阅读的文章信息一并交给团队。",
+          "cta": "推进我的项目"
+        },
+        "engineering": {
+          "eyebrow": "初步诊断",
+          "title": "想了解可行性、成本或施工方案？",
+          "description": "留下联系方式，无需重复您刚刚查阅的内容。",
+          "cta": "申请初步评估"
+        },
+        "carpentry": {
+          "eyebrow": "空间评估",
+          "title": "想把这些灵感应用到自己的空间？",
+          "description": "留下联系方式，我们以这篇文章作为沟通起点。",
+          "cta": "评估我的空间"
+        },
+        "default": {
+          "eyebrow": "继续交流",
+          "title": "想将这些想法应用到项目或业务中？",
+          "description": "留下联系方式，我们会保留文章及访问来源信息，方便后续沟通。",
+          "cta": "联系 WG 团队"
+        }
+      },
+      "privacy": "您的信息将用于回复本次咨询，并记录商业联系的来源。",
+      "successTitle": "已收到咨询。",
+      "successDescription": "本次咨询已记录相关文章来源。",
+      "fields": {
+        "name": "姓名",
+        "email": "电子邮箱",
+        "whatsapp": "WhatsApp",
+        "optional": "选填",
+        "optionalPlaceholder": "选填"
+      },
+      "antiSpamLabel": "反垃圾信息验证",
+      "antiSpamRequired": "请在发送前完成反垃圾信息验证。",
+      "submitError": "无法登记您的联系方式。",
+      "subject": "博客咨询：{{title}}",
+      "message": "我想就文章《{{title}}》与 WG 团队交流。表单位置：{{placement}}。"
+    }
+  },
+  "googleReviews": {
+    "description": "圣保罗高端建筑设计、工程施工与定制木作",
+    "count": "• 50 多条评价",
+    "countWithValue": "• {{count}} 条评价",
+    "viewAll": "在 Google 查看全部评价",
+    "reviews": [
+      {
+        "id": 1,
+        "name": "Mariana S.",
+        "rating": 5,
+        "date": "2 周前",
+        "text": "整个翻新过程十分细致，团队关注每个细节，最终效果超出了预期。",
+        "avatar": "M"
+      },
+      {
+        "id": 2,
+        "name": "Carlos Eduardo R.",
+        "rating": 5,
+        "date": "1 个月前",
+        "text": "建筑设计和定制木作都非常出色，按期完成，团队十分专业。",
+        "avatar": "C"
+      },
+      {
+        "id": 3,
+        "name": "Ana Paula M.",
+        "rating": 5,
+        "date": "1 个月前",
+        "text": "工程团队和木作团队配合得很好，彻底改善了我们的商业空间。",
+        "avatar": "A"
+      }
+    ]
+  },
+  "testimonialsPage": {
+    "hero": {
+      "kicker": "客户评价",
+      "title": "这些客户已与 Grupo WG Almeida 共同完成项目。",
+      "subtitle": "了解客户从最初需求说明到最终交付的建筑、工程与定制木作项目体验。",
+      "imageAlt": "Grupo WG Almeida 交付的高端空间"
+    },
+    "google": {
+      "kicker": "Google 评价",
+      "title": "真实客户给出的评价。",
+      "subtitle": "下方评分来自 Grupo WG Almeida 的 Google 商家资料及公开客户评价。",
+      "note": "依据",
+      "ctaMaps": "在 Google 地图查看",
+      "ctaReview": "在 Google 撰写评价"
+    },
+    "stats": [
+      "多年行业经验",
+      "已交付项目",
+      "对交付品质的承诺"
+    ],
+    "partners": {
+      "kicker": "供应商合作伙伴",
+      "title": "值得信赖的品牌，共同保障施工质量。",
+      "subtitle": "我们与优质供应商合作，确保每个项目的饰面品质、耐久性和技术一致性。"
+    },
+    "cta": {
+      "title": "想成为下一位满意客户吗？",
+      "subtitle": "联系 Grupo WG Almeida，了解我们如何从概念设计到最终交付管理项目。",
+      "whatsapp": "通过 WhatsApp 联系",
+      "message": "发送消息",
+      "whatsappMessage": "您好！我看到了 Grupo WG Almeida 网站上的客户评价，想进一步了解项目服务。"
+    }
+  },
+  "messages": {
+    "wgExperienceCore": "复杂逻辑、规则和自动化在后台运作；用户体验应保持清晰、直观，真正帮助人们做出决策并执行。",
+    "wgAutomationPromise": "WG 技术致力于减少沟通阻力、自动化日常任务、整理信息，并简化销售、审批、设计、施工和投资管理。",
+    "obraeasyPromise": "ObraEasy 按实际工程阶段组织施工：哪些工作应优先进行、哪些依赖测量、哪些需要审批、哪些可以同时推进。",
+    "obraeasyB2B": "ObraEasy 将可行性研究、工程阶段、实际施工与真实财务数据联系起来，减少高价值翻新与改造项目中的主观猜测。",
+    "obraeasyBenchmarks": "SINAPI、CUB/SINDUSCON 和 FipeZap 作为参考。WG 的优势在于将市场、预算和实际施工数据转化为可执行的决策信息。",
+    "iccriPositioning": "ICCRI（WG Almeida 智能建筑与翻新成本指数）将工程类别、服务、成本结构与现场管理关联起来。详情见 wgalmeida.com.br/iccri。",
+    "marketReferences": "SINAPI、CUB/SINDUSCON、FipeZAP 等数据源提供参考，产品体验的组织方式遵循 WG Almeida 的实际运营方法。",
+    "easyRealStateB2B": "Easy Real Estate 在同一流程中结合当前估值、实际成交价和装修后增值潜力，帮助高价值房地产决策。",
+    "easyRealStateConfidence": "资产评估无需假装绝对准确。根据真实数据的质量，评估可以处于试验、辅助判断或有充分依据的不同阶段。",
+    "easyRealStateBenchmarks": "系统参考国内外自动估值模型（AVM）、实际成交价与估值方法；WG 的优势在于将市场、施工和价值提升联系起来。",
+    "obraeasyCapture": "在 WG 生态中，工程不只是成本，它还表明实际施工正在多大程度上保障、验证或释放资产增值潜力。",
+    "wgExperienceSystem": "WG 设计体验系统将参考资料、风格偏好、需求说明与项目背景连接成更加清晰的视觉决策和落地流程。",
+    "wgExperienceAddon": "作为增值服务，这项体验可用于项目开始前、销售咨询阶段，或协助客户、经纪人、建筑师与团队形成共识。",
+    "wgExperienceConversion": "它的作用不是增加一个新工具，而是减少犹豫、整理偏好，并将灵感转化为方案、设计和实际施工。"
+  },
+  "styleMagazine": {
+    "hero": {
+      "kicker": "设计风格杂志",
+      "title": "哪种风格适合您？",
+      "subtitle": "探索我们精心整理的住宅空间风格，找到符合您个性的设计语言，打造独一无二的家。",
+      "stats": {
+        "styles": "风格",
+        "guide": "完整指南",
+        "inspiration": "灵感"
+      }
+    },
+    "grid": {
+      "title": "探索设计风格",
+      "subtitle": "每一种风格都有自己的故事，找到最适合您的那一种。",
+      "featured": "精选",
+      "explore": "了解风格",
+      "loading": "正在加载风格…",
+      "indexTitle": "完整风格目录"
+    },
+    "cta": {
+      "title": "准备改造您的空间？",
+      "subtitle": "我们的建筑师和设计师愿意帮助您创造符合个人喜好与需求的理想空间。",
+      "button": "申请免费咨询"
+    }
+  },
+  "blog": {
+    "readMore": "阅读更多",
+    "newsletter": {
+      "title": "通过电子邮件获取设计灵感",
+      "subtitle": "订阅最新建筑、工程与设计趋势、建议和资讯。",
+      "placeholder": "您的电子邮箱",
+      "button": "订阅"
+    },
+    "copyLink": "复制链接",
+    "linkCopied": "链接已复制！",
+    "relatedInterest": "您可能还感兴趣",
+    "moreArticles": "更多文章",
+    "categories": {
+      "all": "全部",
+      "architecture": "建筑设计",
+      "engineering": "工程施工",
+      "carpentry": "定制木作"
+    },
+    "title": "博客与设计风格杂志",
+    "subtitle": "为建筑、工程、定制木作和施工提供灵感、技术知识与更好的决策。"
+  },
+  "obraeasyPage": {
+    "hero": {
+      "kicker": "面向高端翻新、改造、小型开发及房地产业务的 B2B 平台",
+      "title": "将实际成本、工程阶段与<span class=\"text-wg-orange\">施工管理</span>整合于同一流程。",
+      "subtitle": "ObraEasy 连接财务可行性研究（EVF）、ICCRI、进度、财务和现场施工，帮助企业减少主观猜测，提高计划可预测性。"
+    }
+  },
+  "easyRealStatePage": {
+    "hero": {
+      "kicker": "面向房产经纪人、中介机构和投资决策者的 B2B 平台",
+      "title": "在同一分析中理解当前价值、实际成交价与<span class=\"text-wg-orange\">资产增值潜力</span>。",
+      "subtitle": "通过房地产数据分析，更清晰地评估资产价值、市场情况和潜在增值空间。"
+    }
+  },
+  "brandPage": {
+    "hero": {
+      "kicker": "WG Almeida 品牌形象",
+      "title": "WG Almeida 品牌",
+      "subtitle": "我们的品牌体现建筑设计、工程施工与定制木作之间的一体化协作，让交付更加可靠、清晰和精致。"
+    },
+    "purpose": {
+      "kicker": "品牌理念",
+      "title": "将美学、专业技术与项目交付融为一体。",
+      "paragraphs": [
+        "WG Almeida 品牌源于审美品位、技术严谨性与运营责任感的结合。",
+        "每个业务领域都履行同一承诺：把复杂决策变成清晰、可追溯、连贯的客户体验。"
+      ]
+    },
+    "mission": {
+      "title": "使命",
+      "paragraphs": [
+        "以专业方法、精确管理和细致服务设计、规划并建造高端空间。",
+        "通过数据驱动的一体化运营及自主技术，减少设计与施工之间的沟通障碍。"
+      ],
+      "quote": "卓越不是临时应变，而是方法、标准与持续监督。"
+    },
+    "vision": {
+      "title": "愿景",
+      "paragraphs": [
+        "成为整合建筑设计、工程施工与定制木作的行业标杆。",
+        "持续改进，为住宅与商业项目带来更清晰的管理、更高的可控性和更好的客户体验。"
+      ],
+      "tags": [
+        "一体化",
+        "精确",
+        "体验",
+        "定制木作"
+      ]
+    },
+    "valuesSection": {
+      "title": "支撑业务的核心价值观",
+      "subtitle": "这些原则指导决策、客户服务、设计、施工以及交付后的支持。"
+    },
+    "values": [
+      {
+        "title": "清晰沟通",
+        "description": "简洁明确的沟通、可追溯的决策，以及一致的项目预期。"
+      },
+      {
+        "title": "责任感",
+        "description": "对工期、预算、技术要求及每项决定的影响负责。"
+      },
+      {
+        "title": "精确",
+        "description": "以详细图纸、专业协调和过程控制减少返工。"
+      },
+      {
+        "title": "协同",
+        "description": "建筑设计、工程施工与定制木作遵循统一的工作理念。"
+      },
+      {
+        "title": "持续进步",
+        "description": "不断改善流程、工具与客户体验。"
+      },
+      {
+        "title": "安全",
+        "description": "以明确标准、文件记录和责任划分为基础做出技术决策。"
+      },
+      {
+        "title": "创意",
+        "description": "结合真实使用需求与生活方式，提供原创设计解决方案。"
+      },
+      {
+        "title": "卓越",
+        "description": "让饰面质量、客户服务与最终交付遵循同一高标准。"
+      }
+    ],
+    "colorsSection": {
+      "title": "品牌标准色",
+      "subtitle": "每种色彩都有明确的含义、使用方式以及对应的集团业务领域。"
+    },
+    "colors": [
+      {
+        "name": "WG 黑色",
+        "hex": "#2E2E2E",
+        "rgb": "46, 46, 46",
+        "meaning": "精致、对比与品牌辨识度。",
+        "usage": "高端视觉基础、标题和重点背景。"
+      },
+      {
+        "name": "WG 橙色",
+        "hex": "#F25C26",
+        "rgb": "242, 92, 38",
+        "meaning": "活力、行动力与集团商业沟通。",
+        "usage": "行动按钮、重点信息与转化区域。"
+      },
+      {
+        "name": "工程蓝",
+        "hex": "#2B4580",
+        "rgb": "43, 69, 128",
+        "meaning": "专业技术、安全与可控施工。",
+        "usage": "工程板块、指标与技术确认。"
+      },
+      {
+        "name": "矿物绿",
+        "hex": "#5E9B94",
+        "rgb": "94, 155, 148",
+        "meaning": "设计、美学与空间体验。",
+        "usage": "建筑设计、项目方案和需求说明。"
+      },
+      {
+        "name": "橡木棕",
+        "hex": "#8B5E3C",
+        "rgb": "139, 94, 60",
+        "meaning": "材质、纹理与定制饰面。",
+        "usage": "定制木作、木材与手工细节。"
+      }
+    ],
+    "typography": {
+      "title": "轻盈而有力量的字体设计",
+      "subtitle": "品牌视觉语言注重可读性、留白和简洁优雅，避免过度装饰。",
+      "titleLabel": "标题",
+      "titleDesc": "用于品牌表达、主要页面和重点信息。",
+      "bodyLabel": "正文",
+      "bodyDesc": "清楚地解释流程、优势及专业技术信息。",
+      "sampleTitle": "精确，体现在每一个细节。",
+      "sampleText": "字体设计支撑安静、有序、高品质的视觉体验。"
+    },
+    "nuclei": {
+      "title": "三大业务板块，同一种服务体验",
+      "subtitle": "建筑设计、工程施工与定制木作共享统一的品牌理念。",
+      "items": [
+        {
+          "name": "WG 建筑设计",
+          "description": "设计理念、需求说明、布局、美学与空间体验。",
+          "color": "#5E9B94"
+        },
+        {
+          "name": "WG 工程施工",
+          "description": "规划、可行性、施工、技术控制和现场管理。",
+          "color": "#2B4580"
+        },
+        {
+          "name": "WG 定制木作",
+          "description": "定制家具、饰面、制造与安装。",
+          "color": "#8B5E3C"
+        }
+      ]
+    },
+    "turnKey": {
+      "badge": "交钥匙服务体系",
+      "title": "从想法到交付，贯彻统一的品牌理念。",
+      "subtitle": "WG 方法将各阶段有序连接，减少沟通障碍，提高可预测性，使设计和施工保持一致。",
+      "steps": [
+        {
+          "num": "01",
+          "title": "需求诊断",
+          "desc": "了解项目背景、需求和优先事项。"
+        },
+        {
+          "num": "02",
+          "title": "概念方案",
+          "desc": "确定审美、技术和功能方向。"
+        },
+        {
+          "num": "03",
+          "title": "深化设计",
+          "desc": "完成细节、专业协调和技术文件。"
+        },
+        {
+          "num": "04",
+          "title": "项目规划",
+          "desc": "安排工期、成本、采购和风险管理。"
+        },
+        {
+          "num": "05",
+          "title": "施工执行",
+          "desc": "现场监督、过程控制与记录。"
+        },
+        {
+          "num": "06",
+          "title": "项目交付",
+          "desc": "完成饰面、检查并保障客户体验。"
+        }
+      ]
+    },
+    "cta": {
+      "title": "从第一次沟通到最终交付，共同打造一致的高品质体验。",
+      "subtitle": "与 Grupo WG Almeida 交流，了解建筑设计、工程施工与定制木作如何协同服务您的项目。",
+      "primary": "联系 Grupo WG",
+      "secondary": "查看项目"
+    }
+  },
+  "homeUi": {
+    "iccri": {
+      "title": "为翻新成本与房地产决策提供专业参考",
+      "description": "ICCRI 将真实施工数据与成本模拟、财务可行性研究（EVF）及自动估值（AVM）结合，帮助业主与房地产专业人士做出更可靠的决策。",
+      "cost": "每平方米翻新成本模拟",
+      "business": "面向房地产行业的专业应用",
+      "value": "可行性与房产增值参考",
+      "open": "查看 ICCRI 指数",
+      "partners": "面向合作伙伴的 ICCRI",
+      "simulate": "在 ObraEasy 模拟 EVF"
+    },
+    "styles": {
+      "title": "精选设计风格",
+      "subtitle": "找到最适合自己的风格",
+      "all": "探索全部30种风格",
+      "cards": {
+        "minimalismo": {
+          "name": "极简主义",
+          "description": "少即是多，简洁线条与优雅气质。"
+        },
+        "moderno": {
+          "name": "现代风格",
+          "description": "当代设计与科技相结合。"
+        },
+        "industrial": {
+          "name": "工业风格",
+          "description": "都市美学与外露建筑结构。"
+        },
+        "contemporaneo": {
+          "name": "当代风格",
+          "description": "灵活、多元，始终与时代同行。"
+        },
+        "japandi": {
+          "name": "日式北欧融合",
+          "description": "日本禅意与北欧设计的和谐融合。"
+        },
+        "classico": {
+          "name": "经典风格",
+          "description": "永恒优雅与精致细节。"
+        }
+      }
+    },
+    "moodboard": {
+      "before": "创建您的",
+      "after": "并明确项目的视觉设计方向",
+      "description": "选择风格、配色与参考素材，将零散灵感转化为更清晰的视觉决策、协作与实施路径。",
+      "benefit1": "引导式风格探索",
+      "benefit2": "可视化与需求说明基础",
+      "primary": "创建我的情绪板",
+      "secondary": "继续制定项目方案"
+    },
+    "googleReviews": "Google 客户评价"
+  },
+  "seoRoutes": {
+    "about": {
+      "title": "关于我们 | Grupo WG Almeida",
+      "description": "建筑、工程、定制木作与科技创新，始终扎根真实业务。"
+    },
+    "brand": {
+      "title": "品牌故事 | Grupo WG Almeida",
+      "description": "我们的品牌体现建筑设计、工程施工与定制木作之间的一体化协作，让交付更加可靠、清晰和精致。"
+    },
+    "projects": {
+      "title": "项目案例 | Grupo WG Almeida",
+      "description": "精选住宅与商业项目，展示建筑设计、工程及木作的一致品质标准。"
+    },
+    "architecture": {
+      "title": "建筑设计 | Grupo WG Almeida",
+      "description": "从最初决策开始，将住宅与商业项目的设计理念、布局、技术和实际施工紧密结合。"
+    },
+    "engineering": {
+      "title": "工程施工 | Grupo WG Almeida",
+      "description": "工程管理将设计方案转化为可执行的施工顺序，在工期和预算受到压力前明确关键决策。"
+    },
+    "carpentry": {
+      "title": "定制木作 | Grupo WG Almeida",
+      "description": "为高端住宅和商业空间提供定制家具、技术深化设计和协调生产。"
+    },
+    "testimonials": {
+      "title": "客户评价 | Grupo WG Almeida",
+      "description": "了解客户从最初需求说明到最终交付的建筑、工程与定制木作项目体验。"
+    },
+    "store": {
+      "title": "精选商店 | Grupo WG Almeida",
+      "description": "为高端建筑、室内设计和定制木作项目精选的优质产品。"
+    }
+  },
+  "moodboardCore": {
+    "studio": {
+      "seoTitle": "Studio | 沉浸式情绪板",
+      "welcome": "欢迎来到设计工作室。首先选择喜欢的风格，逐步呈现您的设计愿景。",
+      "prompt": "请先选择设计方向。以下哪种风格最符合您的项目？",
+      "styleMix": "很好的选择！将 {{names}} 融合，可以形成精致的设计基础。您可以手动组合，也可以生成初步技术方案。",
+      "colorsHarmony": "我根据选定风格整理了 {{count}} 种色调，让配色兼顾温暖感与专业精准度。",
+      "finishesInsight": "针对 {{style}} 风格，我优先推荐大规格饰面材料和拉丝金属配件。",
+      "decorInsight": "软装精选侧重天然纹理与层次照明，让整体设计更加生动。",
+      "assetsInsight": "这里可以添加外部参考。上传供应商图片或施工现场照片，完善项目资料。",
+      "autoComposed": "我已分析目录，并以 {{style}} 为基础生成初步搭配，包含饰面与装饰的专业参考。",
+      "savedAt": "已于 {{time}} 保存到本地",
+      "imageExportSuccess": "情绪板图片已生成。",
+      "imageExportError": "无法生成图片。",
+      "shareSuccess": "情绪板链接已复制。",
+      "shareFallback": "链接已生成。如无法复制，请从地址栏手动复制。",
+      "clearConfirm": "确定要清空工作室当前的所有内容吗？",
+      "clearDone": "工作区已清空。",
+      "selectAtLeastOne": "请至少选择一种风格再生成设计方案。",
+      "composing": "正在整理技术方案…",
+      "compose": "生成技术方案",
+      "chooseFinishes": "选择饰面材料",
+      "decorElements": "装饰元素",
+      "nextPalette": "下一步：选择配色",
+      "nextFinishes": "下一步：饰面材料",
+      "nextDecor": "下一步：软装装饰",
+      "nextAssets": "下一步：素材库",
+      "requestValidation": "申请专业技术审核",
+      "clearWorkspace": "清空工作区"
+    },
+    "layout": {
+      "finishesTab": "饰面",
+      "decorTab": "装饰",
+      "collapseTools": "收起工具面板",
+      "collapsePanel": "收起面板",
+      "openTools": "打开工具面板",
+      "openPanel": "打开面板",
+      "projectName": "项目名称",
+      "exitStudio": "退出 Moodboard Studio",
+      "exit": "退出工作室",
+      "secure": "安全",
+      "undoUnavailable": "无法撤销",
+      "redoUnavailable": "无法重做",
+      "undoTitle": "撤销历史功能开发中",
+      "redoTitle": "重做历史功能开发中",
+      "clearAria": "清空工作区",
+      "fullscreenOn": "进入全屏",
+      "fullscreenOff": "退出全屏"
+    },
+    "grid": {
+      "selected": "已选择",
+      "gridView": "以网格查看风格",
+      "listView": "以列表查看风格",
+      "filterAria": "筛选设计风格",
+      "filterPlaceholder": "筛选风格…",
+      "noneFound": "没有找到符合条件的风格",
+      "categories": {
+        "todos": "全部",
+        "ecletico": "混搭风格",
+        "tradicional": "传统风格",
+        "contemporaneo": "当代风格"
+      }
+    },
+    "summary": {
+      "title": "您的设计组合",
+      "styles": "风格",
+      "colors": "配色",
+      "finishes": "饰面",
+      "decor": "装饰",
+      "references": "参考素材",
+      "noStyles": "尚未选择风格",
+      "definePalette": "请选择色彩搭配",
+      "findFinishes": "查找饰面与材料",
+      "addDecor": "添加装饰元素",
+      "uploadReferences": "上传参考图片",
+      "investment": "预计投入"
+    },
+    "card": {
+      "selectStyle": "选择 {{name}} 风格",
+      "removeStyle": "移除 {{name}} 风格",
+      "addFavorite": "将 {{name}} 加入收藏",
+      "removeFavorite": "从收藏移除 {{name}}",
+      "addFavoriteTitle": "加入收藏",
+      "removeFavoriteTitle": "取消收藏"
+    }
+  }
+}

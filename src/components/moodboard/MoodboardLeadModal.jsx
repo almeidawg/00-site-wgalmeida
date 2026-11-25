@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { useMoodboard } from '@/contexts/MoodboardContext';
 import BrandStar from '@/components/BrandStar';
+import { COMPANY } from '@/data/companyPublic';
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from '@/components/TurnstileWidget';
 
 
@@ -23,8 +24,8 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
   const processingMessages = [
     { text: "Iniciando motor visual WG...", icon: Database },
     { text: "Analisando harmonia cromática...", icon: Palette },
-    { text: "Sincronizando catálogo Westwing e Leroy...", icon: Database },
-    { text: "Validando especificações técnicas...", icon: ShieldCheck },
+    { text: "Organizando referências selecionadas...", icon: Database },
+    { text: "Organizando informações do projeto...", icon: ShieldCheck },
     { text: "Gerando Link Único do Dossiê...", icon: FileText }
   ];
 
@@ -93,7 +94,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
   const handleWhatsAppDelivery = () => {
     const shareUrl = buildShareUrl();
     const message = encodeURIComponent(`Olá Liz! Acabei de finalizar meu Dossiê no Moodboard Studio. \n\n📌 Projeto: ${projectName}\n🔗 Acessar meu Dossiê: ${shareUrl}\n\nMeu nome é ${formData.name}, gostaria de validar a viabilidade técnica deste projeto.`);
-    window.open(`https://wa.me/5511984650002?text=${message}`, '_blank');
+    window.open(`${COMPANY.whatsapp}?text=${message}`, '_blank', 'noopener,noreferrer');
     onClose();
   };
 
@@ -244,9 +245,9 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
                     <CheckCircle2 size={48} />
                  </div>
                  <div className="space-y-3">
-                    <h3 className="text-3xl font-medium text-white italic font-playfair">Dossiê Enviado!</h3>
+                    <h3 className="text-3xl font-medium text-white italic font-playfair">Solicitação registrada!</h3>
                     <p className="text-sm text-slate-400 max-w-xs mx-auto leading-relaxed">
-                      Olá <b>{formData.name}</b>, seu link de acesso foi enviado para o seu e-mail. Para recebê-lo agora no <b>WhatsApp</b>, clique no botão abaixo.
+                      Olá <b>{formData.name}</b>, recebemos sua solicitação. Você pode compartilhar o link do seu dossiê com nossa equipe pelo <b>WhatsApp</b>.
                     </p>
                  </div>
                  
@@ -255,7 +256,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
                       onClick={handleWhatsAppDelivery}
                       className="w-full h-16 bg-blue-600 hover:bg-blue-500 text-white rounded-[24px] font-bold text-base flex items-center justify-center gap-4 transition-all shadow-2xl shadow-blue-600/20 hover:scale-[1.02]"
                     >
-                      <MessageSquare size={24} /> Receber no WhatsApp agora
+                      <MessageSquare size={24} /> Compartilhar pelo WhatsApp
                     </button>
                     <button type="button"
                       onClick={onClose}

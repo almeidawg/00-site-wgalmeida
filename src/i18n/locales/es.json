@@ -1,4 +1,42 @@
 {
+  "registerPage": {
+    "logoAlt": "Logotipo de Grupo WG Almeida",
+    "heading": "Crear cuenta",
+    "subtitle": "Completa tus datos para crear tu cuenta.",
+    "namePlaceholder": "Nombre completo",
+    "emailPlaceholder": "Correo electrónico",
+    "passwordPlaceholder": "Contraseña",
+    "confirmPasswordPlaceholder": "Confirmar contraseña",
+    "submitting": "Creando cuenta...",
+    "submit": "Crear cuenta",
+    "hasAccount": "¿Ya tienes una cuenta?",
+    "loginLink": "Iniciar sesión",
+    "toasts": {
+      "passwordMismatch": "Las contraseñas no coinciden.",
+      "successTitle": "Registro solicitado",
+      "successDescription": "Revisa tu correo para completar el registro si se requiere confirmación.",
+      "weakTitle": "Contraseña débil",
+      "weakDescription": "Usa al menos 8 caracteres, con mayúsculas, minúsculas y números.",
+      "alreadyRegistered": "Este correo ya está registrado.",
+      "error": "No se pudo crear la cuenta. Inténtalo de nuevo."
+    },
+    "requirements": {
+      "heading": "Requisitos de contraseña:",
+      "length": "Al menos 8 caracteres",
+      "lower": "Una letra minúscula (a-z)",
+      "upper": "Una letra mayúscula (A-Z)",
+      "number": "Un número (0-9)"
+    },
+    "unavailable": "El registro no está disponible en este entorno."
+  },
+  "contactValidation": {
+    "invalidPhone": "Introduce un teléfono válido con código de área o prefijo internacional (+)."
+  },
+  "roomVisualizerUnavailable": {
+    "heading": "Visualizador de ambientes",
+    "description": "El servicio de visualización no está disponible en este entorno. Puedes explorar Moodboard Studio o contactar con nuestro equipo.",
+    "cta": "Explorar Moodboard Studio"
+  },
   "common": {
     "loading": "Cargando...",
     "error": "Ocurrio un error",
@@ -54,7 +92,8 @@
     "closeMenu": "Cerrar menú",
     "languageLabel": "Idioma",
     "ctaSpecialist": "Hablar con un especialista",
-    "saasMenuLabel": "Abrir menú de productos SaaS"
+    "saasMenuLabel": "Abrir menú de productos SaaS",
+    "selectLanguage": "Seleccionar idioma"
   },
   "footer": {
     "description": "Transformamos historias en espacios que unen tecnica, diseno y proposito.",
@@ -103,8 +142,8 @@
   },
   "seo": {
     "home": {
-      "title": "Arquitectura, Ingeniería, Carpintería y Tecnología | Grupo WG Almeida",
-      "description": "Desde 2011, Grupo WG Almeida integra arquitectura, ingeniería, carpintería, entrega Turnkey y tecnología por medio de WG/Build.tech."
+      "title": "Arquitectura, Ingeniería y Carpintería a Medida | Grupo WG Almeida",
+      "description": "Desde 2011, Grupo WG Almeida integra arquitectura, ingeniería y carpintería a medida en proyectos y obras de alto nivel en São Paulo."
     },
     "proposal": {
       "title": "Solicite su Propuesta | Grupo WG Almeida",
@@ -144,10 +183,10 @@
   "home": {
     "hero": {
       "eyebrow": "Grupo WG Almeida · Desde 2011",
-      "title": "Arquitectura · Ingeniería · Carpintería · Tecnología.",
-      "subtitle": "Un ecosistema que conecta el mundo físico con la tecnología.",
-      "support": "Desde 2011, integramos proyecto, ejecución y gestión. En 2025, esa experiencia ganó un brazo tecnológico: WG/Build.tech, transformando problemas reales de operación en sistemas, automatización y productos digitales.",
-      "subheadline": "Desde 2011, conectando proyecto, ejecución, gestión y tecnología bajo una misma lógica operativa.",
+      "title": "Arquitectura · Ingeniería · Carpintería.",
+      "subtitle": "Proyectos y obras integrados, desde el concepto hasta el último detalle.",
+      "support": "Desde 2011, unimos arquitectura, ingeniería y carpintería a medida para entregar proyectos y obras con precisión, planificación y cuidado.",
+      "subheadline": "Desde 2011, conectando proyecto, ejecución y gestión bajo una misma lógica operativa.",
       "ctaPrimary": "Estudio de Viabilidad Financiera",
       "ctaSecondary": "Explorar Proceso Llave en Mano Premium"
     },
@@ -159,10 +198,10 @@
     ],
     "about": {
       "kicker": "Desde 2011, construyendo y evolucionando",
-      "title": "Del proyecto a la ejecución. De la operación a la tecnología.",
+      "title": "Del proyecto a la entrega, con integración y responsabilidad.",
       "paragraphs": [
-        "Grupo WG Almeida conecta WG Arquitectura, WG Ingeniería, WG Carpintería y WG/Build.tech bajo una misma visión: reducir la fragmentación entre personas, procesos, decisiones y entrega.",
-        "Turnkey conecta la ejecución física. WG/Build.tech transforma conocimiento operativo en sistemas, automatización, IA y productos digitales."
+        "Grupo WG Almeida reúne WG Arquitectura, WG Ingeniería y WG Carpintería bajo una misma visión: integrar personas, procesos, decisiones y entrega.",
+        "El modelo llave en mano conecta proyecto, obra y carpintería mediante planificación, coordinación técnica y responsabilidad de principio a fin."
       ]
     },
     "stats": {
@@ -174,7 +213,7 @@
     "units": {
       "kicker": "Nuestras Unidades",
       "title": "Especializacion + Integracion",
-      "subtitle": "Cuatro núcleos bajo una misma lógica de integración, con especialización propia y responsabilidad clara.",
+      "subtitle": "Tres núcleos integrados, con especialización propia y responsabilidad clara.",
       "architecture": {
         "title": "Arquitectura",
         "description": "Proyectos arquitectonicos completos, interiores de autor, compatibilizacion tecnica y coordinacion de todas las disciplinas.",
@@ -238,7 +277,9 @@
         "original": "ORIGINAL",
         "transformed": "TRANSFORMADO",
         "palette": "Paleta",
-        "dragToCompare": "Arrastra para comparar"
+        "dragToCompare": "Arrastra para comparar",
+        "originalAlt": "Ambiente original",
+        "transformedAlt": "Ambiente con el nuevo color aplicado"
       },
       "cta": "Explorar Mas Ambientes"
     },
@@ -254,7 +295,7 @@
       "quote": "Su obra en buenas manos, desde el primer trazo hasta el último detalle."
     },
     "dashboard": {
-      "kicker": "Experiencia y Tecnología",
+      "kicker": "Experiencia y gestión",
       "title": "Control total de su obra.",
       "paragraph": "A través del Sistema WG Easy, puede seguir el cronograma vivo, finanzas reales y fotos diarias del sitio desde donde se encuentre.",
       "features": [
@@ -360,7 +401,7 @@
       },
       "units": {
         "kicker": "Especialización",
-        "line1": "Cuatro núcleos.",
+        "line1": "Tres especialidades.",
         "line2": "Una misma lógica de integración."
       },
       "architecture": {
@@ -394,11 +435,11 @@
         "line2": "tiene intención."
       },
       "finalCta": {
-          "line1": "Detrás de cada proyecto",
-          "line2": "existe una HISTORIA",
-          "line2Prefix": "existe una",
-          "line2Highlight": "HISTORIA",
-          "line3": "lista para ser contada."
+        "line1": "Detrás de cada proyecto",
+        "line2": "existe una HISTORIA",
+        "line2Prefix": "existe una",
+        "line2Highlight": "HISTORIA",
+        "line3": "lista para ser contada."
       }
     }
   },
@@ -427,36 +468,94 @@
     "vision": {
       "title": "Vision",
       "paragraphs": [
-        "Ser referencia en la integración entre arquitectura, ingeniería y tecnología aplicada a la jornada de obra.",
+        "Ser referencia en la integración de arquitectura, ingeniería y carpintería.",
         "Evolucionar continuamente para entregar mas claridad, control y experiencia en proyectos residenciales y corporativos."
       ],
-      "tags": ["Integracion", "Precision", "Experiencia", "Tecnologia"]
+      "tags": [
+        "Integracion",
+        "Precision",
+        "Experiencia",
+        "Carpintería"
+      ]
     },
     "valuesSection": {
       "title": "Valores que sostienen la operacion",
       "subtitle": "Principios que orientan decisiones, atencion, proyecto, ejecucion y posentrega."
     },
     "values": [
-      { "title": "Claridad", "description": "Comunicacion objetiva, decisiones trazables y expectativas bien alineadas." },
-      { "title": "Responsabilidad", "description": "Compromiso con plazo, presupuesto, tecnica e impacto de cada eleccion." },
-      { "title": "Precision", "description": "Detalle, compatibilizacion y control para reducir retrabajo." },
-      { "title": "Integracion", "description": "Arquitectura, ingeniería y tecnología trabajando con la misma lógica." },
-      { "title": "Evolucion", "description": "Mejora continua de procesos, herramientas y experiencia del cliente." },
-      { "title": "Seguridad", "description": "Decisiones tecnicas con criterios, documentacion y responsabilidad." },
-      { "title": "Creatividad", "description": "Soluciones autorales conectadas al uso real y al estilo de vida." },
-      { "title": "Excelencia", "description": "Acabado, atencion y entrega tratados como parte del mismo estandar." }
+      {
+        "title": "Claridad",
+        "description": "Comunicacion objetiva, decisiones trazables y expectativas bien alineadas."
+      },
+      {
+        "title": "Responsabilidad",
+        "description": "Compromiso con plazo, presupuesto, tecnica e impacto de cada eleccion."
+      },
+      {
+        "title": "Precision",
+        "description": "Detalle, compatibilizacion y control para reducir retrabajo."
+      },
+      {
+        "title": "Integracion",
+        "description": "Arquitectura, ingeniería y carpintería trabajando con la misma lógica."
+      },
+      {
+        "title": "Evolucion",
+        "description": "Mejora continua de procesos, herramientas y experiencia del cliente."
+      },
+      {
+        "title": "Seguridad",
+        "description": "Decisiones tecnicas con criterios, documentacion y responsabilidad."
+      },
+      {
+        "title": "Creatividad",
+        "description": "Soluciones autorales conectadas al uso real y al estilo de vida."
+      },
+      {
+        "title": "Excelencia",
+        "description": "Acabado, atencion y entrega tratados como parte del mismo estandar."
+      }
     ],
     "colorsSection": {
       "title": "Paleta institucional",
       "subtitle": "Colores organizados por significado, uso y conexion con los nucleos del grupo."
     },
     "colors": [
-      { "name": "Negro WG", "hex": "#2E2E2E", "rgb": "46, 46, 46", "meaning": "Sofisticación, contraste y presencia institucional.", "usage": "Base premium, títulos y fondos de impacto." },
-      { "name": "Naranja WG", "hex": "#F25C26", "rgb": "242, 92, 38", "meaning": "Energía, acción y proximidad comercial (holding).", "usage": "Llamadas, destacados y puntos de conversión." },
-      { "name": "Verde Build.tech", "hex": "#00AB26", "rgb": "0, 171, 38", "meaning": "Núcleo tecnológico, sistemas y automatización.", "usage": "Núcleo Build.tech, productos digitales." },
-      { "name": "Azul Técnico", "hex": "#2B4580", "rgb": "43, 69, 128", "meaning": "Técnica, seguridad y obra controlada.", "usage": "Núcleo ingeniería, indicadores y validaciones." },
-      { "name": "Verde Mineral", "hex": "#5E9B94", "rgb": "94, 155, 148", "meaning": "Diseño, estética y experiencia espacial.", "usage": "Núcleo arquitectura, proyectos y briefing." },
-      { "name": "Marrón Roble", "hex": "#8B5E3C", "rgb": "139, 94, 60", "meaning": "Materia, textura y acabado a medida.", "usage": "Núcleo carpintería, madera y detalles artesanales." }
+      {
+        "name": "Negro WG",
+        "hex": "#2E2E2E",
+        "rgb": "46, 46, 46",
+        "meaning": "Sofisticación, contraste y presencia institucional.",
+        "usage": "Base premium, títulos y fondos de impacto."
+      },
+      {
+        "name": "Naranja WG",
+        "hex": "#F25C26",
+        "rgb": "242, 92, 38",
+        "meaning": "Energía, acción y proximidad comercial (holding).",
+        "usage": "Llamadas, destacados y puntos de conversión."
+      },
+      {
+        "name": "Azul Técnico",
+        "hex": "#2B4580",
+        "rgb": "43, 69, 128",
+        "meaning": "Técnica, seguridad y obra controlada.",
+        "usage": "Núcleo ingeniería, indicadores y validaciones."
+      },
+      {
+        "name": "Verde Mineral",
+        "hex": "#5E9B94",
+        "rgb": "94, 155, 148",
+        "meaning": "Diseño, estética y experiencia espacial.",
+        "usage": "Núcleo arquitectura, proyectos y briefing."
+      },
+      {
+        "name": "Marrón Roble",
+        "hex": "#8B5E3C",
+        "rgb": "139, 94, 60",
+        "meaning": "Materia, textura y acabado a medida.",
+        "usage": "Núcleo carpintería, madera y detalles artesanales."
+      }
     ],
     "typography": {
       "title": "Tipografia con presencia ligera",
@@ -469,13 +568,24 @@
       "sampleText": "La tipografia sostiene una experiencia visual mas silenciosa, organizada y premium."
     },
     "nuclei": {
-      "title": "Cuatro núcleos, una sola experiencia",
-      "subtitle": "Arquitectura, ingeniería, carpintería y tecnología operando con la misma lógica de marca.",
+      "title": "Tres núcleos, una sola experiencia",
+      "subtitle": "Arquitectura, ingeniería y carpintería operando con una identidad de marca común.",
       "items": [
-        { "name": "WG Arquitectura", "description": "Concepto, briefing, diseño, estética y experiencia espacial.", "color": "#5E9B94" },
-        { "name": "WG Ingeniería", "description": "Planificación, viabilidad, ejecución, control técnico y obra.", "color": "#2B4580" },
-        { "name": "WG Carpintería", "description": "Mobiliario a medida, acabado, fabricación e instalación.", "color": "#8B5E3C" },
-        { "name": "WG/Build.tech", "description": "Núcleo tecnológico. Sistemas que piensan: productos digitales y automatización aplicados al proceso de obra.", "color": "#00AB26" }
+        {
+          "name": "WG Arquitectura",
+          "description": "Concepto, briefing, diseño, estética y experiencia espacial.",
+          "color": "#5E9B94"
+        },
+        {
+          "name": "WG Ingeniería",
+          "description": "Planificación, viabilidad, ejecución, control técnico y obra.",
+          "color": "#2B4580"
+        },
+        {
+          "name": "WG Carpintería",
+          "description": "Mobiliario a medida, acabado, fabricación e instalación.",
+          "color": "#8B5E3C"
+        }
       ]
     },
     "turnKey": {
@@ -483,17 +593,41 @@
       "title": "De la idea a la entrega con la misma logica de marca.",
       "subtitle": "El metodo WG organiza etapas para reducir ruido, mejorar previsibilidad y mantener coherencia entre proyecto y ejecucion.",
       "steps": [
-        { "num": "01", "title": "Diagnostico", "desc": "Lectura del contexto, necesidades y prioridades." },
-        { "num": "02", "title": "Concepto", "desc": "Direccion estetica, tecnica y funcional." },
-        { "num": "03", "title": "Proyecto", "desc": "Detalle, compatibilizacion y documentacion." },
-        { "num": "04", "title": "Planificacion", "desc": "Cronograma, costos, compras y riesgos." },
-        { "num": "05", "title": "Ejecucion", "desc": "Obra acompanada con control y registros." },
-        { "num": "06", "title": "Entrega", "desc": "Finalizacion, revision y experiencia del cliente." }
+        {
+          "num": "01",
+          "title": "Diagnostico",
+          "desc": "Lectura del contexto, necesidades y prioridades."
+        },
+        {
+          "num": "02",
+          "title": "Concepto",
+          "desc": "Direccion estetica, tecnica y funcional."
+        },
+        {
+          "num": "03",
+          "title": "Proyecto",
+          "desc": "Detalle, compatibilizacion y documentacion."
+        },
+        {
+          "num": "04",
+          "title": "Planificacion",
+          "desc": "Cronograma, costos, compras y riesgos."
+        },
+        {
+          "num": "05",
+          "title": "Ejecucion",
+          "desc": "Obra acompanada con control y registros."
+        },
+        {
+          "num": "06",
+          "title": "Entrega",
+          "desc": "Finalizacion, revision y experiencia del cliente."
+        }
       ]
     },
     "cta": {
       "title": "Construyamos una experiencia coherente desde el primer contacto hasta la entrega.",
-      "subtitle": "Hable con Grupo WG Almeida y entienda cómo arquitectura, ingeniería y tecnología pueden actuar integradas en su proyecto.",
+      "subtitle": "Hable con Grupo WG Almeida y descubra cómo arquitectura, ingeniería y carpintería pueden trabajar integradas en su proyecto.",
       "primary": "Hablar con Grupo WG",
       "secondary": "Ver proyectos"
     }
@@ -506,7 +640,6 @@
       "imageAlt": "Contacto Grupo WG Almeida"
     },
     "info": {
-      "kicker": "Atencion directa",
       "title": "Canales directos",
       "subtitle": "Elija el mejor canal para iniciar su atención. Nuestro equipo organiza la primera lectura del proyecto y orienta el próximo paso con claridad.",
       "phoneLabel": "Telefono",
@@ -519,7 +652,8 @@
       "hoursLabel": "Horario",
       "hoursSupport": "Guardia digital en WhatsApp",
       "hoursValue": "Lun a Vie: 09h a 18h",
-      "whatsappCta": "Hablar por WhatsApp ahora"
+      "whatsappCta": "Hablar por WhatsApp ahora",
+      "kicker": "Atencion directa"
     },
     "form": {
       "antiSpamLabel": "Verificacion anti-spam",
@@ -555,9 +689,18 @@
       "imageAlt": "Proyectos de arquitectura, ingeniería y carpintería del Grupo WG Almeida"
     },
     "filters": [
-      { "id": "all", "label": "Todos" },
-      { "id": "residential", "label": "Residencial" },
-      { "id": "corporate", "label": "Corporativo" }
+      {
+        "id": "all",
+        "label": "Todos"
+      },
+      {
+        "id": "residential",
+        "label": "Residencial"
+      },
+      {
+        "id": "corporate",
+        "label": "Corporativo"
+      }
     ],
     "meta": {
       "area": "Área",
@@ -573,101 +716,180 @@
         "id": 1,
         "title": "Casa Home Resort Acapulco",
         "category": "residential",
-        "tags": ["Arquitectura", "Ingeniería", "Carpintería"],
+        "tags": [
+          "Arquitectura",
+          "Ingeniería",
+          "Carpintería"
+        ],
         "area": "650m²",
         "duration": "24 meses",
         "location": "Acapulco, Guarujá - SP",
         "description": "Proyecto residencial completo en condominio de alto nivel, con integración entre concepto arquitectónico, ejecución técnica y carpintería a medida.",
         "images": [
-          { "label": "Fachada principal" },
-          { "label": "Living integrado" },
-          { "label": "Área gourmet" },
-          { "label": "Piscina con deck" },
-          { "label": "Suite master" },
-          { "label": "Detalles de carpintería" }
+          {
+            "label": "Fachada principal"
+          },
+          {
+            "label": "Living integrado"
+          },
+          {
+            "label": "Área gourmet"
+          },
+          {
+            "label": "Piscina con deck"
+          },
+          {
+            "label": "Suite master"
+          },
+          {
+            "label": "Detalles de carpintería"
+          }
         ]
       },
       {
         "id": 2,
         "title": "Corporativo Alphaville",
         "category": "corporate",
-        "tags": ["Arquitectura", "Ingeniería", "Carpintería"],
+        "tags": [
+          "Arquitectura",
+          "Ingeniería",
+          "Carpintería"
+        ],
         "area": "1.200m²",
         "duration": "18 meses",
         "location": "Alphaville, Barueri - SP",
         "description": "Proyecto corporativo integrado para ambientes de trabajo con lectura técnica, lenguaje contemporáneo y acabados premium.",
         "images": [
-          { "label": "Fachada corporativa" },
-          { "label": "Recepción ejecutiva" },
-          { "label": "Open space" },
-          { "label": "Sala de reuniones" },
-          { "label": "Dirección" },
-          { "label": "Cocina gourmet" }
+          {
+            "label": "Fachada corporativa"
+          },
+          {
+            "label": "Recepción ejecutiva"
+          },
+          {
+            "label": "Open space"
+          },
+          {
+            "label": "Sala de reuniones"
+          },
+          {
+            "label": "Dirección"
+          },
+          {
+            "label": "Cocina gourmet"
+          }
         ]
       },
       {
         "id": 3,
         "title": "Condominio Porta do Sol",
         "category": "residential",
-        "tags": ["Arquitectura", "Ingeniería"],
+        "tags": [
+          "Arquitectura",
+          "Ingeniería"
+        ],
         "area": "420m²",
         "duration": "16 meses",
         "location": "Mairinque - SP",
         "description": "Residencia en condominio cerrado con arquitectura contemporánea, ingeniería estructural e integración con la naturaleza local.",
         "images": [
-          { "label": "Vista frontal" },
-          { "label": "Área social" },
-          { "label": "Jardín" },
-          { "label": "Piscina" },
-          { "label": "Estructura" },
-          { "label": "Acabado" }
+          {
+            "label": "Vista frontal"
+          },
+          {
+            "label": "Área social"
+          },
+          {
+            "label": "Jardín"
+          },
+          {
+            "label": "Piscina"
+          },
+          {
+            "label": "Estructura"
+          },
+          {
+            "label": "Acabado"
+          }
         ]
       },
       {
         "id": 4,
         "title": "Transformación Residencial",
         "category": "residential",
-        "tags": ["Reforma", "Antes y después", "Turn Key"],
+        "tags": [
+          "Reforma",
+          "Antes y después",
+          "Turn Key"
+        ],
         "area": "280m²",
         "duration": "12 meses",
         "location": "São Paulo - SP",
         "description": "Reforma integral conducida en modelo turn key, conectando planificación, ejecución y entrega final.",
         "images": [
-          { "label": "Resultado final 1" },
-          { "label": "Resultado final 2" },
-          { "label": "Resultado final 3" },
-          { "label": "Resultado final 4" }
+          {
+            "label": "Resultado final 1"
+          },
+          {
+            "label": "Resultado final 2"
+          },
+          {
+            "label": "Resultado final 3"
+          },
+          {
+            "label": "Resultado final 4"
+          }
         ]
       },
       {
         "id": 5,
         "title": "Reforma en Curso Perdizes",
         "category": "residential",
-        "tags": ["Ingeniería", "Reforma residencial"],
+        "tags": [
+          "Ingeniería",
+          "Reforma residencial"
+        ],
         "area": "127m²",
         "duration": "En curso",
         "location": "Perdizes, São Paulo - SP",
         "description": "Obra residencial en curso con gestión de ingeniería, seguimiento técnico y control de ejecución.",
         "images": [
-          { "label": "Perdizes · Registro 01" },
-          { "label": "Perdizes · Registro 02" },
-          { "label": "Perdizes · Registro 03" },
-          { "label": "Perdizes · Registro 04" }
+          {
+            "label": "Perdizes · Registro 01"
+          },
+          {
+            "label": "Perdizes · Registro 02"
+          },
+          {
+            "label": "Perdizes · Registro 03"
+          },
+          {
+            "label": "Perdizes · Registro 04"
+          }
         ]
       },
       {
         "id": 6,
         "title": "Residencia Morumbi",
         "category": "residential",
-        "tags": ["Ingeniería", "Residencial alto nivel"],
+        "tags": [
+          "Ingeniería",
+          "Residencial alto nivel"
+        ],
         "area": "160m²",
         "duration": "Bajo gestión",
         "location": "Morumbi, São Paulo - SP",
         "description": "Proyecto residencial con ejecución técnica orientada por ingeniería, compatibilización de etapas y gestión organizada de obra.",
         "images": [
-          { "label": "Morumbi · Registro 01" },
-          { "label": "Morumbi · Registro 02" },
-          { "label": "Morumbi · Registro 03" }
+          {
+            "label": "Morumbi · Registro 01"
+          },
+          {
+            "label": "Morumbi · Registro 02"
+          },
+          {
+            "label": "Morumbi · Registro 03"
+          }
         ]
       }
     ]
@@ -1014,7 +1236,7 @@
     "hero": {
       "kicker": "Sobre Grupo WG Almeida",
       "title": "Desde 2011, experiencia operativa que evolucionó hacia un ecosistema integrado.",
-      "subtitle": "Arquitectura, Ingeniería, Carpintería y Tecnología conectadas por una historia construida dentro de la operación real.",
+      "subtitle": "Arquitectura, ingeniería y carpintería conectadas por una historia construida en la práctica.",
       "imageAlt": "Ambiente de alto estándar firmado por Grupo WG Almeida"
     },
     "stats": {
@@ -1024,11 +1246,11 @@
       "buildtech": "nacimiento de WG/Build.tech"
     },
     "story": {
-      "title": "De la operación física a la tecnología, sin perder el origen.",
+      "title": "De la concepción a la entrega, una historia de integración.",
       "paragraphs": [
         "Desde 2011, Grupo WG Almeida acumula experiencia práctica en arquitectura, ingeniería, carpintería, gestión y ejecución de proyectos.",
         "La integración de estas capacidades evolucionó hacia la lógica Turnkey: proyecto, ejecución, materiales, carpintería, gestión y entrega conectados para reducir interfaces y retrabajo.",
-        "En 2025 nació WG/Build.tech, creada para transformar problemas vividos en la operación en sistemas, automatización, IA y productos digitales. La tecnología pasó a ampliar la misma tesis de integración que el Grupo ya aplicaba en el mundo físico."
+        "Esta trayectoria consolidó un modelo de trabajo que integra planificación, ejecución y acabados, con decisiones y responsabilidades claras."
       ]
     },
     "values": {
@@ -1038,7 +1260,7 @@
       },
       "vision": {
         "title": "Visión",
-        "description": "Ser referencia en integración entre arquitectura, ingeniería, carpintería y tecnología aplicada a la obra."
+        "description": "Ser referencia en la integración de arquitectura, ingeniería y carpintería durante toda la obra."
       },
       "values": {
         "title": "Valores",
@@ -1054,11 +1276,11 @@
       "name": "William Almeida",
       "imageAlt": "William Almeida, fundador y director de Grupo WG Almeida",
       "paragraphs": [
-        "William Almeida construyó su trayectoria operando negocios reales antes de transformar esa experiencia en tecnología.",
+        "William Almeida construyó su trayectoria emprendiendo y gestionando negocios reales.",
         "A lo largo de los años vivió en la práctica problemas de presupuesto, plazo, proveedores, clientes, proyectos, obra, acabados, información y toma de decisiones.",
         "En lugar de tratar el software como una capa distante de la operación, comenzó a transformar esos problemas en procesos, datos y sistemas funcionales.",
-        "En 2025 creó WG/Build.tech como brazo tecnológico del Grupo. William materializa la lógica inicial de las soluciones y trabaja con equipo y especialistas para mejorar, validar, automatizar y escalar.",
-        "Hoy actúa en la intersección entre founder, operator y builder, conectando negocio, producto y tecnología para transformar conocimiento operativo en herramientas que funcionan en el mundo real."
+        "La experiencia acumulada orienta la integración de equipos, procesos y decisiones, del proyecto a la ejecución.",
+        "Hoy conecta visión empresarial, gestión y ejecución para mejorar la experiencia del cliente y la entrega de proyectos."
       ],
       "signature": "William Almeida · Grupo WG Almeida"
     },
@@ -1180,6 +1402,283 @@
       "submitError": "No pudimos registrar tu contacto.",
       "subject": "Lead del blog: {{title}}",
       "message": "Quiero hablar con WG a partir del artículo \"{{title}}\". Posición de captación: {{placement}}."
+    }
+  },
+  "moodboardPage": {
+    "studio": {
+      "title": "Moodboard Studio",
+      "subtitle": "Pro Design Engine v2.0",
+      "editMode": "Modo Estudio Inmersivo",
+      "editingNow": "Editando ahora",
+      "projectNamePlaceholder": "Nombre del proyecto...",
+      "statusActive": "Borrador guardado en este navegador",
+      "saveButton": "Guardar moodboard",
+      "saving": "Guardando...",
+      "tabs": {
+        "styles": "Estilos",
+        "colors": "Paletas",
+        "assets": "Biblioteca"
+      },
+      "tooltips": {
+        "undo": "Deshacer",
+        "redo": "Rehacer",
+        "clear": "Borrar todo",
+        "fullscreen": "Vista en pantalla completa"
+      }
+    }
+  },
+  "regions": {
+    "defaults": {
+      "servicesTitle": "Soluciones integradas de alta gama",
+      "coverage": "Nuestra actividad en {{region}}",
+      "highlightsTitle": "¿Por qué elegir WG Almeida en {{region}}?",
+      "ctaTitle": "¿Quieres iniciar tu proyecto en {{region}}?",
+      "ctaDescription": "Nuestro equipo organiza el siguiente paso, desde la consulta inicial y el alcance hasta la conversación técnica.",
+      "quote": "Diseño, obra y carpintería a medida integrados para inmuebles de alta gama en {{region}}.",
+      "services": [
+        {
+          "title": "Arquitectura",
+          "items": [
+            "Proyectos residenciales",
+            "Interiores de autor",
+            "Reformas integrales"
+          ]
+        },
+        {
+          "title": "Ingeniería",
+          "items": [
+            "Obras llave en mano",
+            "Gestión de proyectos",
+            "Seguimiento técnico"
+          ]
+        },
+        {
+          "title": "Carpintería a medida",
+          "items": [
+            "Mobiliario a medida",
+            "Acabados premium",
+            "Integración total"
+          ]
+        }
+      ]
+    },
+    "itaim": {
+      "name": "Itaim Bibi",
+      "title": "Arquitectura e Ingeniería de Alta Gama en Itaim Bibi",
+      "metaDescription": "Especialistas en reformas llave en mano e interiorismo en Itaim Bibi. Inteligencia de costes ICCRI para presupuestos precisos y una ejecución rigurosa.",
+      "intro": [
+        "Itaim Bibi es uno de los distritos más dinámicos de São Paulo, donde la sofisticación se une a la comodidad urbana. Grupo WG Almeida trabaja en la zona con una estructura que integra arquitectura de autor, ingeniería de precisión y carpintería de lujo.",
+        "Utilizamos el ICCRI (Índice Inteligente de Costes de Construcción y Reforma) para elaborar presupuestos transparentes y defendibles, respaldando tu inversión en Itaim Bibi con datos reales de mercado y una gestión técnica rigurosa."
+      ],
+      "highlights": [
+        "Conocimiento técnico de las normas de condominios exclusivos de Itaim",
+        "Presupuestos basados en datos reales (ICCRI)",
+        "Logística de obra optimizada para la zona",
+        "Carpintería propia para acabados de máxima calidad"
+      ]
+    },
+    "vila-nova-conceicao": {
+      "name": "Vila Nova Conceição",
+      "title": "Proyectos de Lujo y Obras Llave en Mano en Vila Nova Conceição",
+      "metaDescription": "Arquitectura y construcción de alta gama en Vila Nova Conceição, desde el concepto hasta la carpintería a medida, con previsibilidad y excelencia.",
+      "intro": [
+        "En Vila Nova Conceição, el alto nivel de exigencia requiere una entrega impecable. Grupo WG Almeida ofrece soluciones llave en mano que respetan la exclusividad y la estética refinada del barrio.",
+        "Nuestro flujo de trabajo combina la sensibilidad del diseño de interiores con el rigor de la ingeniería civil. Planificamos cada detalle de tu reforma en Vila Nova Conceição para lograr una ejecución ordenada, limpia y fiel al proyecto aprobado."
+      ],
+      "highlights": [
+        "Interiores que valorizan el metro cuadrado en Vila Nova",
+        "Gestión llave en mano: tú apruebas el proyecto y nosotros entregamos las llaves",
+        "Producción de carpintería dedicada para máxima personalización",
+        "Seguimiento en tiempo real mediante WG Easy"
+      ]
+    },
+    "brooklin": {
+      "name": "Brooklin",
+      "title": "Reformas y Arquitectura de Alta Gama en Brooklin",
+      "metaDescription": "Transforma tu propiedad en Brooklin con Grupo WG Almeida: arquitectura, ingeniería y carpintería integradas para mayor comodidad y valor.",
+      "intro": [
+        "Con nuestra sede operativa en Brooklin, conocemos las necesidades residenciales y empresariales del barrio. Ofrecemos un servicio integral para quienes desean reformar con seguridad y buen diseño.",
+        "La integración entre nuestras especialidades hace que una obra en Brooklin sea más previsible. Desde el cálculo estructural hasta cada detalle de carpintería, todo sigue el mismo estándar de gestión WG."
+      ],
+      "highlights": [
+        "Base operativa local para una atención ágil",
+        "Experiencia en rehabilitación y valorización inmobiliaria en Brooklin",
+        "Proyectos residenciales y corporativos integrados",
+        "Transparencia financiera a través de WG Easy"
+      ]
+    }
+  },
+  "homeUi": {
+    "iccri": {
+      "title": "Referencia técnica para costes de reforma y decisiones inmobiliarias",
+      "description": "ICCRI conecta datos reales de obra con simulaciones de costes, viabilidad financiera (EVF) y valoración automatizada (AVM), ayudando a particulares y profesionales inmobiliarios a decidir mejor.",
+      "cost": "Simulación de costes por m²",
+      "business": "Uso profesional en el mercado inmobiliario",
+      "value": "Base para viabilidad y valorización",
+      "open": "Ver el índice ICCRI",
+      "partners": "ICCRI para socios",
+      "simulate": "Simular EVF en ObraEasy"
+    },
+    "styles": {
+      "title": "Estilos Destacados",
+      "subtitle": "Encuentra el estilo que mejor va contigo",
+      "all": "Explorar los 30 estilos",
+      "cards": {
+        "minimalismo": {
+          "name": "Minimalismo",
+          "description": "Menos es más. Líneas limpias y elegancia."
+        },
+        "moderno": {
+          "name": "Moderno",
+          "description": "Diseño contemporáneo y tecnología."
+        },
+        "industrial": {
+          "name": "Industrial",
+          "description": "Estética urbana y estructuras expuestas."
+        },
+        "contemporaneo": {
+          "name": "Contemporáneo",
+          "description": "Flexible, ecléctico y siempre actual."
+        },
+        "japandi": {
+          "name": "Japandi",
+          "description": "Armonía japonesa y escandinava."
+        },
+        "classico": {
+          "name": "Clásico",
+          "description": "Elegancia atemporal y detalles refinados."
+        }
+      }
+    },
+    "moodboard": {
+      "before": "Crea tu",
+      "after": "y organiza la dirección estética del proyecto",
+      "description": "Explora estilos, paletas y referencias para pasar de ideas sueltas a un proceso más claro de decisión visual, coordinación y ejecución.",
+      "benefit1": "Descubrimiento guiado de estilos",
+      "benefit2": "Base para visualización y briefing",
+      "primary": "Crear Mi Moodboard",
+      "secondary": "Llevarlo al proyecto"
+    },
+    "googleReviews": "Reseñas de Google"
+  },
+  "seoRoutes": {
+    "about": {
+      "title": "Sobre Nosotros | Grupo WG Almeida",
+      "description": "Arquitectura, Ingeniería, Carpintería y Tecnología conectadas por una historia construida dentro de la operación real."
+    },
+    "brand": {
+      "title": "La Marca | Grupo WG Almeida",
+      "description": "Nuestra marca traduce una operacion integrada entre arquitectura, ingenieria y carpintería, con mas previsibilidad, claridad y excelencia en la entrega."
+    },
+    "projects": {
+      "title": "Proyectos | Grupo WG Almeida",
+      "description": "Una curaduría de obras y ambientes que muestran arquitectura, ingeniería y carpintería bajo el mismo estándar de calidad."
+    },
+    "architecture": {
+      "title": "Arquitectura | Grupo WG Almeida",
+      "description": "Proyectos residenciales y corporativos que conectan concepto, layout, tecnica y ejecucion desde las primeras decisiones."
+    },
+    "engineering": {
+      "title": "Ingenieria | Grupo WG Almeida",
+      "description": "La ingeniería traduce el proyecto en secuencia ejecutiva, con decisiones claras antes de que la obra presione plazo y presupuesto."
+    },
+    "carpentry": {
+      "title": "Carpintería a Medida | Grupo WG Almeida",
+      "description": "Muebles planificados, detalle técnico y producción coordinada para ambientes residenciales y corporativos de alto nivel."
+    },
+    "testimonials": {
+      "title": "Testimonios | Grupo WG Almeida",
+      "description": "Opiniones reales de clientes que pasaron por proyectos de arquitectura, ingeniería y carpintería, desde el primer briefing hasta la entrega final."
+    },
+    "store": {
+      "title": "Tienda | Grupo WG Almeida",
+      "description": "Piezas seleccionadas para complementar proyectos de arquitectura, interiores y carpintería de alto nivel."
+    }
+  },
+  "moodboardCore": {
+    "studio": {
+      "seoTitle": "Studio | Moodboard Inmersivo",
+      "welcome": "Bienvenido al Studio. Comienza seleccionando tus estilos favoritos para dar forma a tu visión.",
+      "prompt": "Empieza eligiendo la base de tu visión. ¿Cuál de estos estilos encaja mejor con tu proyecto?",
+      "styleMix": "Excelente elección. La combinación de {{names}} crea una base sofisticada. Puedes componerla manualmente o generar una propuesta técnica inicial.",
+      "colorsHarmony": "He sincronizado {{count}} tonos basados en tus estilos. Esta paleta equilibra calidez y precisión técnica.",
+      "finishesInsight": "Para el estilo {{style}}, prioricé revestimientos de gran formato y metales con acabado cepillado.",
+      "decorInsight": "La selección decorativa se centra en texturas naturales e iluminación de ambiente para dar vida al proyecto.",
+      "assetsInsight": "Espacio para referencias externas. Puedes añadir fotos de proveedores o del lugar de obra para completar el dossier.",
+      "autoComposed": "He analizado el catálogo y preparado una composición inicial basada en {{style}}, con referencias técnicas de acabados y decoración.",
+      "savedAt": "Guardado localmente a las {{time}}",
+      "imageExportSuccess": "Imagen del moodboard generada.",
+      "imageExportError": "No se pudo generar la imagen.",
+      "shareSuccess": "Enlace del moodboard copiado.",
+      "shareFallback": "Enlace generado. Cópialo desde la barra de direcciones si es necesario.",
+      "clearConfirm": "¿Quieres borrar todo el trabajo actual del Studio?",
+      "clearDone": "Espacio de trabajo limpio.",
+      "selectAtLeastOne": "Selecciona al menos un estilo para componer el proyecto.",
+      "composing": "Componiendo dossier...",
+      "compose": "Componer Dossier Técnico",
+      "chooseFinishes": "Elige los Acabados",
+      "decorElements": "Elementos Decorativos",
+      "nextPalette": "Siguiente: Definir Paleta",
+      "nextFinishes": "Siguiente: Acabados",
+      "nextDecor": "Siguiente: Decoración",
+      "nextAssets": "Siguiente: Biblioteca",
+      "requestValidation": "Solicitar revisión técnica",
+      "clearWorkspace": "Limpiar espacio de trabajo"
+    },
+    "layout": {
+      "finishesTab": "Acabados",
+      "decorTab": "Decoración",
+      "collapseTools": "Contraer panel de herramientas",
+      "collapsePanel": "Contraer panel",
+      "openTools": "Abrir panel de herramientas",
+      "openPanel": "Abrir panel",
+      "projectName": "Nombre del proyecto",
+      "exitStudio": "Salir del Moodboard Studio",
+      "exit": "Salir del Studio",
+      "secure": "Seguro",
+      "undoUnavailable": "Deshacer no disponible",
+      "redoUnavailable": "Rehacer no disponible",
+      "undoTitle": "Historial de deshacer en desarrollo",
+      "redoTitle": "Historial de rehacer en desarrollo",
+      "clearAria": "Limpiar espacio de trabajo",
+      "fullscreenOn": "Entrar en pantalla completa",
+      "fullscreenOff": "Salir de pantalla completa"
+    },
+    "grid": {
+      "selected": "Seleccionados",
+      "gridView": "Ver estilos en cuadrícula",
+      "listView": "Ver estilos en lista",
+      "filterAria": "Filtrar estilos",
+      "filterPlaceholder": "Filtrar estilos...",
+      "noneFound": "No se encontraron estilos",
+      "categories": {
+        "todos": "Todos",
+        "ecletico": "Ecléctico",
+        "tradicional": "Tradicional",
+        "contemporaneo": "Contemporáneo"
+      }
+    },
+    "summary": {
+      "title": "Tu Composición",
+      "styles": "Estilos",
+      "colors": "Paleta",
+      "finishes": "Acabados",
+      "decor": "Decoración",
+      "references": "Referencias",
+      "noStyles": "Ningún estilo seleccionado",
+      "definePalette": "Define la paleta de colores",
+      "findFinishes": "Busca acabados y materiales",
+      "addDecor": "Añade elementos decorativos",
+      "uploadReferences": "Sube imágenes de referencia",
+      "investment": "Inversión Est."
+    },
+    "card": {
+      "selectStyle": "Seleccionar estilo {{name}}",
+      "removeStyle": "Quitar estilo {{name}}",
+      "addFavorite": "Añadir {{name}} a favoritos",
+      "removeFavorite": "Quitar {{name}} de favoritos",
+      "addFavoriteTitle": "Añadir a favoritos",
+      "removeFavoriteTitle": "Quitar de favoritos"
     }
   }
 }

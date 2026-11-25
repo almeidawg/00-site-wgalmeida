@@ -52,7 +52,7 @@ export const SCHEMAS = {
     email: COMPANY.email,
     telephone: COMPANY.phoneRaw,
     founder: { "@id": PERSON_WILLIAM_ID },
-    hasPart: [{ "@id": APP_BUILDTECH_ID }, { "@id": APP_MOODBOARD_ID }, { "@id": APP_ROOM_ID }],
+    hasPart: [{ "@id": APP_MOODBOARD_ID }, { "@id": APP_ROOM_ID }],
     makesOffer: [
       { "@id": SERVICE_ARCH_ID },
       { "@id": SERVICE_ENG_ID },
@@ -184,7 +184,7 @@ export const SCHEMAS = {
         telephone: COMPANY.phoneRaw,
         areaServed: { "@type": "City", name: "São Paulo" },
         founder: { "@id": PERSON_WILLIAM_ID },
-        hasPart: [{ "@id": APP_BUILDTECH_ID }, { "@id": APP_MOODBOARD_ID }, { "@id": APP_ROOM_ID }],
+        hasPart: [{ "@id": APP_MOODBOARD_ID }, { "@id": APP_ROOM_ID }],
         makesOffer: [
           { "@id": SERVICE_ARCH_ID },
           { "@id": SERVICE_ENG_ID },
@@ -241,15 +241,6 @@ export const SCHEMAS = {
         name: "Sistema de Experiência Visual",
         serviceType: "Experiência visual aplicada a projeto e pré-venda",
         url: `${BASE_URL}/moodboard`,
-        provider: { "@id": ORG_ID },
-      },
-      {
-        "@type": "SoftwareApplication",
-        "@id": APP_BUILDTECH_ID,
-        name: "WG/Build.tech",
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web",
-        url: `${BASE_URL}/buildtech`,
         provider: { "@id": ORG_ID },
       },
       {

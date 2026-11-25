@@ -1,4 +1,6 @@
 import { BarChart3, Calculator, ExternalLink } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { getICCRIWidgetCopy } from '@/data/iccriPageI18n'
 import { Link } from 'react-router-dom'
 import { trackCtaClick } from '@/lib/analytics'
 import { PRODUCT_URLS } from '@/data/company';
@@ -48,30 +50,33 @@ const renderNavLink = (item) => {
 }
 
 export default function ICCRILinksBlock({ context = 'custo', className = '' }) {
-  const contextLabel = CONTEXT_LABEL[context] || CONTEXT_LABEL.custo
+  const { i18n } = useTranslation()
+  const copy = getICCRIWidgetCopy(i18n.resolvedLanguage || i18n.language)
+  const contextLabel = copy.context[context] || copy.context.custo
+  const related = RELATED_CONTENT.map((item, index) => ({ ...item, label: copy.related[index] }))
+  const tools = TOOL_LINKS.map((item, index) => ({ ...item, label: copy.tools[index] }))
 
   return (
     <section className={`rounded-2xl border border-gray-200 bg-[#FAFAFA] p-6 md:p-8 ${className}`.trim()}>
       <p className="mb-2 text-xs font-light uppercase tracking-[0.12em] text-wg-gray">
-        Baseado no ICCRI 2026 · índice de custo de reforma da WG Almeida
+        {copy.kicker}
       </p>
 
       <h2 className="mb-3 font-playfair text-[clamp(1.45rem,1.9vw,1.92rem)] font-light leading-[1.06] text-wg-black">
-        Planeje sua reforma com dados reais
+        {copy.title}
       </h2>
 
       <p className="mb-6 text-[15px] font-light leading-[1.65] text-[#4C4C4C]">
-        O ICCRI é o índice proprietário da WG Almeida baseado em dados reais de obras.
-        Esta página conecta conteúdo, ferramentas e simulações para apoiar decisões de {contextLabel}.
+        {copy.paragraph.replace('{{context}}', contextLabel)}
       </p>
 
       <div className="mb-8 rounded-xl border border-[#E5E7EB] bg-white p-5">
         <h3 className="mb-2 flex items-center gap-2 font-playfair text-[clamp(1.02rem,1.15vw,1.14rem)] font-light text-wg-black">
           <Calculator className="h-4 w-4 text-wg-orange" />
-          Calcule agora o custo da sua reforma
+          {copy.estimatorTitle}
         </h3>
         <p className="mb-4 text-sm font-light text-[#4C4C4C]">
-          Simule valores considerando metragem, padrão de acabamento e localização.
+          {copy.estimatorText}
         </p>
         <a
           href={`${PRODUCT_URLS.obraeasy}/evf4`}
@@ -87,16 +92,16 @@ export default function ICCRILinksBlock({ context = 'custo', className = '' }) {
           }}
           className="wg-cta-canonical wg-cta-canonical-accent"
         >
-          Acessar calculadora
+          {copy.estimatorCTA}
           <ExternalLink />
         </a>
       </div>
 
       <div className="mb-6 grid gap-8 lg:grid-cols-3 lg:gap-6">
         <div>
-          <h3 className="mb-3 font-playfair text-[clamp(0.92rem,1.02vw,1.02rem)] font-light text-wg-black">Conteúdos que podem te ajudar</h3>
+          <h3 className="mb-3 font-playfair text-[clamp(0.92rem,1.02vw,1.02rem)] font-light text-wg-black">{copy.relatedTitle}</h3>
           <ul className="space-y-2 text-sm font-light text-[#334155]">
-            {RELATED_CONTENT.map((item) => (
+            {related.map((item) => (
               <li key={item.to}>{renderNavLink(item)}</li>
             ))}
           </ul>
@@ -105,29 +110,29 @@ export default function ICCRILinksBlock({ context = 'custo', className = '' }) {
         <div>
           <h3 className="mb-3 flex items-center gap-2 font-playfair text-[clamp(0.92rem,1.02vw,1.02rem)] font-light text-wg-black">
             <BarChart3 className="h-4 w-4 text-wg-blue" />
-            Ferramentas para simular e decidir
+            {copy.toolsTitle}
           </h3>
           <ul className="space-y-2 text-sm font-light text-[#334155]">
-            {TOOL_LINKS.map((item) => (
+            {tools.map((item) => (
               <li key={item.to || item.href}>{renderNavLink(item)}</li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h3 className="mb-3 font-playfair text-[clamp(0.92rem,1.02vw,1.02rem)] font-light text-wg-black">Para quem é este conteúdo</h3>
+          <h3 className="mb-3 font-playfair text-[clamp(0.92rem,1.02vw,1.02rem)] font-light text-wg-black">{copy.audienceTitle}</h3>
           <ul className="space-y-1 text-sm font-light text-[#334155]">
-            <li className="font-light" style={{ fontWeight: 300 }}>Quem está planejando uma reforma</li>
-            <li className="font-light" style={{ fontWeight: 300 }}>Quem deseja comprar imóvel para reformar</li>
-            <li className="font-light" style={{ fontWeight: 300 }}>Corretores e imobiliárias</li>
-            <li className="font-light" style={{ fontWeight: 300 }}>Investidores imobiliários</li>
-            <li className="font-light" style={{ fontWeight: 300 }}>Bancos e análise de crédito</li>
+            <li className="font-light" style={{ fontWeight: 300 }}>{copy.audience[0]}</li>
+            <li className="font-light" style={{ fontWeight: 300 }}>{copy.audience[1]}</li>
+            <li className="font-light" style={{ fontWeight: 300 }}>{copy.audience[2]}</li>
+            <li className="font-light" style={{ fontWeight: 300 }}>{copy.audience[3]}</li>
+            <li className="font-light" style={{ fontWeight: 300 }}>{copy.audience[4]}</li>
           </ul>
         </div>
       </div>
 
       <p className="text-sm font-light leading-relaxed text-[#6B7280]">
-        Quanto mais informação você tiver, menor o risco e maior o controle do seu investimento.
+        {copy.footnote}
       </p>
     </section>
   )

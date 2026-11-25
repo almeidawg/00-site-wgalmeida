@@ -2,22 +2,22 @@ const BASE_URL = "https://wgalmeida.com.br";
 const DEFAULT_OG_IMAGE = `${BASE_URL}/og-home-1200x630.jpg`;
 
 const defaultConfig = {
-  title: "Grupo WG Almeida | Arquitetura, Engenharia, Marcenaria e Tecnologia",
+  title: "Grupo WG Almeida | Arquitetura, Engenharia e Marcenaria",
   description:
-    "Desde 2011, o Grupo WG Almeida integra arquitetura, engenharia, marcenaria, Turnkey e tecnologia por meio da WG/Build.tech.",
+    "Desde 2011, o Grupo WG Almeida integra arquitetura, engenharia e marcenaria em projetos, reformas e obras de alto padrão em São Paulo.",
   canonical: `${BASE_URL}/`,
   og: {
-    title: "Grupo WG Almeida | Arquitetura, Engenharia, Marcenaria e Tecnologia",
+    title: "Grupo WG Almeida | Arquitetura, Engenharia e Marcenaria",
     description:
-      "Desde 2011, o Grupo WG Almeida integra arquitetura, engenharia, marcenaria, Turnkey e tecnologia por meio da WG/Build.tech.",
+      "Desde 2011, o Grupo WG Almeida integra arquitetura, engenharia e marcenaria em projetos, reformas e obras de alto padrão em São Paulo.",
     image: DEFAULT_OG_IMAGE,
     url: `${BASE_URL}/`,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Grupo WG Almeida | Arquitetura, Engenharia, Marcenaria e Tecnologia",
+    title: "Grupo WG Almeida | Arquitetura, Engenharia e Marcenaria",
     description:
-      "Desde 2011, o Grupo WG Almeida integra arquitetura, engenharia, marcenaria, Turnkey e tecnologia por meio da WG/Build.tech.",
+      "Desde 2011, o Grupo WG Almeida integra arquitetura, engenharia e marcenaria em projetos, reformas e obras de alto padrão em São Paulo.",
     image: DEFAULT_OG_IMAGE,
   },
 };
@@ -37,7 +37,7 @@ export const SEO_CONFIG = {
   "/": defaultConfig,
   "/sobre": page(
     "/sobre",
-    "Grupo WG Almeida: Desde 2011 Integrando Arquitetura, Engenharia, Marcenaria e Tecnologia",
+    "Grupo WG Almeida: Desde 2011 Integrando Arquitetura, Engenharia e Marcenaria",
     "Conheça a metodologia Turn Key do Grupo WG Almeida — projeto, obra e marcenaria integrados, sem ruído operacional. Atendemos residências e corporativos de alto padrão em São Paulo.",
     `${BASE_URL}/og-sobre-1200x630.jpg`
   ),
@@ -50,7 +50,7 @@ export const SEO_CONFIG = {
   "/a-marca": page(
     "/a-marca",
     "A Marca | Grupo WG Almeida",
-    "Identidade e posicionamento do Grupo WG Almeida.",
+    "Identidade do Grupo WG Almeida: arquitetura, engenharia e marcenaria integradas em projetos e obras de alto padrão.",
     `${BASE_URL}/og-sobre-1200x630.jpg`
   ),
   "/arquitetura": page(
@@ -252,7 +252,3 @@ export function getSEOConfig(pathname = "/") {
 }
 
 export default SEO_CONFIG;
-
-
-
-

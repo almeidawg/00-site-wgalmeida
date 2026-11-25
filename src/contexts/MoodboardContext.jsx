@@ -41,6 +41,7 @@ export const stripImageForStorage = (image = {}) => {
     price: image.price,
     source: image.source,
     type: image.type,
+    category: image.category,
     url: isEmbedded ? '' : url,
     thumb: isEmbedded ? '' : thumb,
   };
@@ -160,19 +161,22 @@ export const MoodboardProvider = ({ children }) => {
         fetchRetailProducts({ style: styleEntry.title, category: 'decor' })
       ]);
 
-      const topItems = [...(finishes || []).slice(0, 2), ...(decor || []).slice(0, 2)].map((item, idx) => ({
+      const topItems = [...(finishes || []).slice(0, 2).map(item => ({ ...item, category: 'finishes' })), ...(decor || []).slice(0, 2).map(item => ({ ...item, category: 'decor' }))].map((item, idx) => ({
         id: `auto-${item.id}-${Date.now()}-${idx}`,
         url: item.url || item.thumb,
         thumb: item.thumb,
         name: item.title,
         price: item.price,
         source: item.source || 'shopping',
-        type: 'external'
+        type: 'external',
+        category: item.category
       }));
 
-      setCustomImages(prev => [...(prev || []), ...topItems]);
+      setCustomImages(prev => [...(prev || []), ...topItems.filter(item => !prev.some(old => old.url === item.url && old.category === item.category))].slice(0, MAX_MOODBOARD_IMAGES));
+      return topItems.length > 0;
     } catch (e) {
       console.error('Falha na composição autônoma:', e);
+      return false;
     } finally {
       setIsAutoComposing(false);
     }
@@ -213,7 +217,7 @@ export const MoodboardProvider = ({ children }) => {
   const addCustomImages = useCallback((images) => {
     if (!images) return;
     const imagesArray = Array.isArray(images) ? images : [images];
-    setCustomImages((prev) => [...(prev || []), ...imagesArray].slice(0, MAX_MOODBOARD_IMAGES));
+    setCustomImages((prev) => [...(prev || []), ...imagesArray.filter(item => !prev.some(old => old.url === item.url && old.category === item.category))].slice(0, MAX_MOODBOARD_IMAGES));
     setIsModified(true);
   }, []);
 

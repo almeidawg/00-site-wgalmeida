@@ -35,7 +35,7 @@ export default function LizAssistant() {
               initial={{ opacity: 0, y: 10, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.2 } }}
-              className="mb-4 mr-2 bg-white text-slate-800 p-4 rounded-2xl rounded-br-sm shadow-[0_10px_40px_rgba(0,0,0,0.12)] border border-slate-100 max-w-[240px] cursor-pointer hover:shadow-[0_15px_50px_rgba(0,0,0,0.15)] transition-shadow"
+              className="hidden lg:block mb-4 mr-2 bg-white text-slate-800 p-4 rounded-2xl rounded-br-sm shadow-[0_10px_40px_rgba(0,0,0,0.12)] border border-slate-100 max-w-[240px] cursor-pointer hover:shadow-[0_15px_50px_rgba(0,0,0,0.15)] transition-shadow"
               onClick={() => setIsOpen(true)}
             >
               <div className="flex items-start gap-3">

@@ -24,13 +24,12 @@ const AMarca = () => {
   const turnKeySteps = t('brandPage.turnKey.steps', { returnObjects: true });
 
   const valueIcons = [Target, Heart, Zap, Users2, TrendingUp, Shield, Lightbulb, Award];
-  const nucleusIcons = [Ruler, HardHat, Hammer, Zap];
+  const nucleusIcons = [Ruler, HardHat, Hammer];
   const DEFAULT_NUCLEUS_ICON = Ruler;
   const nucleusLogos = [
     withBasePath('/Logos/logo-arquitetura-84.webp'),
     withBasePath('/Logos/logo-engenharia-84.webp'),
     withBasePath('/Logos/logo-marcenaria-84.webp'),
-    withBasePath('/Logos/logo-wg-buildtech-nucleo.webp'),
   ];
 
   return (
@@ -496,4 +495,3 @@ const AMarca = () => {
 };
 
 export default AMarca;
-

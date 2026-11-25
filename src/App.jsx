@@ -1,4 +1,6 @@
 import Header from '@/components/layout/Header'
+import { useTranslation } from 'react-i18next'
+import SEO from '@/components/SEO'
 import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
@@ -247,12 +249,14 @@ function HomeWithIntro() {
 }
 
 function App() {
+  const { t } = useTranslation()
   const location = useLocation()
   const buildTechHostname = new URL(PRODUCT_URLS.buildtech).hostname
   const isMentoriaDomain = typeof window !== 'undefined' && isMentoriaHost(window.location.hostname)
   const isBuildTechHost = typeof window !== 'undefined'
     && window.location.hostname === buildTechHostname
-  const shouldInitAuth = [
+  const hasAuthConfiguration = Boolean(import.meta.env.VITE_SUPABASE_URL?.trim() && import.meta.env.VITE_SUPABASE_ANON_KEY?.trim())
+  const shouldInitAuth = hasAuthConfiguration && [
     '/login',
     '/register',
     '/account',
@@ -414,7 +418,14 @@ function App() {
               <Route path="/moodboard/s/:shareId" element={<MoodboardShare />} />
               <Route path="/moodboard-generator" element={<Navigate to="/moodboard" replace />} />
               <Route path="/gerador-moodboard" element={<Navigate to="/moodboard" replace />} />
-              <Route path="/room-visualizer" element={<RoomVisualizer />} />
+              <Route path="/room-visualizer" element={hasAuthConfiguration ? <RoomVisualizer /> : (
+                <section className="container-custom min-h-[60vh] py-24 text-center">
+                  <SEO pathname="/room-visualizer" title={t('roomVisualizerUnavailable.heading')} noindex />
+                  <h1 className="mb-4 text-3xl font-light text-wg-black">{t('roomVisualizerUnavailable.heading')}</h1>
+                  <p role="status" className="mx-auto mb-6 max-w-lg text-wg-gray">{t('roomVisualizerUnavailable.description')}</p>
+                  <a className="wg-btn-pill-primary inline-flex" href="/moodboard">{t('roomVisualizerUnavailable.cta')}</a>
+                </section>
+              )} />
               <Route path="/tools" element={<Navigate to="/buildtech" replace />} />
               <Route
                 path="/tools/moodboard-generator"

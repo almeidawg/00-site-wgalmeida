@@ -26,7 +26,7 @@ describe('moodboard nested keyboard controls', () => {
     );
 
     const favoriteButton = screen.getByRole('button', {
-      name: 'Adicionar Boho dos favoritos',
+      name: 'Adicionar Boho aos favoritos',
     });
 
     expect(fireEvent.keyDown(favoriteButton, { key: 'Enter', code: 'Enter' })).toBe(true);

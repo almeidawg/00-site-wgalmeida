@@ -27,8 +27,11 @@ describe('hero video media selection', () => {
   });
 
   it('does not reference legacy local hero videos', () => {
-    expect(HERO_MEDIA.fallbackProfiles.phonePortrait).toBe(HERO_MEDIA.profiles.phonePortrait);
-    expect(HERO_MEDIA.fallbackProfiles.desktopLandscape).toBe(HERO_MEDIA.profiles.desktopLandscape);
+    expect(HERO_MEDIA.fallbackProfiles.phonePortrait).toContain('/video/upload/');
+    expect(HERO_MEDIA.fallbackProfiles.phonePortrait).toMatch(/\.mp4$/);
+    expect(HERO_MEDIA.fallbackProfiles.phonePortrait).not.toBe(HERO_MEDIA.profiles.phonePortrait);
+    expect(HERO_MEDIA.fallbackProfiles.desktopLandscape).toMatch(/\.mp4$/);
+    expect(HERO_MEDIA.fallbackProfiles.desktopLandscape).not.toBe(HERO_MEDIA.profiles.desktopLandscape);
     expect(Object.values(HERO_MEDIA.fallbackProfiles).join(' ')).not.toContain('/videos/hero/');
   });
 });

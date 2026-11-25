@@ -32,14 +32,39 @@ describe('identidade institucional publica', () => {
     expect(offenders).toEqual([])
   }, 15000)
 
-  it('representa os quatro nucleos ativos na Home e no Sobre', () => {
+  it('reserva a vitrine digital de navegacao ao hostname canonico Build.tech', () => {
+    const header = read('src/components/layout/Header.jsx')
+    const footer = read('src/components/layout/Footer.jsx')
+    for (const source of [header, footer]) {
+      expect(source).toContain('window.location.hostname === new URL(PRODUCT_URLS.buildtech).hostname')
+      expect(source).toContain('{isBuildTechHost && (')
+    }
+    expect(header).toContain("...(isBuildTechHost ? [{label: 'WG/Build.tech'")
+    for (const unit of ['/arquitetura', '/engenharia', '/marcenaria']) {
+      expect(header).toContain("path: '" + unit + "'")
+    }
+    expect(footer).toContain("t('footer.wgEasyAccess')")
+  })
+
+  it('representa as tres unidades institucionais na Home, Sobre e A Marca', () => {
     const home = read('src/pages/Home.jsx')
     const about = read('src/pages/About.jsx')
 
-    expect(home).toContain('/Logos/logo-wg-buildtech-nucleo.webp')
-    expect(home).toContain("href: '/buildtech'")
-    expect(about).toContain("number: '4'")
-    expect(about).not.toContain("number: '3'")
+    const brand = read('src/pages/AMarca.jsx')
+    expect(home).not.toContain('/Logos/logo-wg-buildtech-nucleo.webp')
+    expect(home).not.toContain("href: '/buildtech'")
+    expect(home).toContain("value: '3'")
+    expect(about).toContain("number: '3'")
+    expect(about).not.toContain("number: '4'")
+    expect(brand).not.toContain('/Logos/logo-wg-buildtech-nucleo.webp')
+    for (const lang of ['pt-BR', 'en', 'es', 'fr', 'zh-CN']) {
+      const locale = JSON.parse(read('src/i18n/locales/' + lang + '.json'))
+      expect(locale.brandPage.nuclei.items).toHaveLength(3)
+      expect(locale.brandPage.colors).toHaveLength(5)
+      expect(JSON.stringify(locale.home.about)).not.toContain('WG/Build.tech')
+      expect(JSON.stringify(locale.aboutPage.story)).not.toContain('WG/Build.tech')
+      expect(JSON.stringify(locale.brandPage)).not.toContain('WG/Build.tech')
+    }
   })
 
   it('nao publica pisos artificiais de clientes ou projetos', () => {
@@ -51,14 +76,15 @@ describe('identidade institucional publica', () => {
     expect(about).not.toContain("number: '400+'");
   })
 
-  it('ancora a narrativa publica em 2011, quatro nucleos e tecnologia', () => {
+  it('ancora a narrativa institucional em 2011 e tres unidades', () => {
     const pt = JSON.parse(read('src/i18n/locales/pt-BR.json'))
     const serialized = JSON.stringify(pt)
 
     expect(serialized).toContain('Desde 2011')
     expect(serialized).toContain('WG/Build.tech')
     expect(serialized).not.toContain('TrÃªs disciplinas')
-    expect(pt.home.hero.title).toContain('Tecnologia')
+    expect(pt.home.hero.title).toBe('Arquitetura · Engenharia · Marcenaria.')
+    expect(pt.home.hero.support).not.toContain('WG/Build.tech')
   })
 
   it('faz o auditor de claims bloquear identidade e pisos numericos legados', () => {
@@ -114,6 +140,7 @@ describe('identidade institucional publica', () => {
     expect(indexHtml).not.toContain('"foundingDate": "2010"')
     expect(indexHtml).not.toContain('há 15 anos')
     expect(indexHtml).toContain('"foundingDate": "2011"')
-    expect(indexHtml).toContain('WG/Build.tech')
+    expect(indexHtml).not.toContain('WG/Build.tech')
+    expect(indexHtml).toContain('Arquitetura, Engenharia e Marcenaria')
   })
 })

@@ -5,6 +5,7 @@ import { ArrowRight, ArrowLeft, CheckCircle2, Building2, Ruler, Loader2, Clipboa
 import { useWGContext } from '@/providers/ContextProvider';
 import { useTranslation } from 'react-i18next';
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from '@/components/TurnstileWidget';
+import { formatContactPhone, isValidContactPhone, isValidEstimateArea } from '@/utils/contactPhone';
 
 const SERVICE_OPTIONS = [
   'Obra Turn Key (Completa)',
@@ -15,7 +16,8 @@ const SERVICE_OPTIONS = [
 ];
 
 const calculateEstimate = (metragem, servico) => {
-  const m2 = parseInt(metragem) || 0;
+  const m2 = Number(metragem);
+  if (!isValidEstimateArea(metragem)) return null;
   if (m2 < 10) return null;
 
   let min = 0;
@@ -36,18 +38,6 @@ const calculateEstimate = (metragem, servico) => {
 
   const format = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(val);
   return `${format(min)} a ${format(max)}`;
-};
-
-const formatBrazilianPhone = (value = '') => {
-  const digits = value.replace(/\D/g, '').slice(0, 11);
-
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-  if (digits.length <= 10) {
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
-  }
-
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 };
 
 const OrcadorInteligente = ({
@@ -78,6 +68,7 @@ const OrcadorInteligente = ({
 
   const handleNext = () => {
     if (step === 3) {
+      if (!isValidEstimateArea(formData.metragem) || !formData.prazo) return;
       // Step 3 -> 4: breve pausa para apresentar a leitura tecnica.
       setIsCalculating(true);
       setEstimate(calculateEstimate(formData.metragem, formData.servico));
@@ -92,6 +83,10 @@ const OrcadorInteligente = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
+    if (step !== 4 || !isValidEstimateArea(formData.metragem) || !isValidContactPhone(formData.telefone)) {
+      setSubmitError('Revise a metragem e o telefone com DDD ou código internacional (+).');
+      return;
+    }
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
       setSubmitError('Conclua a verificação anti-spam antes de enviar.');
       return;
@@ -294,6 +289,9 @@ const OrcadorInteligente = ({
                     <Ruler className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 group-focus-within:text-wg-orange transition-colors" />
                     <input
                       type="number"
+                      min="0.01"
+                      max="1000000"
+                      step="any"
                       required
                       value={formData.metragem}
                       onChange={(e) => setFormData({ ...formData, metragem: e.target.value })}
@@ -319,7 +317,7 @@ const OrcadorInteligente = ({
               </div>
               <div className="flex justify-between pt-8 max-w-xl mx-auto">
                 <button type="button" onClick={handlePrev} className="flex items-center gap-2 px-4 py-2 font-light text-slate-400 hover:text-slate-900 transition-colors"><ArrowLeft className="h-4 w-4" /> Voltar</button>
-                <button type="button" onClick={handleNext} disabled={!formData.metragem || !formData.prazo} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-slate-900 to-slate-800 px-8 py-3.5 text-sm font-medium text-white transition-all hover:shadow-xl hover:shadow-slate-900/20 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" onClick={handleNext} disabled={!isValidEstimateArea(formData.metragem) || !formData.prazo} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-slate-900 to-slate-800 px-8 py-3.5 text-sm font-medium text-white transition-all hover:shadow-xl hover:shadow-slate-900/20 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
                   Gerar Estimativa <Calculator className="h-4 w-4 ml-1" />
                 </button>
               </div>
@@ -392,9 +390,10 @@ const OrcadorInteligente = ({
                           type="tel"
                           required
                           value={formData.telefone}
-                          onChange={(e) => setFormData({ ...formData, telefone: formatBrazilianPhone(e.target.value) })}
+                          onChange={(e) => setFormData({ ...formData, telefone: formatContactPhone(e.target.value) })}
                           className="w-full rounded-[1.2rem] border border-slate-200 bg-white px-5 py-4 text-slate-900 caret-wg-orange placeholder:text-slate-400 focus:border-wg-orange focus:outline-none focus:ring-4 focus:ring-wg-orange/10 transition-all shadow-sm"
-                          placeholder="(11) 99999-9999"
+                          placeholder="+55 11 99999-9999"
+                          autoComplete="tel"
                           inputMode="tel"
                         />
                       </div>

@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import SEO from '@/components/SEO';
+import { useTranslation } from 'react-i18next';
+import { getBuildTechPageCopy } from '@/data/buildtechPageI18n';
 import { motion } from '@/lib/motion-lite';
 import {
   ArrowRight,
@@ -180,6 +182,18 @@ function formatCurrency(value) {
 
 const BuildTech = () => {
   const location = useLocation();
+  const { i18n } = useTranslation();
+  const copy = getBuildTechPageCopy(i18n.resolvedLanguage || i18n.language);
+  const localize = (items, translation, keys) => items.map((item, index) => {
+    const localized = translation?.[index];
+    if (!localized) return item;
+    return { ...item, ...Object.fromEntries(keys.map((key, i) => [key, localized[i] ?? item[key]])) };
+  });
+  const localizedSteps = localize(methodSteps, copy?.steps, ['title', 'text']);
+  const localizedAgents = localize(agents, copy?.agents, ['title', 'text']);
+  const localizedModules = localize(modules, copy?.modules, ['title', 'tag', 'text']);
+  const localizedShowcases = localize(showcases, copy?.showcases, ['title', 'metric', 'text']);
+  const localizedCases = localize(cases, copy?.cases, ['type', 'text']);
   const [selectedModuleIds, setSelectedModuleIds] = useState([
     'site-vitrine',
     'diagnostico',
@@ -207,8 +221,8 @@ const BuildTech = () => {
   }, [location.pathname]);
 
   const selectedModules = useMemo(
-    () => modules.filter((module) => selectedModuleIds.includes(module.id)),
-    [selectedModuleIds],
+    () => localizedModules.filter((module) => selectedModuleIds.includes(module.id)),
+    [selectedModuleIds, localizedModules],
   );
 
   const proposalEstimate = useMemo(() => {
@@ -218,7 +232,7 @@ const BuildTech = () => {
     return formatCurrency(base * complexity);
   }, [proposalArea, proposalComplexity, selectedModules]);
 
-  const activeShowcase = showcases.find((item) => item.id === activeShowcaseId) || showcases[0];
+  const activeShowcase = localizedShowcases.find((item) => item.id === activeShowcaseId) || localizedShowcases[0];
 
   const toggleModule = (id) => {
     setSelectedModuleIds((current) => {
@@ -231,14 +245,14 @@ const BuildTech = () => {
   };
 
   const selectedLabel = selectedModules.map((module) => module.title).join(', ');
-  const whatsappMessage = `Quero montar um projeto WG/Build.tech com estes módulos: ${selectedLabel}`;
+  const whatsappMessage = `${copy?.basketMessage || 'Quero montar um projeto WG/Build.tech com estes módulos: '}${selectedLabel}`;
 
   return (
     <>
       <SEO
         pathname="/buildtech"
-        title="WG/Build.tech | Sistemas, IA e automação para operações reais"
-        description="Nascida da operação do Grupo WG Almeida, a WG/Build.tech transforma conhecimento operacional em sistemas, automações, IA e produtos digitais."
+        title={copy?.seoTitle || 'WG/Build.tech | Sistemas, IA e automação para operações reais'}
+        description={copy?.seoDescription || 'Nascida da operação do Grupo WG Almeida, a WG/Build.tech transforma conhecimento operacional em sistemas, automações, IA e produtos digitais.'}
         schema={[
           SCHEMAS.knowledgeGraph,
           SCHEMAS.softwareBuildTech,
@@ -248,8 +262,8 @@ const BuildTech = () => {
           {
             '@context': 'https://schema.org',
             '@type': 'ItemList',
-            name: 'Módulos WG/Build.tech',
-            itemListElement: modules.map((module, index) => ({
+            name: copy?.basketKicker || 'Módulos WG/Build.tech',
+            itemListElement: localizedModules.map((module, index) => ({
               '@type': 'ListItem',
               position: index + 1,
               name: module.title,
@@ -259,12 +273,12 @@ const BuildTech = () => {
           },
           SCHEMAS.faq([
             {
-              question: 'O que é a WG/Build.tech?',
-              answer: 'A WG/Build.tech é o núcleo tecnológico do Grupo WG Almeida. Criada em 2025 a partir de problemas vividos na operação, transforma conhecimento operacional em sistemas, automações, IA e produtos digitais.',
+              question: copy?.faq?.[0]?.[0] || 'O que é a WG/Build.tech?',
+              answer: copy?.faq?.[0]?.[1] || 'A WG/Build.tech é o núcleo tecnológico do Grupo WG Almeida. Criada em 2025 a partir de problemas vividos na operação, transforma conhecimento operacional em sistemas, automações, IA e produtos digitais.',
             },
             {
-              question: 'Como funciona a metodologia S T A R?',
-              answer: 'A metodologia S T A R situa o contexto, traduz a demanda em módulos, aciona agentes e biblioteca WG, e rastreia entregas com evidências.',
+              question: copy?.faq?.[1]?.[0] || 'Como funciona a metodologia S T A R?',
+              answer: copy?.faq?.[1]?.[1] || 'A metodologia S T A R situa o contexto, traduz a demanda em módulos, aciona agentes e biblioteca WG, e rastreia entregas com evidências.',
             },
           ]),
         ]}
@@ -279,7 +293,7 @@ const BuildTech = () => {
         >
           <ResponsiveWebpImage
             className="h-full w-full object-cover"
-            alt="Painel tecnológico da WG/Build.tech"
+            alt={copy?.heroAlt || 'Painel tecnológico da WG/Build.tech'}
             src={BUILDTECH_HERO_IMAGE}
             srcSet={BUILDTECH_HERO_SRCSET}
             width="1920"
@@ -300,7 +314,7 @@ const BuildTech = () => {
               transition={{ duration: 0.55 }}
               className="wg-page-hero-kicker text-wg-orange"
             >
-              Tecnologia criada por quem opera
+              {copy?.heroKicker || "Tecnologia criada por quem opera"}
             </motion.span>
 
             <motion.h1
@@ -318,7 +332,7 @@ const BuildTech = () => {
               transition={{ duration: 0.72, delay: 0.28 }}
               className="wg-page-hero-subtitle max-w-3xl"
             >
-              Desde 2011, o Grupo WG Almeida vive problemas reais de projeto, execução e gestão. Em 2025, essa experiência deu origem à WG/Build.tech: o núcleo que transforma conhecimento operacional em sistemas, automações, IA e produtos digitais.
+              {copy?.heroIntro || "Desde 2011, o Grupo WG Almeida vive problemas reais de projeto, execução e gestão. Em 2025, essa experiência deu origem à WG/Build.tech: o núcleo que transforma conhecimento operacional em sistemas, automações, IA e produtos digitais."}
             </motion.p>
 
             <motion.div
@@ -337,7 +351,7 @@ const BuildTech = () => {
                 })}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-wg-orange px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-wg-orange/90"
               >
-                Montar diagnóstico BT
+                {copy?.heroDiagnostic || 'Montar diagnóstico BT'}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
@@ -350,17 +364,17 @@ const BuildTech = () => {
                 })}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-[#b6ff6d]/50 bg-[#b6ff6d] px-6 py-3 text-sm font-medium text-wg-black transition-colors hover:bg-[#d8ff9d]"
               >
-                Ver proposta 360
+                {copy?.heroProposal || 'Ver proposta 360'}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
-                href={`https://wa.me/${COMPANY.phoneRaw.replace(/\D/g, '')}?text=${encodeURIComponent('Quero aprovar o site funcional da WG/Build.tech')}`}
+                href={`https://wa.me/${COMPANY.phoneRaw.replace(/\D/g, '')}?text=${encodeURIComponent(copy?.heroWhatsapp || 'Quero aprovar o site funcional da WG/Build.tech')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackWhatsappClick({ context: 'buildtech_hero', target: COMPANY.phoneRaw })}
                 className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/10 px-6 py-3 text-sm text-white transition-colors hover:bg-white/20"
               >
-                Conversar com a Liz
+                {copy?.heroLiz || 'Conversar com a Liz'}
                 <Bot className="h-4 w-4" />
               </a>
             </motion.div>
@@ -372,13 +386,13 @@ const BuildTech = () => {
         <div className="container-custom">
           <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <div>
-              <span className="text-wg-orange text-sm tracking-widest uppercase">Por que a Build.tech existe</span>
-              <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight text-wg-black">Antes do software, vieram anos de operação real.</h2>
+              <span className="text-wg-orange text-sm tracking-widest uppercase">{copy?.whyKicker || 'Por que a Build.tech existe'}</span>
+              <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight text-wg-black">{copy?.whyTitle || 'Antes do software, vieram anos de operação real.'}</h2>
             </div>
             <div className="space-y-4 text-sm md:text-base leading-relaxed text-wg-gray">
-              <p>Desde 2011, o Grupo WG Almeida opera arquitetura, engenharia, marcenaria e entregas integradas. Essa rotina expôs, por anos, o custo de processos fragmentados, informação espalhada e ferramentas que não conversavam entre si.</p>
-              <p>Em 2025 nasceu a WG/Build.tech para construir a tecnologia que o próprio Grupo precisava. O que começou resolvendo problemas internos evoluiu para um método: combinar profundidade operacional, produto, software, dados, IA e automação.</p>
-              <p>Quando entramos em outra vertical, não presumimos conhecer aquele mercado. Trabalhamos com especialistas que vivem o problema e transformamos esse conhecimento em processo, protótipo, validação e produto escalável.</p>
+              <p>{copy?.why?.[0] || 'Desde 2011, o Grupo WG Almeida opera arquitetura, engenharia, marcenaria e entregas integradas. Essa rotina expôs, por anos, o custo de processos fragmentados, informação espalhada e ferramentas que não conversavam entre si.'}</p>
+              <p>{copy?.why?.[1] || 'Em 2025 nasceu a WG/Build.tech para construir a tecnologia que o próprio Grupo precisava. O que começou resolvendo problemas internos evoluiu para um método: combinar profundidade operacional, produto, software, dados, IA e automação.'}</p>
+              <p>{copy?.why?.[2] || 'Quando entramos em outra vertical, não presumimos conhecer aquele mercado. Trabalhamos com especialistas que vivem o problema e transformamos esse conhecimento em processo, protótipo, validação e produto escalável.'}</p>
             </div>
           </div>
         </div>
@@ -387,15 +401,15 @@ const BuildTech = () => {
       <section id="solucoes" className="section-padding-tight-top bg-wg-black text-white relative overflow-hidden scroll-mt-28">
         <div className="container-custom relative z-10">
           <motion.div {...fadeInUp} className="mb-8 max-w-3xl">
-            <span className="text-[#ff8a57] text-sm tracking-widest uppercase">O que entregamos</span>
-            <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">Uma operação digital montada por blocos úteis</h2>
+            <span className="text-[#ff8a57] text-sm tracking-widest uppercase">{copy?.solutionsKicker || 'O que entregamos'}</span>
+            <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">{copy?.solutionsTitle || 'Uma operação digital montada por blocos úteis'}</h2>
             <p className="mt-4 text-sm leading-relaxed text-white/70 md:text-base">
-              O cliente não compra uma lista solta de tecnologia. Ele aprova uma composição: presença digital, diagnóstico, automação, dados, atendimento e evolução contínua.
+              {copy?.solutionsIntro || 'O cliente não compra uma lista solta de tecnologia. Ele aprova uma composição: presença digital, diagnóstico, automação, dados, atendimento e evolução contínua.'}
             </p>
           </motion.div>
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {agents.map((agent) => (
+            {localizedAgents.map((agent) => (
               <motion.article
                 key={agent.title}
                 {...fadeInUp}
@@ -413,15 +427,15 @@ const BuildTech = () => {
           <motion.div id="metodo" {...fadeInUp} className="mt-16 scroll-mt-28">
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
-                <span className="text-[#ff8a57] text-sm tracking-widest uppercase">Metodologia S T A R</span>
-                <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">Do contexto ao go-live com rastreabilidade</h2>
+                <span className="text-[#ff8a57] text-sm tracking-widest uppercase">{copy?.methodKicker || 'Metodologia S T A R'}</span>
+                <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">{copy?.methodTitle || 'Do contexto ao go-live com rastreabilidade'}</h2>
               </div>
               <p className="max-w-2xl text-sm leading-relaxed text-white/70">
-                S T A R é o rito do projeto BT: entender o cenário, transformar em arquitetura, acionar os agentes certos e registrar cada evidência de entrega.
+                {copy?.methodIntro || 'S T A R é o rito do projeto BT: entender o cenário, transformar em arquitetura, acionar os agentes certos e registrar cada evidência de entrega.'}
               </p>
             </div>
             <div className="grid gap-4 md:grid-cols-4">
-              {methodSteps.map((step) => (
+              {localizedSteps.map((step) => (
                 <article key={step.letter} className="rounded-lg border border-white/10 bg-white/[0.045] p-5">
                   <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-lg bg-white/10 text-xl font-light text-wg-orange">
                     {step.letter}
@@ -435,13 +449,13 @@ const BuildTech = () => {
 
           <motion.div id="cesta" {...fadeInUp} className="mt-16 scroll-mt-28">
             <div className="mb-8">
-              <span className="text-[#ff8a57] text-sm tracking-widest uppercase">Cesta de projeto</span>
-              <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">Escolha os itens e veja a proposta ganhar forma</h2>
+              <span className="text-[#ff8a57] text-sm tracking-widest uppercase">{copy?.basketKicker || 'Cesta de projeto'}</span>
+              <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">{copy?.basketTitle || 'Escolha os itens e veja a proposta ganhar forma'}</h2>
             </div>
 
             <div className="grid gap-5 lg:grid-cols-[1.08fr_0.92fr]">
               <div className="grid gap-4 md:grid-cols-2">
-                {modules.map((module) => {
+                {localizedModules.map((module) => {
                   const selected = selectedModuleIds.includes(module.id);
                   return (
                     <button
@@ -464,7 +478,7 @@ const BuildTech = () => {
                       <h3 className="text-xl font-light">{module.title}</h3>
                       <p className="mt-2 text-sm leading-relaxed text-white/70">{module.text}</p>
                       <span className="mt-4 inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#ff8a57]">
-                        {selected ? 'Selecionado' : 'Adicionar'}
+                        {selected ? (copy?.selected || 'Selecionado') : (copy?.add || 'Adicionar')}
                         <CheckCircle2 className="h-3.5 w-3.5" />
                       </span>
                     </button>
@@ -475,8 +489,8 @@ const BuildTech = () => {
               <aside className="rounded-lg border border-white/10 bg-white/[0.06] p-5">
                 <div className="mb-5 flex items-center justify-between gap-4">
                   <div>
-                    <span className="text-xs uppercase tracking-widest text-[#ff8a57]">Resumo BT</span>
-                    <h3 className="mt-1 text-2xl font-light">Projeto modular</h3>
+                    <span className="text-xs uppercase tracking-widest text-[#ff8a57]">{copy?.summary || 'Resumo BT'}</span>
+                    <h3 className="mt-1 text-2xl font-light">{copy?.project || 'Projeto modular'}</h3>
                   </div>
                   <Zap className="h-6 w-6 text-wg-orange" />
                 </div>
@@ -495,13 +509,13 @@ const BuildTech = () => {
 
                 <div className="mt-6">
                   <label htmlFor="proposal-area" className="mb-2 block text-xs uppercase tracking-widest text-white/70">
-                    Escopo operacional
+                    {copy?.scope || 'Escopo operacional'}
                   </label>
                   <input
                     id="proposal-area"
                     name="proposal-area"
                     type="range"
-                    aria-label="Escopo operacional"
+                    aria-label={copy?.scope || 'Escopo operacional'}
                     min="40"
                     max="420"
                     step="10"
@@ -510,10 +524,10 @@ const BuildTech = () => {
                     className="w-full accent-wg-orange"
                   />
                   <div className="mt-2 flex justify-between text-sm text-white/70">
-                    <span>{proposalArea} pontos de impacto</span>
+                    <span>{proposalArea} {copy?.impact || 'pontos de impacto'}</span>
                     <span>{proposalEstimate}</span>
                   </div>
-                  <p className="mt-2 text-[11px] leading-relaxed text-white/45">Estimativa exploratória para composição de escopo. Não constitui preço, proposta ou condição comercial.</p>
+                  <p className="mt-2 text-[11px] leading-relaxed text-white/45">{copy?.disclaimer || 'Estimativa exploratória para composição de escopo. Não constitui preço, proposta ou condição comercial.'}</p>
                 </div>
 
                 <div className="mt-5 grid grid-cols-3 gap-2">
@@ -531,7 +545,7 @@ const BuildTech = () => {
                           : 'border-white/10 bg-white/[0.03] text-white/70 hover:bg-white/[0.08]'
                       }`}
                     >
-                      {label}
+                      {copy?.complexity?.[index] || label}
                     </button>
                   ))}
                 </div>
@@ -547,7 +561,7 @@ const BuildTech = () => {
                     })}
                     className="inline-flex items-center justify-center gap-2 rounded-lg bg-wg-orange px-4 py-3 text-sm text-white transition-colors hover:bg-wg-orange/90"
                   >
-                    Enviar cesta
+                    {copy?.sendBasket || 'Enviar cesta'}
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <a
@@ -568,17 +582,17 @@ const BuildTech = () => {
           <motion.div id="experimente" {...fadeInUp} className="mt-16 scroll-mt-28">
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
-                <span className="text-[#ff8a57] text-sm tracking-widest uppercase">Vitrine funcional</span>
-                <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">Aprovar vendo, não imaginando</h2>
+                <span className="text-[#ff8a57] text-sm tracking-widest uppercase">{copy?.showcaseKicker || 'Vitrine funcional'}</span>
+                <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">{copy?.showcaseTitle || 'Aprovar vendo, não imaginando'}</h2>
               </div>
               <p className="max-w-2xl text-sm leading-relaxed text-white/70">
-                Cada proposta pode nascer como página viva: cliente, time e agentes enxergam escopo, módulos, próximos passos e evidências no mesmo lugar.
+                {copy?.showcaseIntro || 'Cada proposta pode nascer como página viva: cliente, time e agentes enxergam escopo, módulos, próximos passos e evidências no mesmo lugar.'}
               </p>
             </div>
 
             <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
               <div className="grid gap-3">
-                {showcases.map((item) => (
+                {localizedShowcases.map((item) => (
                   <button
                     key={item.id}
                     type="button"
@@ -610,10 +624,10 @@ const BuildTech = () => {
                 </div>
                 <div className="grid gap-3 md:grid-cols-2">
                   {[
-                    ['Entrada', 'briefing + origem + intenção'],
-                    ['Módulos', selectedModules.length.toString().padStart(2, '0')],
-                    ['Agentes', 'estratégia, UX, Liz, dados'],
-                    ['Saída', 'vitrine + plano + evidências'],
+                    [copy?.showcaseFields?.[0] || 'Entrada', copy?.showcaseValues?.[0] || 'briefing + origem + intenção'],
+                    [copy?.showcaseFields?.[1] || 'Módulos', selectedModules.length.toString().padStart(2, '0')],
+                    [copy?.showcaseFields?.[2] || 'Agentes', copy?.showcaseValues?.[2] || 'estratégia, UX, Liz, dados'],
+                    [copy?.showcaseFields?.[3] || 'Saída', copy?.showcaseValues?.[3] || 'vitrine + plano + evidências'],
                   ].map(([label, value]) => (
                     <div key={label} className="rounded-lg bg-white/[0.055] p-4">
                       <p className="text-xs uppercase tracking-widest text-white/50">{label}</p>
@@ -623,7 +637,7 @@ const BuildTech = () => {
                 </div>
                 <div className="mt-5 rounded-lg bg-white/[0.055] p-4">
                   <p className="text-sm leading-relaxed text-white/75">
-                    A Liz identifica a etapa do cliente, diferencia link público de painel autenticado, consulta sinais vivos quando disponíveis e encaminha a próxima ação com trace.
+                    {copy?.lizCaption || 'A Liz identifica a etapa do cliente, diferencia link público de painel autenticado, consulta sinais vivos quando disponíveis e encaminha a próxima ação com trace.'}
                   </p>
                 </div>
               </div>
@@ -633,16 +647,16 @@ const BuildTech = () => {
           <motion.div id="cases" {...fadeInUp} className="mt-16 scroll-mt-28">
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
               <div>
-                <span className="text-[#ff8a57] text-sm tracking-widest uppercase">Casos e biblioteca</span>
-                <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">O que já vira ponto de partida</h2>
+                <span className="text-[#ff8a57] text-sm tracking-widest uppercase">{copy?.casesKicker || 'Casos e biblioteca'}</span>
+                <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">{copy?.casesTitle || 'O que já vira ponto de partida'}</h2>
               </div>
               <Link to="/contato?context=buildtech" className="inline-flex items-center gap-2 text-sm text-wg-orange hover:text-white">
-                Conversar sobre um projeto
+                {copy?.casesContact || 'Conversar sobre um projeto'}
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
-              {cases.map((item) => (
+              {localizedCases.map((item) => (
                 <article key={item.title} className="rounded-lg border border-white/10 bg-white/[0.05] p-6">
                   <span className="text-xs uppercase tracking-widest text-white/60">{item.type}</span>
                   <h3 className="mt-3 text-2xl font-light">{item.title}</h3>
@@ -658,18 +672,18 @@ const BuildTech = () => {
           >
             <div className="grid gap-8 lg:grid-cols-[1fr_0.75fr] lg:items-center">
               <div>
-                <span className="text-[#ff8a57] text-sm tracking-widest uppercase">Go-live controlado</span>
-                <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">Site funcional primeiro. Produção depois da evidência.</h2>
+                <span className="text-[#ff8a57] text-sm tracking-widest uppercase">{copy?.closingKicker || 'Go-live controlado'}</span>
+                <h2 className="mt-3 text-3xl md:text-5xl font-light tracking-tight">{copy?.closingTitle || 'Site funcional primeiro. Produção depois da evidência.'}</h2>
                 <p className="mt-5 max-w-3xl text-sm leading-relaxed text-white/70 md:text-base">
-                  O projeto BT fica pronto para aprovação com conteúdo, interação, CTA, SEO e validação visual. Depois entram PR, Vercel e smoke real no domínio final.
+                  {copy?.closingIntro || 'O projeto BT fica pronto para aprovação com conteúdo, interação, CTA, SEO e validação visual. Depois entram PR, Vercel e smoke real no domínio final.'}
                 </p>
               </div>
               <div className="rounded-lg border border-white/10 bg-wg-black/40 p-5">
                 {[
-                  `Domínio oficial: ${PRODUCT_URLS.buildtech.replace(/^https?:\/\//, '')}`,
-                  'Nome oficial: WG/Build.tech',
-                  'Apelidos operacionais: BuildTech e projeto BT',
-                  'Validação final: desktop, mobile, console, links e formulário',
+                  `${copy?.closingBullets?.[0] || 'Domínio oficial'}: ${PRODUCT_URLS.buildtech.replace(/^https?:\/\//, '')}`,
+                  `${copy?.closingBullets?.[1] || 'Nome oficial'}: WG/Build.tech`,
+                  `${copy?.closingBullets?.[2] || 'Apelidos operacionais'}: BuildTech / BT`,
+                  copy?.closingBullets?.[3] || 'Validação final: desktop, mobile, console, links e formulário',
                 ].map((item) => (
                   <div key={item} className="flex gap-3 py-2 text-sm text-white/75">
                     <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-wg-orange" />

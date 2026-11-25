@@ -10,7 +10,9 @@ const HERO_POSTER_SRCSET = [
 
 const HeroVideo = () => {
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
-  const [allowVideo, setAllowVideo] = useState(true);
+  const [useFallbackVideo, setUseFallbackVideo] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [hasVideoError, setHasVideoError] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isVideoReady, setIsVideoReady] = useState(false);
   const [viewportProfile, setViewportProfile] = useState(() =>
@@ -55,13 +57,41 @@ const HeroVideo = () => {
     video.muted = isMuted;
     const playPromise = video.play();
     if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {});
+      playPromise.catch(() => setAutoplayBlocked(true));
     }
-  }, [shouldLoadVideo, isMuted, viewportProfile]);
+  }, [shouldLoadVideo, isMuted, viewportProfile, useFallbackVideo]);
+
+  useEffect(() => {
+    const updateViewport = () => setViewportProfile(
+      getHeroVideoProfile({ width: window.innerWidth, height: window.innerHeight })
+    );
+    window.addEventListener('resize', updateViewport);
+    window.addEventListener('orientationchange', updateViewport);
+    return () => {
+      window.removeEventListener('resize', updateViewport);
+      window.removeEventListener('orientationchange', updateViewport);
+    };
+  }, []);
 
   useEffect(() => {
     setIsVideoReady(false);
+    setUseFallbackVideo(false);
+    setAutoplayBlocked(false);
+    setHasVideoError(false);
   }, [viewportProfile]);
+
+  const handlePlayVideo = () => {
+    setShouldLoadVideo(true);
+    setAutoplayBlocked(false);
+    setHasVideoError(false);
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.error) video.load();
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => setAutoplayBlocked(true));
+    }
+  };
 
   const toggleMute = () => {
     const video = videoRef.current;
@@ -71,8 +101,11 @@ const HeroVideo = () => {
     setIsMuted(nextMuted);
   };
 
-  const canPlay = allowVideo;
-  const activeVideoSrc = HERO_MEDIA.profiles[viewportProfile] || selectHeroVideoSrc({ width: 0, height: 0 });
+  const canPlay = true;
+  const primaryVideoSrc = HERO_MEDIA.profiles[viewportProfile] || selectHeroVideoSrc({ width: 0, height: 0 });
+  const activeVideoSrc = useFallbackVideo
+    ? (HERO_MEDIA.fallbackProfiles[viewportProfile] || primaryVideoSrc)
+    : primaryVideoSrc;
 
   return (
     <div className="absolute inset-0 z-0 w-full h-full overflow-hidden bg-wg-black">
@@ -100,15 +133,34 @@ const HeroVideo = () => {
           muted={isMuted}
           loop
           playsInline
-          preload="metadata"
+          preload="auto"
           aria-hidden="true"
-          onCanPlay={() => setIsVideoReady(true)}
-          onLoadedData={() => setIsVideoReady(true)}
+          onPlaying={() => {
+            setIsVideoReady(true);
+            setAutoplayBlocked(false);
+            setHasVideoError(false);
+          }}
           onError={() => {
             setIsVideoReady(false);
-            setShouldLoadVideo(false);
+            if (!useFallbackVideo) {
+              setUseFallbackVideo(true);
+            } else {
+              setHasVideoError(true);
+              setAutoplayBlocked(true);
+            }
           }}
         />
+      )}
+
+      {canPlay && shouldLoadVideo && !isVideoReady && (autoplayBlocked || hasVideoError) && (
+        <button
+          type="button"
+          onClick={handlePlayVideo}
+          aria-label="Reproduzir vídeo de abertura"
+          className="absolute bottom-20 left-5 z-20 min-h-11 rounded-full border border-white/40 bg-black/70 px-5 py-3 text-xs font-semibold text-white shadow-lg backdrop-blur-md"
+        >
+          Reproduzir vídeo
+        </button>
       )}
 
       {canPlay && shouldLoadVideo && (

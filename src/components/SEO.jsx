@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
+import { normalizeLanguageTag } from '@/i18n';
 import { getSEOConfig } from '@/data/seoConfig';
 import { COMPANY } from '@/data/company';
 
@@ -79,8 +80,8 @@ export function SEO({
   noindex = false,
   alternates = []
 }) {
-  const { i18n } = useTranslation();
-  const lang = i18n.language || 'pt-BR';
+  const { t, i18n } = useTranslation();
+  const lang = normalizeLanguageTag(i18n.resolvedLanguage || i18n.language);
 
   const normalizePathname = (input = '/') => {
     let value = input || '/';
@@ -106,15 +107,37 @@ export function SEO({
   const resolvedCanonical = toAbsoluteUrl(canonical || url || config.canonical || `${BASE_URL}${resolvedPathname}`);
   
   // Automate international alternates if none provided
-  const finalAlternates = alternates.length > 0 ? alternates : [
-    { hrefLang: 'pt-br', href: resolvedCanonical },
-    { hrefLang: 'en',    href: resolvedCanonical },
-    { hrefLang: 'es',    href: resolvedCanonical },
-    { hrefLang: 'x-default', href: resolvedCanonical }
-  ];
+  // Idiomas selecionados via estado do navegador não têm URLs alternativas distintas.
+  // Evitar hreflang com múltiplos idiomas para o mesmo endereço canonical.
+  const finalAlternates = alternates;
 
-  const resolvedTitle = title || config.title;
-  const resolvedDescription = description || config.description;
+  const localizedSeoKeys = {
+    '/': 'seo.home',
+    '/contato': 'seo.contact',
+    '/blog': 'seo.blog',
+    '/solicite-proposta': 'seo.proposal',
+    '/login': 'seo.login',
+    '/register': 'seo.register',
+    '/account': 'seo.account',
+  };
+  const seoKey = localizedSeoKeys[resolvedPathname];
+  // A URL canônica continua a mesma; apenas o título e a descrição reagem ao idioma
+  // escolhido, inclusive quando a página passa props estáticas em português.
+  const localizedRouteKeys = {
+    '/sobre': 'about',
+    '/a-marca': 'brand',
+    '/projetos': 'projects',
+    '/arquitetura': 'architecture',
+    '/engenharia': 'engineering',
+    '/marcenaria': 'carpentry',
+    '/depoimentos': 'testimonials',
+    '/store': 'store',
+  };
+  const localizedRoute = lang !== 'pt-BR' ? localizedRouteKeys[resolvedPathname] : null;
+  const routeTitle = localizedRoute ? t(`seoRoutes.${localizedRoute}.title`, { defaultValue: '' }) : '';
+  const routeDescription = localizedRoute ? t(`seoRoutes.${localizedRoute}.description`, { defaultValue: '' }) : '';
+  const resolvedTitle = routeTitle || title || (seoKey ? t(`${seoKey}.title`, { defaultValue: config.title }) : config.title);
+  const resolvedDescription = routeDescription || description || (seoKey ? t(`${seoKey}.description`, { defaultValue: config.description }) : config.description);
   const resolvedOgImage = toAbsoluteUrl(og.image || config.og?.image);
   const resolvedTwitterImage = toAbsoluteUrl(twitter.image || resolvedOgImage || config.twitter?.image);
 
@@ -204,14 +227,14 @@ export function SEO({
 
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <meta name="language" content="Portuguese" />
-      <meta httpEquiv="content-language" content="pt-BR" />
+      <meta name="language" content={lang} />
+      <meta httpEquiv="content-language" content={lang} />
       <meta name="author" content="Grupo WG Almeida" />
       <meta name="contact" content={COMPANY.email} />
       <meta name="theme-color" content="#1a1a1a" />
 
       {/* Open Graph */}
-      <meta property="og:locale" content="pt_BR" />
+      <meta property="og:locale" content={{ 'pt-BR': 'pt_BR', en: 'en_US', es: 'es_ES', fr: 'fr_FR', 'zh-CN': 'zh_CN' }[lang]} />
       <meta property="og:type" content={meta.og.type} />
       <meta property="og:title" content={meta.og.title} />
       <meta property="og:description" content={meta.og.description} />

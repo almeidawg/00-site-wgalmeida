@@ -200,7 +200,7 @@ const ColorPicker = ({
                   onChange={(e) => setUrlInput(e.target.value)}
                   className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-wg-orange"
                 />
-                <button type="button" onClick={handleUrlSubmit} className="px-3 bg-wg-orange text-white rounded-xl text-[9px] font-bold uppercase tracking-widest">
+                <button type="button" onClick={handleUrlSubmit} className="min-h-11 px-3 bg-wg-orange text-white rounded-xl text-[9px] font-bold uppercase tracking-widest">
                   OK
                 </button>
               </div>
@@ -218,7 +218,7 @@ const ColorPicker = ({
               type="button"
               key={key}
               onClick={() => setActiveCategory(key)}
-              className={`px-3 py-1.5 rounded-lg text-[9px] font-bold uppercase tracking-tighter transition-all border ${
+              className={`min-h-11 px-3 py-2 rounded-lg text-[9px] font-bold uppercase tracking-tighter transition-all border ${
                 activeCategory === key
                   ? 'bg-orange-600 text-white border-orange-500 shadow-lg'
                   : 'bg-slate-900/50 text-slate-500 border-slate-800 hover:border-slate-700 hover:text-slate-300'
@@ -244,7 +244,7 @@ const ColorPicker = ({
           <button
             type="button"
             onClick={() => handleApplyPalette(activeCategory)}
-            className="ml-4 shrink-0 px-3 py-2 bg-slate-800 text-slate-300 rounded-lg hover:bg-slate-700 hover:text-white transition-all flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest"
+            className="ml-2 min-h-11 shrink-0 px-3 py-2 bg-slate-800 text-slate-300 rounded-lg hover:bg-slate-700 hover:text-white transition-all flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest"
           >
             <Plus size={12} className="text-wg-orange" /> Mesclar
           </button>
@@ -276,7 +276,7 @@ const ColorPicker = ({
             title="Adicionar cor personalizada"
             onClick={handleAddCustomColor}
             disabled={selectedColors.length >= maxColors}
-            className="p-2 bg-wg-orange text-white rounded-lg hover:bg-[#de5423] transition-all disabled:opacity-30"
+            className="flex min-h-11 min-w-11 items-center justify-center p-2 bg-wg-orange text-white rounded-lg hover:bg-[#de5423] transition-all disabled:opacity-30"
           >
             <Plus size={16} />
           </button>

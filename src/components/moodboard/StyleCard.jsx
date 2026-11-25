@@ -3,6 +3,8 @@ import { motion } from '@/lib/motion-lite';
 import { Check, Heart } from 'lucide-react';
 import { withBasePath } from '@/utils/assetPaths';
 import { getStyleImageUrl } from '@/data/styleImageManifest';
+import { useTranslation } from 'react-i18next';
+import i18n from '@/i18n';
 
 const StyleCard = ({
   style,
@@ -11,6 +13,7 @@ const StyleCard = ({
   onFavorite,
   isFavorite = false
 }) => {
+  const { t } = useTranslation('translation', { i18n });
   const { name, slug, tags } = style;
 
   // Usa a variante 'card' para a grade, mas garante que pegamos a imagem real do manifesto se disponível
@@ -27,7 +30,7 @@ const StyleCard = ({
       }`}
       role="button"
       tabIndex={0}
-      aria-label={`${isSelected ? 'Remover' : 'Selecionar'} estilo ${name}`}
+      aria-label={isSelected ? t('moodboardCore.card.removeStyle', { name }) : t('moodboardCore.card.selectStyle', { name })}
       aria-pressed={isSelected}
       onClick={() => onSelect(style)}
       onKeyDown={(event) => {
@@ -60,20 +63,20 @@ const StyleCard = ({
       {/* Favorite button */}
       <button
         type="button"
-        aria-label={`${isFavorite ? 'Remover' : 'Adicionar'} ${name} dos favoritos`}
+        aria-label={isFavorite ? t('moodboardCore.card.removeFavorite', { name }) : t('moodboardCore.card.addFavorite', { name })}
         aria-pressed={isFavorite}
-        title={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+        title={isFavorite ? t('moodboardCore.card.removeFavoriteTitle') : t('moodboardCore.card.addFavoriteTitle')}
         onClick={(e) => {
           e.stopPropagation();
           onFavorite?.(style);
         }}
-        className={`absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center transition-all ${
+        className={`absolute top-2 right-2 w-11 h-11 rounded-full flex items-center justify-center transition-all ${
           isFavorite
             ? 'bg-red-500 text-white'
             : 'bg-black/40 text-white/70 hover:bg-black/60 hover:text-white backdrop-blur-sm'
         }`}
       >
-        <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-current' : ''}`} />
+        <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
       </button>
 
       {/* Content */}
