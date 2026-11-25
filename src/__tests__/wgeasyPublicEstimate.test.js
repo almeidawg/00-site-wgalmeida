@@ -1,4 +1,4 @@
-import { test } from 'vitest';import assert from 'node:assert/strict';import {createHandler,createProjectionReader,calculatePublicEstimate,createConfiguredEstimateHandler} from '../../api/wgeasy-public-estimate.js';
+import { test, vi } from 'vitest';import assert from 'node:assert/strict';import publicHandler, {createHandler,createProjectionReader,calculatePublicEstimate,createConfiguredEstimateHandler} from '../../api/wgeasy-public-estimate.js';
 const fixture={standard:'essencial',standard_label:'Essencial (fixture)',uf:'SP',region_label:'São Paulo',range_m2_min:1000,range_m2_med:1500,range_m2_max:2000,regional_factor:1.2,reference_date:'2026-11-01',valid_until:'2026-11-30'};
 const query={area:'80',standard:'essencial',uf:'SP'},today=()=> '2026-11-24';
 async function run(q=query,readProjection=async()=>fixture,method='GET'){let body;const headers={};const res={setHeader:(k,v)=>headers[k]=v,end:v=>body=JSON.parse(v)};await createHandler({readProjection,today})({method,query:q},res);return{status:res.statusCode,body,headers}}
@@ -22,3 +22,13 @@ for(const [name,env] of [['missing',{}],['legacy only',{SUPABASE_URL:canonical,S
 test('invalid request is rejected before binding',async()=>{const r=await configured({},async()=>{throw Error('unexpected fetch')},{...query,area:'0'});assert.equal(r.status,400)});
 test('legacy calculation remains compatible',()=>{assert.deepEqual(calculatePublicEstimate({area:80,standard:'equilibrado',priceRange:{range_m2_min:4800,range_m2_med:6000,range_m2_max:7200},regionalFactor:1}),{perSquareMeter:{minimum:4800,likely:6000,maximum:7200},total:{minimum:384000,likely:480000,maximum:576000}})});
 test('legacy invalid area error remains compatible',()=>{assert.throws(()=>calculatePublicEstimate({area:-1,standard:'equilibrado',priceRange:{range_m2_min:4800,range_m2_med:6000,range_m2_max:7200}}),/AREA_INVALIDA/)});
+test('GO A public endpoint remains off and never contacts upstream',async()=>{
+ const fetch=vi.fn(async()=>{throw Error('must not fetch')});vi.stubGlobal('fetch',fetch);
+ try{
+  for(const [method,q,expected] of [['GET',query,503],['GET',{...query,area:'0'},400],['POST',query,405]]){
+   let body;const headers={};const res={setHeader:(k,v)=>headers[k]=v,end:v=>body=JSON.parse(v)};
+   await publicHandler({method,query:q},res);assert.equal(res.statusCode,expected);assert.equal(body.ok,false);assert.equal(headers['Cache-Control'],'no-store');assert.equal(body.total,undefined);
+  }
+  assert.equal(fetch.mock.calls.length,0);
+ }finally{vi.unstubAllGlobals()}
+});

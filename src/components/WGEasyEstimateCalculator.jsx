@@ -1,11 +1,27 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { getICCRIWidgetCopy } from '@/data/iccriPageI18n'
+import { getICCRIWidgetCopy, getICCRICommercialHoldCopy, ICCRI_COMMERCIAL_RELEASE_ENABLED } from '@/data/iccriPageI18n'
+import { Link } from 'react-router-dom'
 
 const money = (value) =>
   Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
 
 export default function WGEasyEstimateCalculator() {
+  const { i18n } = useTranslation()
+  const hold = getICCRICommercialHoldCopy(i18n.resolvedLanguage || i18n.language)
+  if (!ICCRI_COMMERCIAL_RELEASE_ENABLED) {
+    return (
+      <section aria-label={hold.title} className="rounded-2xl border border-wg-orange/30 bg-white p-6">
+        <h2 className="text-2xl font-inter font-light text-wg-black">{hold.title}</h2>
+        <p className="mt-3 text-wg-gray">{hold.message}</p>
+        <Link to="/contato" className="mt-4 inline-flex rounded-lg bg-wg-orange px-4 py-2 text-white">{hold.contact}</Link>
+      </section>
+    )
+  }
+  return <CommercialEstimateCalculator />
+}
+
+function CommercialEstimateCalculator() {
   const { i18n } = useTranslation()
   const copy = getICCRIWidgetCopy(i18n.resolvedLanguage || i18n.language).calculator
   const [area, setArea] = useState('80')

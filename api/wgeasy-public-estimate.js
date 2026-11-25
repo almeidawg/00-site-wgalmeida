@@ -58,4 +58,7 @@ export function createConfiguredEstimateHandler({env=process.env,fetchImpl=globa
   return read(params);
  }});
 }
-export default async function handler(req,res){return createConfiguredEstimateHandler()(req,res)}
+// GO A: the commercial endpoint remains OFF until a separate approved release.
+export default async function handler(req,res){
+ return createHandler({readProjection:async()=>{throw Error('PUBLICACAO_COMERCIAL_NAO_HOMOLOGADA')}})(req,res)
+}

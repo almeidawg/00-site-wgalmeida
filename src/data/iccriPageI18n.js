@@ -621,5 +621,17 @@ const widgetCopyByLanguage = {
   }
 };
 
+// GO A: commercial publication requires a separately reviewed release.
+export const ICCRI_COMMERCIAL_RELEASE_ENABLED = false;
+const commercialHoldCopy = {
+  'pt-BR': { title: 'ICCRI — referência técnica em homologação', message: 'As estimativas comerciais estão temporariamente indisponíveis enquanto a base de custos, a metodologia e os valores passam por homologação. Nenhum preço ou orçamento é gerado nesta etapa.', contact: 'Falar com nossa equipe' },
+  en: { title: 'ICCRI — technical reference under review', message: 'Commercial estimates are temporarily unavailable while the cost data, methodology and prices are being reviewed. No price or quotation is generated at this stage.', contact: 'Contact our team' },
+  es: { title: 'ICCRI — referencia técnica en homologación', message: 'Las estimaciones comerciales no están disponibles temporalmente mientras se homologan los datos de costes, la metodología y los precios. En esta etapa no se genera ningún precio ni presupuesto.', contact: 'Contactar con nuestro equipo' },
+  fr: { title: 'ICCRI — référence technique en cours de validation', message: 'Les estimations commerciales sont temporairement indisponibles pendant la validation des données de coûts, de la méthodologie et des prix. Aucun prix ni devis n’est généré à ce stade.', contact: 'Contacter notre équipe' },
+  'zh-CN': { title: 'ICCRI — 技术参考数据审核中', message: '成本数据、计算方法和价格正在审核，商业估算暂不可用。此阶段不会生成价格或报价。', contact: '联系我们的团队' },
+};
+export const getICCRICommercialHoldCopy = language =>
+  commercialHoldCopy[normalizeLanguageTag(language)] || commercialHoldCopy['pt-BR'];
+
 export const getICCRIWidgetCopy = language =>
   widgetCopyByLanguage[normalizeLanguageTag(language)] || widgetCopyByLanguage['pt-BR'];

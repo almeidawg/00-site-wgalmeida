@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { getICCRIPageCopy, ICCRI_TRANSLATION_LANGUAGES } from '@/data/iccriPageI18n';
+import { getICCRIPageCopy, ICCRI_TRANSLATION_LANGUAGES, getICCRICommercialHoldCopy, ICCRI_COMMERCIAL_RELEASE_ENABLED } from '@/data/iccriPageI18n';
 
 const LANGUAGES = ['pt-BR', 'en', 'es', 'fr', 'zh-CN'];
+
+it('GO A keeps public commercial release disabled and provides five localized hold messages', () => {
+  expect(ICCRI_COMMERCIAL_RELEASE_ENABLED).toBe(false);
+  const messages = LANGUAGES.map(language => getICCRICommercialHoldCopy(language));
+  expect(new Set(messages.map(copy => copy.message)).size).toBe(5);
+  for (const copy of messages) {
+    expect(copy.title.length).toBeGreaterThan(5);
+    expect(copy.message.length).toBeGreaterThan(20);
+    expect(copy.contact.length).toBeGreaterThan(3);
+  }
+});
 
 describe('ICCRI 2026 — localização editorial e integridade', () => {
   it('oferece os cinco idiomas normalizados', () => {

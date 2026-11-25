@@ -1,7 +1,7 @@
 import SEO from '@/components/SEO'
 import { useTranslation } from 'react-i18next'
 import { normalizeLanguageTag } from '@/i18n'
-import { getICCRIPageCopy } from '@/data/iccriPageI18n'
+import { getICCRIPageCopy, getICCRICommercialHoldCopy, ICCRI_COMMERCIAL_RELEASE_ENABLED } from '@/data/iccriPageI18n'
 import ICCRILinksBlock from '@/components/ICCRILinksBlock'
 import WGEasyEstimateCalculator from '@/components/WGEasyEstimateCalculator'
 import { motion } from '@/lib/motion-lite'
@@ -17,6 +17,27 @@ const ICCRI_PAGE_URL = 'https://wgalmeida.com.br/iccri'
 const ICCRI_SERVICE_ID = 'iccri-reforma-civil-sp'
 
 export default function ICCRI() {
+  const { i18n } = useTranslation()
+  const locale = normalizeLanguageTag(i18n.resolvedLanguage || i18n.language)
+  const hold = getICCRICommercialHoldCopy(locale)
+  if (!ICCRI_COMMERCIAL_RELEASE_ENABLED) {
+    return (
+      <>
+        <SEO pathname="/iccri" title={hold.title} description={hold.message} url={ICCRI_PAGE_URL} />
+        <section className="wg-page-hero wg-page-hero--default hero-under-header bg-wg-black text-white">
+          <div className="container-custom py-14 md:py-20">
+            <h1 className="text-4xl md:text-5xl font-inter font-light mb-4">{hold.title}</h1>
+            <p className="max-w-4xl text-lg text-white/80">{hold.message}</p>
+            <Link to="/contato" className="mt-6 inline-flex rounded-lg bg-wg-orange px-4 py-2 text-white">{hold.contact}</Link>
+          </div>
+        </section>
+      </>
+    )
+  }
+  return <ICCRICommercial />
+}
+
+function ICCRICommercial() {
   const { i18n } = useTranslation()
   const locale = normalizeLanguageTag(i18n.resolvedLanguage || i18n.language)
   const copy = getICCRIPageCopy(locale)
