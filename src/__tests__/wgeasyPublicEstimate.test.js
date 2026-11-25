@@ -1,24 +1,24 @@
-import { describe, expect, it } from 'vitest'
-import { calculatePublicEstimate } from '../../api/wgeasy-public-estimate.js'
-
-describe('WG Easy public estimate contract', () => {
-  it('calculates minimum, likely and maximum from the canonical range', () => {
-    expect(calculatePublicEstimate({
-      area: 80,
-      standard: 'equilibrado',
-      priceRange: { range_m2_min: 4800, range_m2_med: 6000, range_m2_max: 7200 },
-      regionalFactor: 1,
-    })).toEqual({
-      perSquareMeter: { minimum: 4800, likely: 6000, maximum: 7200 },
-      total: { minimum: 384000, likely: 480000, maximum: 576000 },
-    })
-  })
-
-  it('rejects invalid areas instead of emitting a misleading price', () => {
-    expect(() => calculatePublicEstimate({
-      area: -1,
-      standard: 'equilibrado',
-      priceRange: { range_m2_min: 4800, range_m2_med: 6000, range_m2_max: 7200 },
-    })).toThrow('AREA_INVALIDA')
-  })
-})
+import { test } from 'vitest';import assert from 'node:assert/strict';import {createHandler,createProjectionReader,calculatePublicEstimate,createConfiguredEstimateHandler} from '../../api/wgeasy-public-estimate.js';
+const fixture={standard:'essencial',standard_label:'Essencial (fixture)',uf:'SP',region_label:'São Paulo',range_m2_min:1000,range_m2_med:1500,range_m2_max:2000,regional_factor:1.2,reference_date:'2026-11-01',valid_until:'2026-11-30'};
+const query={area:'80',standard:'essencial',uf:'SP'},today=()=> '2026-11-24';
+async function run(q=query,readProjection=async()=>fixture,method='GET'){let body;const headers={};const res={setHeader:(k,v)=>headers[k]=v,end:v=>body=JSON.parse(v)};await createHandler({readProjection,today})({method,query:q},res);return{status:res.statusCode,body,headers}}
+test('synthetic estimate compatible with frontend',async()=>{let r=await run();assert.equal(r.status,200);assert.deepEqual(r.body.total,{minimum:96000,likely:144000,maximum:192000});assert.equal(r.body.referenceDate,fixture.reference_date);assert.equal(r.body.engineVersion,'wgeasy-public-estimate-v1');assert.equal(r.headers['Cache-Control'],'no-store')});
+for(const [name,q] of [['zero',{...query,area:0}],['oversize',{...query,area:100001}],['array',{...query,area:['80']}],['hex',{...query,area:'0x50'}],['invalid standard',{...query,standard:'invalid'}],['invalid UF',{...query,uf:'ZZ'}]])test('reject '+name,async()=>{let reads=0;let r=await run(q,async()=>{reads++;return fixture});assert.equal(r.status,400);assert.equal(reads,0)});
+test('POST denied without read',async()=>{const r=await run(query,async()=>{throw Error('not allowed')},'POST');assert.equal(r.status,405);assert.equal(r.headers.Allow,'GET')});
+for(const [name,row] of [['no data',null],['expired',{...fixture,valid_until:'2026-11-23'}],['future',{...fixture,reference_date:'2026-11-25'}],['bad date',{...fixture,reference_date:'2026-11-31'}],['wrong UF',{...fixture,uf:'RJ'}],['wrong standard',{...fixture,standard:'superior'}],['missing factor',{...fixture,regional_factor:undefined}],['zero factor',{...fixture,regional_factor:0}],['inverted range',{...fixture,range_m2_min:2500}],['null price',{...fixture,range_m2_min:null}]])test('fail closed '+name,async()=>{const r=await run(query,async()=>row);assert.equal(r.status,503);assert.deepEqual(r.body,{ok:false,error:'ESTIMATIVA_INDISPONIVEL'})});
+test('error details never returned',async()=>{const r=await run(query,async()=>{throw Error('synthetic internal detail')});assert.equal(r.status,503);assert.equal(JSON.stringify(r.body).includes('synthetic'),false)});
+const origin='https://fixture.invalid',key='sb_publishable_SYNTHETIC_TEST_ONLY';
+test('projection reader uses exact endpoint, fields and no redirects',async()=>{let calls=0;const read=createProjectionReader({expectedOrigin:origin,baseUrl:origin,publicKey:key,fetchImpl:async(u,o)=>{calls++;assert.equal(u.origin,origin);assert.equal(u.pathname,'/rest/v1/iccri_public_estimate_projection');assert.equal(u.searchParams.get('standard'),'eq.essencial');assert.equal(u.searchParams.get('uf'),'eq.SP');assert.equal(o.method,'GET');assert.equal(o.redirect,'error');assert.equal(o.headers.apikey,key);assert.equal(o.headers.Authorization,undefined);return{ok:true,json:async()=>[fixture]}}});assert.deepEqual(await read({standard:'essencial',uf:'SP'}),fixture);assert.equal(calls,1)});
+for(const [name,url,k] of [['wrong project','https://other.invalid',key],['http','http://fixture.invalid',key],['unexpected path',origin+'/extra',key],['wrong key',origin,'sb_secret_SYNTHETIC'],['legacy JWT',origin,'synthetic.jwt.value']])test('reject binding '+name,()=>assert.throws(()=>createProjectionReader({expectedOrigin:origin,baseUrl:url,publicKey:k,fetchImpl:async()=>{throw Error('must not fetch')}})));
+test('duplicate projection denied',async()=>{const read=createProjectionReader({expectedOrigin:origin,baseUrl:origin,publicKey:key,fetchImpl:async()=>({ok:true,json:async()=>[fixture,fixture]})});await assert.rejects(()=>read({standard:'essencial',uf:'SP'}),/PROJECAO_INDISPONIVEL/)});
+test('upstream failure denied',async()=>{const read=createProjectionReader({expectedOrigin:origin,baseUrl:origin,publicKey:key,fetchImpl:async()=>({ok:false})});await assert.rejects(()=>read({standard:'essencial',uf:'SP'}),/FONTE_INDISPONIVEL/)});
+test('numeric overflow denied',()=>assert.throws(()=>calculatePublicEstimate({area:100000,standard:'essencial',priceRange:{range_m2_min:1e15,range_m2_med:1e15,range_m2_max:1e15},regionalFactor:1})));
+for(const value of [true,[],[1000],'0x3e8',null])test('reject malformed numeric projection '+JSON.stringify(value),async()=>{const r=await run(query,async()=>({...fixture,range_m2_min:value}));assert.equal(r.status,503)});
+const canonical='https://xkvuhixxpfonfcwrvknm.supabase.co';
+const config={ICCRI_ESTIMATE_SUPABASE_URL:canonical,ICCRI_ESTIMATE_SUPABASE_PUBLISHABLE_KEY:key};
+async function configured(env,fetchImpl,q=query,method='GET'){let body;const headers={};const res={setHeader:(k,v)=>headers[k]=v,end:v=>body=JSON.parse(v)};await createConfiguredEstimateHandler({env,fetchImpl,today})({method,query:q},res);return {status:res.statusCode,body,headers}}
+test('configured endpoint reads exclusively canonical projection',async()=>{let calls=0;const r=await configured(config,async(u,o)=>{calls++;assert.equal(u.origin,canonical);assert.equal(u.pathname,'/rest/v1/iccri_public_estimate_projection');assert.equal(o.headers.apikey,key);return {ok:true,json:async()=>[fixture]}});assert.equal(r.status,200);assert.equal(calls,1)});
+for(const [name,env] of [['missing',{}],['legacy only',{SUPABASE_URL:canonical,SUPABASE_ANON_KEY:key}],['wrong project',{...config,ICCRI_ESTIMATE_SUPABASE_URL:'https://other.invalid'}],['secret key',{...config,ICCRI_ESTIMATE_SUPABASE_PUBLISHABLE_KEY:'sb_secret_SYNTHETIC'}],['HTTP loopback',{...config,ICCRI_ESTIMATE_SUPABASE_URL:'http://127.0.0.1:56421'}]])test('configured endpoint fails closed '+name,async()=>{let calls=0;const r=await configured(env,async()=>{calls++;throw Error('unexpected fetch')});assert.equal(r.status,503);assert.equal(calls,0);assert.deepEqual(r.body,{ok:false,error:'ESTIMATIVA_INDISPONIVEL'})});
+test('invalid request is rejected before binding',async()=>{const r=await configured({},async()=>{throw Error('unexpected fetch')},{...query,area:'0'});assert.equal(r.status,400)});
+test('legacy calculation remains compatible',()=>{assert.deepEqual(calculatePublicEstimate({area:80,standard:'equilibrado',priceRange:{range_m2_min:4800,range_m2_med:6000,range_m2_max:7200},regionalFactor:1}),{perSquareMeter:{minimum:4800,likely:6000,maximum:7200},total:{minimum:384000,likely:480000,maximum:576000}})});
+test('legacy invalid area error remains compatible',()=>{assert.throws(()=>calculatePublicEstimate({area:-1,standard:'equilibrado',priceRange:{range_m2_min:4800,range_m2_med:6000,range_m2_max:7200}}),/AREA_INVALIDA/)});
