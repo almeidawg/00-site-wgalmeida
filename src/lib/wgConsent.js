@@ -76,7 +76,7 @@ export function googleConsentSignals(choice) {
   };
 }
 
- 
+
 // Public route inventory is intentionally narrow. No client proposals, admin, Moodboard,
 // dynamic identifiers or URL parameters are sent until their routes are individually reviewed.
 const PUBLIC_PATHS = new Set([
