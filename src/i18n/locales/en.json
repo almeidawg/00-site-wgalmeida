@@ -1,4 +1,19 @@
 {
+  "consent": {
+    "title": "Your privacy preferences",
+    "description": "Choose whether we may use optional analytics and marketing technologies. Essential technologies remain active. You can review your choice on institutional pages at any time.",
+    "privacy": "Privacy policy",
+    "preferences": "Preferences",
+    "essential": "Essential (always active)",
+    "analytics": "Performance analytics",
+    "marketing": "Marketing and advertising",
+    "reject": "Reject optional",
+    "save": "Save preferences",
+    "accept": "Accept optional",
+    "close": "Close",
+    "manage": "Privacy preferences",
+    "storageError": "We could not save your choice. Measurement on this page remains disabled. Check your browser settings before reloading."
+  },
   "registerPage": {
     "logoAlt": "Grupo WG Almeida logo",
     "heading": "Create account",

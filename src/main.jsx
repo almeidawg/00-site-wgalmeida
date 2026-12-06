@@ -6,6 +6,7 @@ import App from '@/App';
 import '@/index.css';
 import '@/i18n'; // Internacionalizacao
 import AnalyticsEvents from '@/components/AnalyticsEvents';
+import WGConsentBanner from '@/components/WGConsentBanner';
 import ConnectedShareView from '@/pages/ConnectedShareView';
 const initialGrant = globalThis.__wgPrivateShareGrant;
 delete globalThis.__wgPrivateShareGrant;
@@ -100,43 +101,7 @@ class AppErrorBoundary extends React.Component {
   }
 }
 
-// Web Vitals - Monitoramento de Performance
-const reportWebVitals = (onPerfEntry) => {
-  if (onPerfEntry && onPerfEntry instanceof Function) {
-    scheduleIdle(() => {
-      import('web-vitals').then((metrics) => {
-        ['onCLS', 'onFCP', 'onLCP', 'onTTFB', 'onINP', 'onFID'].forEach((fnName) => {
-          if (typeof metrics?.[fnName] === 'function') {
-            metrics[fnName](onPerfEntry);
-          }
-        });
-      });
-    }, 2200);
-  }
-};
-
-// Função para enviar métricas para o Analytics
-const sendToAnalytics = (metric) => {
-  const { name, delta, id, value } = metric;
-
-  // Envia para o dataLayer (GTM)
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: 'web_vitals',
-    event_category: 'Web Vitals',
-    event_label: id,
-    value: Math.round(name === 'CLS' ? value * 1000 : value),
-    metric_name: name,
-    metric_id: id,
-    metric_value: value,
-    metric_delta: delta,
-    non_interaction: true,
-  });
-
-  if (import.meta.env.DEV) {
-    console.log(`[Web Vitals] ${name}: ${value.toFixed(2)} (ID: ${id})`);
-  }
-};
+// Direct Web Vitals collection is held pending provider homologation.
 
 function DeferredClientEnhancements() {
   const [Enhancements, setEnhancements] = React.useState(null);
@@ -154,8 +119,7 @@ function DeferredClientEnhancements() {
   return <Enhancements />;
 }
 
-// Ativar monitoramento em todos os ambientes (envio condicional via GTM)
-if (!moodboardInitialPath) reportWebVitals(sendToAnalytics);
+// No pre-consent Web Vitals collection.
 
 // Em caso de regressao de midia/cache, removemos SW ativamente ate reestabilizar producao.
 if ('serviceWorker' in navigator && (isLocalPreview || disableServiceWorkerTemporarily)) {
@@ -209,6 +173,7 @@ const router = createBrowserRouter([{path:'*',element:(
     {!moodboardInitialPath && <AnalyticsEvents />}
     {typeof initialGrant === 'string' ? <ConnectedShareView grant={initialGrant}/> : <App />}
     {!moodboardInitialPath && <DeferredClientEnhancements />}
+    {!moodboardInitialPath && <WGConsentBanner />}
   </CartProvider>
   </MoodboardDocumentEntry>
 )}], {basename:getBasePath() || undefined});

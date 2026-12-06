@@ -17,13 +17,11 @@ describe('no-tracking de Vercel Insights nas rotas de pre-lancamento', () => {
       expect(isMentoriaPrelaunchRoute(p)).toBe(false)
     }
   })
-  it('o componente global só monta Vercel Analytics / SpeedInsights fora das rotas bloqueadas', () => {
+  it('gates Analytics and filters every outgoing event; holds Speed Insights pending homologation', () => {
     const code = readFileSync('src/components/DeferredClientEnhancements.jsx', 'utf8')
-    expect(code).toContain("isMentoriaPrelaunchTrackingBlocked")
-    expect(code).toContain("isMentoriaPrelaunchRoute")
-    expect(code).toMatch(/shouldLoadVercelInsights\s*=\s*!isLocalRuntime\(\)\s*&&/)
-    expect(code).toMatch(/!isMentoriaPrelaunchTrackingBlocked\(/)
-    expect(code).toMatch(/!isMentoriaPrelaunchRoute\(/)
-    expect(code).toMatch(/\{shouldLoadVercelInsights &&/)
+    expect(code).toContain('browserAnalyticsAllowed()')
+    expect(code).toContain('beforeSend={filterVercelEvent}')
+    expect(code).toContain('subscribeConsent')
+    expect(code).not.toContain('<SpeedInsights')
   })
 })

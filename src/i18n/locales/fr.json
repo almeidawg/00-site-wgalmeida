@@ -1,4 +1,19 @@
 {
+  "consent": {
+    "title": "Vos préférences de confidentialité",
+    "description": "Choisissez si nous pouvons utiliser des technologies facultatives d’analyse et de marketing. Les technologies essentielles restent actives. Vous pouvez revoir votre choix à tout moment sur les pages institutionnelles.",
+    "privacy": "Politique de confidentialité",
+    "preferences": "Préférences",
+    "essential": "Essentielles (toujours actives)",
+    "analytics": "Analyse des performances",
+    "marketing": "Marketing et publicité",
+    "reject": "Refuser les options",
+    "save": "Enregistrer les préférences",
+    "accept": "Accepter les options",
+    "close": "Fermer",
+    "manage": "Préférences de confidentialité",
+    "storageError": "Nous n’avons pas pu enregistrer votre choix. La mesure sur cette page reste désactivée. Vérifiez les paramètres du navigateur avant de recharger."
+  },
   "registerPage": {
     "logoAlt": "Logo du Groupe WG Almeida",
     "heading": "Créer un compte",

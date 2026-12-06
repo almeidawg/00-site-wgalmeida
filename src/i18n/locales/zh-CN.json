@@ -1,4 +1,19 @@
 {
+  "consent": {
+    "title": "您的隐私偏好",
+    "description": "请选择是否允许我们使用可选的分析和营销技术。必要技术始终启用。您可以随时在企业介绍页面重新设置偏好。",
+    "privacy": "隐私政策",
+    "preferences": "偏好设置",
+    "essential": "必要技术（始终启用）",
+    "analytics": "性能分析",
+    "marketing": "营销与广告",
+    "reject": "拒绝可选技术",
+    "save": "保存偏好",
+    "accept": "接受可选技术",
+    "close": "关闭",
+    "manage": "隐私偏好",
+    "storageError": "无法保存您的选择。本页面的测量功能仍处于停用状态。请在重新加载前检查浏览器设置。"
+  },
   "registerPage": {
     "logoAlt": "WG Almeida 集团标志",
     "heading": "创建账户",

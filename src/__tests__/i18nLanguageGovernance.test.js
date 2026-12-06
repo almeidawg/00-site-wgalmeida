@@ -77,9 +77,9 @@ describe('governança de idiomas do site institucional WG', () => {
     expect(i18n.t('home.dashboard.title')).not.toBe(englishTitle);
   });
 
-  it('mantém todos os 1152 caminhos de texto e os mesmos placeholders em cada locale', () => {
+  it('mantém todos os 1165 caminhos de texto e os mesmos placeholders em cada locale', () => {
     const reference = stringPaths(ptBR);
-    expect(Object.keys(reference)).toHaveLength(1152);
+    expect(Object.keys(reference)).toHaveLength(1165);
     for (const [locale, bundle] of Object.entries(localeBundles)) {
       const translated = stringPaths(bundle);
       expect(Object.keys(translated).sort(), `Paridade de chaves em ${locale}`).toEqual(Object.keys(reference).sort());

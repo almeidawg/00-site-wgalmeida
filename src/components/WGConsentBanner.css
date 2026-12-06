@@ -1,0 +1,16 @@
+.wg-consent{position:fixed;inset:auto 1rem 1rem 1rem;z-index:1000;pointer-events:none;font-family:inherit;color:#fff}
+.wg-consent__panel,.wg-consent__manage{pointer-events:auto;background:#18181b;color:#fff;border:1px solid #555;border-radius:12px;box-shadow:0 12px 36px #0005}
+.wg-consent__panel{max-width:42rem;max-height:calc(100dvh - 2rem);overflow:auto;padding:1.25rem;margin:0 auto}
+.wg-consent__panel h2{font-size:1.125rem;font-weight:700;margin:0 0 .5rem}
+.wg-consent__panel p{font-size:.9rem;line-height:1.5;margin:.5rem 0}
+.wg-consent__panel a{color:#fff;text-decoration:underline}
+.wg-consent__panel fieldset{border:0;padding:0;margin:.75rem 0}
+.wg-consent__panel legend{font-size:.9rem;font-weight:600;margin-bottom:.4rem}
+.wg-consent__panel label{display:flex;align-items:center;gap:.6rem;min-height:2.75rem;font-size:.9rem}
+.wg-consent__panel input{width:1.1rem;height:1.1rem;accent-color:#f25c26;flex-shrink:0}
+.wg-consent__actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.wg-consent__actions button,.wg-consent__manage{font:inherit;font-size:.875rem;font-weight:600;border:1px solid #aaa;color:#fff;background:#242424;border-radius:8px;padding:.7rem 1rem;min-height:44px;cursor:pointer}
+.wg-consent__actions button:hover,.wg-consent__manage:hover{background:#3b3b3b}
+.wg-consent button:focus-visible,.wg-consent input:focus-visible,.wg-consent a:focus-visible{outline:3px solid #f25c26;outline-offset:3px}
+.wg-consent__manage{display:block;margin:0 auto 0 0;box-shadow:0 4px 12px #0003}
+@media(max-width:480px){.wg-consent{inset:auto .5rem .5rem .5rem}.wg-consent__panel{padding:1rem;max-height:calc(100dvh - 1rem)}.wg-consent__actions button{flex:1 1 100%}}
