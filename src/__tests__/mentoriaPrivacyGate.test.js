@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { isMentoriaPrelaunchTrackingBlocked, isMentoriaPrelaunchRoute, pushDataLayerEvent, trackEvent } from '@/lib/analytics'
 import { track } from '@vercel/analytics'
+import { saveBrowserConsent } from '@/lib/wgConsent'
 
 vi.mock('@vercel/analytics', () => ({ track: vi.fn() }))
 afterEach(() => {
@@ -43,10 +44,12 @@ describe('mentoria analytics: trava LGPD antes da aprovação', () => {
     expect(window.dataLayer).toHaveLength(0)
     expect(track).not.toHaveBeenCalled()
   })
-  it('não altera a inicialização atual do domínio institucional', () => {
-    expect(executeInitialTrackerScript('wgalmeida.com.br')).toContain('click')
-    expect(executeInitialTrackerScript('www.wgalmeida.com.br')).toContain('scroll')
+  it('não instala rastreadores implícitos no domínio institucional antes do consentimento', () => {
+    expect(executeInitialTrackerScript('wgalmeida.com.br')).toEqual([])
+    expect(executeInitialTrackerScript('www.wgalmeida.com.br')).toEqual([])
     expect(executeInitialTrackerScript('localhost')).toEqual([])
+    const html = readFileSync('index.html', 'utf8')
+    expect(html).not.toMatch(/googletagmanager[.]com|s[.]pinimg[.]com|ct[.]pinterest[.]com/)
   })
   it('nao inclui pixels de terceiros no HTML noscript quando JavaScript esta desativado', () => {
     const html = readFileSync('index.html', 'utf8')
@@ -74,10 +77,24 @@ describe('mentoria analytics: trava LGPD antes da aprovação', () => {
     expect(window.dataLayer).toHaveLength(0)
     expect(track).not.toHaveBeenCalled()
   })
-  it('preserva medição institucional existente fora do host dedicado', () => {
-    vi.stubGlobal('window', { location: { hostname:'wgalmeida.com.br', pathname:'/sobre' }, dataLayer: [] })
+  it('mede somente depois de escolha explícita e mantém GTM em hold', () => {
+    const storage = () => {
+      const values = new Map()
+      return { getItem: k => values.get(k) ?? null, setItem: (k,v) => values.set(k,v), removeItem: k => values.delete(k) }
+    }
+    const win = {
+      location: { href:'https://wgalmeida.com.br/sobre', hostname:'wgalmeida.com.br', pathname:'/sobre' },
+      localStorage:storage(), sessionStorage:storage(), dispatchEvent:vi.fn(), dataLayer:[]
+    }
+    vi.stubGlobal('window', win)
     trackEvent('cta_click', { source:'cta' })
-    expect(window.dataLayer).toHaveLength(1)
+    expect(track).not.toHaveBeenCalled()
+    expect(saveBrowserConsent({ analytics:true, marketing:false }, win)).toBe(true)
+    trackEvent('cta_click', { source:'cta' })
+    expect(window.dataLayer).toHaveLength(0)
+    expect(track).toHaveBeenCalledWith('cta_click', { page_path:'/sobre' })
+    expect(saveBrowserConsent({ analytics:false, marketing:false }, win)).toBe(true)
+    trackEvent('cta_click')
     expect(track).toHaveBeenCalledTimes(1)
   })
 })
