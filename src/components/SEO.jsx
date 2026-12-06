@@ -260,8 +260,7 @@ export function SEO({
         </script>
       ))}
 
-      {/* DNS-prefetch para trackers carregados sob demanda */}
-      <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+      {/* Optional tracker network hints are held until consent/provider homologation. */}
     </Helmet>
   );
 }
