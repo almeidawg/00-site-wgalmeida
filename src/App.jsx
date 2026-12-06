@@ -226,21 +226,16 @@ function DeferredFooter() {
 }
 
 function HomeWithIntro() {
+  // The institutional home is the default acquisition surface; the film is opt-in.
   const [showIntro, setShowIntro] = useState(() => {
     if (typeof window === 'undefined') return false
-    const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1'
-    return forceIntro || !sessionStorage.getItem('wg-intro-completed')
+    return new URLSearchParams(window.location.search).get('intro') === '1'
   })
 
   if (showIntro) {
     return (
       <Suspense fallback={<LoadingFallback />}>
-        <PremiumCinematicIntro 
-          onComplete={() => {
-            setShowIntro(false)
-            sessionStorage.setItem('wg-intro-completed', 'true')
-          }} 
-        />
+        <PremiumCinematicIntro onComplete={() => setShowIntro(false)} />
       </Suspense>
     )
   }
