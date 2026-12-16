@@ -67,7 +67,7 @@ const StyleCard = ({
           e.stopPropagation();
           onFavorite?.(style);
         }}
-        className={`absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center transition-all ${
+        className={`absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center transition-all before:absolute before:-inset-2 ${
           isFavorite
             ? 'bg-red-500 text-white'
             : 'bg-black/40 text-white/70 hover:bg-black/60 hover:text-white backdrop-blur-sm'
@@ -78,7 +78,7 @@ const StyleCard = ({
 
       {/* Content */}
       <div className="absolute bottom-0 left-0 right-0 p-3">
-        <h3 className="text-white font-medium text-sm mb-1">{name}</h3>
+        <p className="text-white font-medium text-sm mb-1">{name}</p>
         
         {/* Tags - Compactas no Studio */}
         <div className="flex flex-wrap gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
