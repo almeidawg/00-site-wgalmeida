@@ -12,7 +12,7 @@ const SERVICE_WOOD_ID = `${BASE_URL}/servicos/marcenaria#service`;
 const SERVICE_TURNKEY_ID = `${BASE_URL}/servicos/turn-key#service`;
 const SERVICE_EXPERIENCE_ID = `${BASE_URL}/servicos/experiencia-visual#service`;
 const APP_BUILDTECH_ID = `${BASE_URL}/buildtech#softwareapplication`;
-const APP_MOODBOARD_ID = `${BASE_URL}/moodboard-generator#softwareapplication`;
+const APP_MOODBOARD_ID = `${BASE_URL}/moodboard#softwareapplication`;
 const APP_ROOM_ID = `${BASE_URL}/room-visualizer#softwareapplication`;
 
 const breadcrumb = (items) => ({
@@ -40,6 +40,22 @@ const service = (name, description, url) => ({
     name: "São Paulo",
   },
 });
+
+// Preserve caller-owned JSON-LD and add a default breadcrumb only when absent.
+export function composePageSchemas(schema, fallbackBreadcrumb = null) {
+  const entries = Array.isArray(schema) ? [...schema] : schema ? [schema] : [];
+  const visited = new WeakSet();
+  const hasBreadcrumb = (node) => {
+    if (!node || typeof node !== "object" || visited.has(node)) return false;
+    visited.add(node);
+    if (Array.isArray(node)) return node.some(hasBreadcrumb);
+    const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
+    if (types.some(type => ["BreadcrumbList", "https://schema.org/BreadcrumbList", "http://schema.org/BreadcrumbList"].includes(type))) return true;
+    return hasBreadcrumb(node["@graph"]);
+  };
+  if (fallbackBreadcrumb && !hasBreadcrumb(entries)) entries.push(fallbackBreadcrumb);
+  return entries;
+}
 
 export const SCHEMAS = {
   organization: {
@@ -110,11 +126,6 @@ export const SCHEMAS = {
     name: "Grupo WG Almeida",
     publisher: { "@id": ORG_ID },
     inLanguage: "pt-BR",
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${BASE_URL}/blog?busca={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
   },
 
   softwareBuildTech: {
@@ -126,13 +137,7 @@ export const SCHEMAS = {
     operatingSystem: "Web",
     url: `${BASE_URL}/buildtech`,
     provider: { "@id": ORG_ID },
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "BRL",
-      availability: "https://schema.org/InStock",
-      url: `${BASE_URL}/solicite-proposta?service=Sistema%20de%20Experi%C3%AAncia%20Visual&context=buildtech`,
-    },
+    // Commercial offer omitted until pricing and availability are attested.
   },
 
   softwareMoodboard: {
@@ -142,15 +147,9 @@ export const SCHEMAS = {
     name: "WG Moodboard Generator",
     applicationCategory: "DesignApplication",
     operatingSystem: "Web",
-    url: `${BASE_URL}/moodboard-generator`,
+    url: `${BASE_URL}/moodboard`,
     provider: { "@id": ORG_ID },
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "BRL",
-      availability: "https://schema.org/InStock",
-      url: `${BASE_URL}/solicite-proposta?service=Sistema%20de%20Experi%C3%AAncia%20Visual&context=moodboard`,
-    },
+    // Commercial offer omitted until pricing and availability are attested.
   },
 
   softwareRoomVisualizer: {
@@ -162,13 +161,7 @@ export const SCHEMAS = {
     operatingSystem: "Web",
     url: `${BASE_URL}/room-visualizer`,
     provider: { "@id": ORG_ID },
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "BRL",
-      availability: "https://schema.org/InStock",
-      url: `${BASE_URL}/solicite-proposta?service=Sistema%20de%20Experi%C3%AAncia%20Visual&context=room`,
-    },
+    // Commercial offer omitted until pricing and availability are attested.
   },
 
   knowledgeGraph: {
@@ -249,7 +242,7 @@ export const SCHEMAS = {
         name: "WG Moodboard Generator",
         applicationCategory: "DesignApplication",
         operatingSystem: "Web",
-        url: `${BASE_URL}/moodboard-generator`,
+        url: `${BASE_URL}/moodboard`,
         provider: { "@id": ORG_ID },
       },
       {

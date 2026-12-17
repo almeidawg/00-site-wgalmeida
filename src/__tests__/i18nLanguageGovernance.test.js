@@ -77,9 +77,9 @@ describe('governança de idiomas do site institucional WG', () => {
     expect(i18n.t('home.dashboard.title')).not.toBe(englishTitle);
   });
 
-  it('mantém todos os 1165 caminhos de texto e os mesmos placeholders em cada locale', () => {
+  it('mantém todos os 1168 caminhos de texto e os mesmos placeholders em cada locale', () => {
     const reference = stringPaths(ptBR);
-    expect(Object.keys(reference)).toHaveLength(1165);
+    expect(Object.keys(reference)).toHaveLength(1168);
     for (const [locale, bundle] of Object.entries(localeBundles)) {
       const translated = stringPaths(bundle);
       expect(Object.keys(translated).sort(), `Paridade de chaves em ${locale}`).toEqual(Object.keys(reference).sort());
@@ -114,6 +114,12 @@ describe('governança de idiomas do site institucional WG', () => {
     for (const [locale, bundle] of Object.entries(localeBundles)) {
       await i18n.changeLanguage(locale);
       expect(i18n.t('homeUi.iccri.title')).toBe(bundle.homeUi.iccri.title);
+      for (const key of ['kicker', 'strip', 'stripCta', 'simulate', 'open']) {
+        expect(bundle.homeUi.iccri[key], locale + ':' + key).toBeTruthy();
+        expect(i18n.t('homeUi.iccri.' + key)).toBe(bundle.homeUi.iccri[key]);
+      }
+      expect(i18n.t('home.hero.ctaPrimary')).toBe(bundle.home.hero.ctaPrimary);
+      expect(i18n.t('home.hero.ctaSecondary')).toBe(bundle.home.hero.ctaSecondary);
       expect(i18n.t('homeUi.styles.cards.minimalismo.name')).toBe(bundle.homeUi.styles.cards.minimalismo.name);
       expect(i18n.t('homeUi.moodboard.primary')).toBe(bundle.homeUi.moodboard.primary);
       expect(i18n.t('seoRoutes.architecture.title')).toBe(bundle.seoRoutes.architecture.title);

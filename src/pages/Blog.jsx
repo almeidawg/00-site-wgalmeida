@@ -549,9 +549,9 @@ const Blog = () => {
             <span className="flex items-center gap-1"><Clock size={12} /> {article.readTime || '5 min'}</span>
           </div>
 
-          <h3 className="text-lg font-light text-wg-black mb-3 leading-tight group-hover:text-wg-orange transition-colors">
+          <h2 className="text-lg font-light text-wg-black mb-3 leading-tight group-hover:text-wg-orange transition-colors">
             <Link to={`/blog/${article.slug}`}>{article.title}</Link>
-          </h3>
+          </h2>
 
           <p className="text-sm text-wg-gray font-light line-clamp-3 mb-6 flex-1">
             {article.excerpt}
@@ -604,9 +604,9 @@ const Blog = () => {
               <span className="h-1 w-1 rounded-full bg-gray-300" />
               <span className="flex items-center gap-1"><Clock size={12} /> {article.readTime || '5 min'}</span>
             </div>
-            <h3 className="mb-4 text-2xl font-light leading-tight text-wg-black transition-colors group-hover:text-wg-orange">
+            <h2 className="mb-4 text-2xl font-light leading-tight text-wg-black transition-colors group-hover:text-wg-orange">
               {article.title}
-            </h3>
+            </h2>
             <p className="mb-6 line-clamp-4 text-sm font-light leading-relaxed text-wg-gray">
               {article.excerpt}
             </p>
@@ -653,9 +653,9 @@ const Blog = () => {
               <span className="flex items-center gap-1"><Calendar size={12} /> {new Date(article.date).toLocaleDateString(dateLocale)}</span>
               <span className="flex items-center gap-1"><Clock size={12} /> {article.readTime || '5 min'}</span>
             </div>
-            <h3 className="mb-3 line-clamp-3 text-base font-light leading-tight text-wg-black transition-colors group-hover:text-wg-orange">
+            <h2 className="mb-3 line-clamp-3 text-base font-light leading-tight text-wg-black transition-colors group-hover:text-wg-orange">
               {article.title}
-            </h3>
+            </h2>
             <p className="mb-5 line-clamp-3 text-sm font-light leading-relaxed text-wg-gray">
               {article.excerpt}
             </p>
@@ -1281,9 +1281,9 @@ const Blog = () => {
                             <span className="flex items-center gap-1"><Clock size={12} /> {article.readTime || '5 min'}</span>
                           </div>
 
-                          <h3 className="mb-4 text-2xl font-light leading-tight text-wg-black transition-colors group-hover:text-wg-orange">
+                          <h2 className="mb-4 text-2xl font-light leading-tight text-wg-black transition-colors group-hover:text-wg-orange">
                             {article.title}
-                          </h3>
+                          </h2>
                           <p className="mb-6 line-clamp-4 text-sm font-light leading-relaxed text-wg-gray">
                             {article.excerpt}
                           </p>
@@ -1327,9 +1327,9 @@ const Blog = () => {
                               </div>
                             </div>
                             <div className="flex flex-1 flex-col p-5">
-                              <h3 className="mb-3 line-clamp-3 text-base font-light leading-tight text-wg-black transition-colors group-hover:text-wg-orange">
+                              <h2 className="mb-3 line-clamp-3 text-base font-light leading-tight text-wg-black transition-colors group-hover:text-wg-orange">
                                 {article.title}
-                              </h3>
+                              </h2>
                               <div className="mt-auto flex flex-wrap items-center gap-3 text-[10px] uppercase tracking-widest text-gray-400">
                                 <span className="flex items-center gap-1"><Calendar size={12} /> {new Date(article.date).toLocaleDateString(dateLocale)}</span>
                                 <span className="flex items-center gap-1"><Clock size={12} /> {article.readTime || '5 min'}</span>

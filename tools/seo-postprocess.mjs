@@ -62,6 +62,7 @@ export const buildCanonicalRouteSet = ({
 const routeFromLoc = (loc) => {
   try {
     const url = new URL(loc)
+    if (url.origin !== BASE_URL || url.username || url.password || url.search || url.hash) return null
     let pathname = url.pathname || '/'
     if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1)
     return pathname
@@ -75,19 +76,18 @@ const sitemapRoutes = (xml = '') =>
     .map((match) => routeFromLoc(match[1]?.trim()))
     .filter(Boolean)
 
-export const rewriteSitemapXml = (xml = '', canonicalRoutes = new Set(), lastmod = new Date().toISOString().slice(0, 10)) => {
+export const rewriteSitemapXml = (xml = '', canonicalRoutes = new Set()) => {
+  const seen = new Set()
   const blocks = [...String(xml).matchAll(/<url>\s*[\s\S]*?<\/url>/gim)]
     .map((match) => match[0])
     .filter((block) => {
       const loc = block.match(/<loc>(.*?)<\/loc>/i)?.[1]?.trim()
       const route = loc ? routeFromLoc(loc) : null
-      return route && canonicalRoutes.has(route)
-    })
-    .map((block) => {
-      if (/<lastmod>.*?<\/lastmod>/i.test(block)) {
-        return block.replace(/<lastmod>.*?<\/lastmod>/i, `<lastmod>${lastmod}</lastmod>`)
-      }
-      return block.replace(/<loc>(.*?)<\/loc>/i, `<loc>$1</loc>\n    <lastmod>${lastmod}</lastmod>`)
+      if (!route || !canonicalRoutes.has(route) || seen.has(route)) return false
+      const canonicalLoc = `${BASE_URL}${route === '/' ? '' : route}`
+      if (loc !== canonicalLoc && !(route === '/' && loc === `${BASE_URL}/`)) return false
+      seen.add(route)
+      return true
     })
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${blocks.map((block) => `  ${block.trim()}`).join('\n')}\n</urlset>\n`
@@ -140,6 +140,8 @@ export const removeRejectedRouteArtifacts = (outputRoot, rejectedRoutes = []) =>
 
 export const postprocessSeoBuild = ({ root = process.cwd(), outDir = 'dist' } = {}) => {
   const outputRoot = path.resolve(root, outDir)
+  const sitemapPath = path.join(outputRoot, 'sitemap.xml')
+  if (!fs.existsSync(sitemapPath)) throw new Error('Generated sitemap.xml is missing')
   const appSource = fs.readFileSync(path.join(root, 'src', 'App.jsx'), 'utf8')
   const blogSlugs = listSlugs(path.join(root, 'src', 'content', 'blog'))
   const styleSlugs = listSlugs(path.join(root, 'src', 'content', 'estilos'))
@@ -155,25 +157,11 @@ export const postprocessSeoBuild = ({ root = process.cwd(), outDir = 'dist' } = 
     }
   }
 
-  const today = new Date().toISOString().slice(0, 10)
-  const sitemapCandidates = [
-    path.join(outputRoot, 'sitemap.xml'),
-    path.join(root, 'public', 'sitemap.xml'),
-  ]
-
-  let retainedSitemapRoutes = 0
-  const rejectedRoutes = new Set()
-
-  for (const sitemapPath of sitemapCandidates) {
-    if (!fs.existsSync(sitemapPath)) continue
-    const before = fs.readFileSync(sitemapPath, 'utf8')
-    for (const route of sitemapRoutes(before)) {
-      if (!canonicalRoutes.has(route)) rejectedRoutes.add(route)
-    }
-    const after = rewriteSitemapXml(before, canonicalRoutes, today)
-    retainedSitemapRoutes = [...after.matchAll(/<loc>/g)].length
-    fs.writeFileSync(sitemapPath, after)
-  }
+  const before = fs.readFileSync(sitemapPath, 'utf8')
+  const rejectedRoutes = new Set(sitemapRoutes(before).filter((route) => !canonicalRoutes.has(route)))
+  const after = rewriteSitemapXml(before, canonicalRoutes)
+  const retainedSitemapRoutes = [...after.matchAll(/<loc>/g)].length
+  fs.writeFileSync(sitemapPath, after)
 
   const removedArtifacts = removeRejectedRouteArtifacts(outputRoot, rejectedRoutes)
 

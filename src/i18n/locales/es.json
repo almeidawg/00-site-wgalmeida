@@ -1,14 +1,14 @@
 {
   "consent": {
-    "title": "Tus preferencias de privacidad",
-    "description": "Elige si podemos utilizar tecnologías opcionales de análisis y marketing. Las esenciales permanecen activas. Puedes revisar tu elección en las páginas institucionales en cualquier momento.",
+    "title": "Privacidad y cookies",
+    "description": "Las tecnologías esenciales permiten el funcionamiento del sitio. El análisis y el marketing son opcionales. Puedes cambiar tu elección en las páginas institucionales en cualquier momento.",
     "privacy": "Política de privacidad",
     "preferences": "Preferencias",
     "essential": "Esenciales (siempre activas)",
     "analytics": "Análisis de rendimiento",
     "marketing": "Marketing y publicidad",
     "reject": "Rechazar opcionales",
-    "save": "Guardar preferencias",
+    "save": "Guardar elección",
     "accept": "Aceptar opcionales",
     "close": "Cerrar",
     "manage": "Preferencias de privacidad",
@@ -81,7 +81,7 @@
     "engineering": "Ingenieria",
     "carpentry": "Carpintería a Medida",
     "projects": "Proyectos",
-    "process": "Timeline",
+    "process": "Cómo trabajamos",
     "testimonials": "Testimonios",
     "contact": "Contacto",
     "store": "Tienda",
@@ -199,11 +199,11 @@
     "hero": {
       "eyebrow": "Grupo WG Almeida · Desde 2011",
       "title": "Arquitectura · Ingeniería · Carpintería.",
-      "subtitle": "Proyectos y obras integrados, desde el concepto hasta el último detalle.",
-      "support": "Desde 2011, unimos arquitectura, ingeniería y carpintería a medida para entregar proyectos y obras con precisión, planificación y cuidado.",
+      "subtitle": "Proyectos, reformas y obras de alto nivel, desde el primer trazo hasta la entrega.",
+      "support": "Integramos diseño arquitectónico, ejecución y carpintería a medida en un solo equipo.",
       "subheadline": "Desde 2011, conectando proyecto, ejecución y gestión bajo una misma lógica operativa.",
-      "ctaPrimary": "Estudio de Viabilidad Financiera",
-      "ctaSecondary": "Explorar Proceso Llave en Mano Premium"
+      "ctaPrimary": "Solicitar propuesta",
+      "ctaSecondary": "Conoce nuestros proyectos"
     },
     "impactPhrases": [
       "Tecnica en el trazo. Lujo en el silencio.",
@@ -311,8 +311,8 @@
     },
     "dashboard": {
       "kicker": "Experiencia y gestión",
-      "title": "Control total de su obra.",
-      "paragraph": "A través del Sistema WG Easy, puede seguir el cronograma vivo, finanzas reales y fotos diarias del sitio desde donde se encuentre.",
+      "title": "Siga su obra con mayor claridad.",
+      "paragraph": "WG Easy reúne información de planificación y seguimiento de la obra. El panel es ilustrativo: los datos reales dependen del proyecto y los módulos contratados.",
       "features": [
         "Cronograma en tiempo real",
         "Gestión de costos y mediciones",
@@ -322,12 +322,12 @@
       ],
       "cards": [
         {
-          "label": "Estado Promedio",
-          "value": "67% Completado"
+          "label": "Avance ilustrativo",
+          "value": "67% completado"
         },
         {
-          "label": "Plazo Promedio",
-          "value": "Anticipación de 5 días"
+          "label": "Plazo ilustrativo",
+          "value": "Según lo previsto"
         }
       ],
       "systemUrl": "sistema.wgalmeida.com.br",
@@ -359,9 +359,9 @@
           }
         ],
         "status": {
-          "label": "Salud de la Obra",
+          "label": "Ejemplo de seguimiento",
           "value": "Excelente",
-          "helper": "Índice de cumplimiento técnico"
+          "helper": "Datos ilustrativos, no indicadores reales"
         }
       }
     },
@@ -977,8 +977,8 @@
   "architecturePage": {
     "hero": {
       "kicker": "Arquitectura WG Almeida",
-      "title": "Arquitectura de autor con viabilidad de obra.",
-      "subtitle": "Proyectos residenciales y corporativos que conectan concepto, layout, tecnica y ejecucion desde las primeras decisiones.",
+      "title": "Arquitectura para vivir y trabajar mejor.",
+      "subtitle": "Proyectos residenciales y corporativos que unen identidad, funcionalidad y viabilidad de ejecución.",
       "badge": "Proyecto, compatibilizacion y detalle",
       "imageAlt": "Proyecto de arquitectura de alto nivel del Grupo WG Almeida"
     },
@@ -1014,7 +1014,7 @@
         "Nuestro trabajo integra estética, técnica y gestión para que cada elección tenga intención y consecuencia clara."
       ]
     },
-    "cta": "Hablar sobre mi proyecto"
+    "cta": "Hablemos de tu proyecto"
   },
   "engineeringPage": {
     "hero": {
@@ -1056,8 +1056,8 @@
   "carpentryPage": {
     "hero": {
       "kicker": "Carpintería a medida",
-      "title": "Carpintería autoral integrada al proyecto y a la obra.",
-      "subtitle": "Muebles planificados, detalle técnico y producción coordinada para ambientes residenciales y corporativos de alto nivel.",
+      "title": "Carpintería a medida integrada en tu espacio.",
+      "subtitle": "Mobiliario a medida para viviendas y empresas, con atención al uso, los materiales y los acabados.",
       "badge": "Producción a medida con método WG.",
       "imageAlt": "Carpintería a medida en ambiente premium"
     },
@@ -1093,18 +1093,18 @@
         "Nuestra estructura conecta dibujo técnico, elección de materiales e instalación para reducir ruidos entre expectativa y entrega."
       ]
     },
-    "cta": "Hablar sobre mi carpintería"
+    "cta": "Hablemos de tu carpintería"
   },
   "proposalPage": {
     "hero": {
-      "kicker": "Paso a Paso",
-      "title": "Vamos a construir tu presupuesto.",
-      "subtitle": "Responde a 4 preguntas rapidas y nuestro equipo tecnico usara esa lectura para preparar la mejor propuesta para tu perfil."
+      "kicker": "Solicitud de propuesta",
+      "title": "Cuéntanos sobre tu proyecto",
+      "subtitle": "En cuatro pasos, indica el tipo de inmueble, el servicio, la superficie, el plazo y tus datos de contacto. Nuestro equipo evaluará tu solicitud."
     },
     "benefits": {
       "visual": "Experiencia visual",
-      "addon": "Complemento por publico",
-      "action": "Conversion en accion"
+      "addon": "Cuéntanos qué necesitas",
+      "action": "Atención personalizada"
     },
     "contexts": {
       "moodboard": "Llegaste por la jornada de moodboard. Vamos a traducir esa direccion estetica en briefing, propuesta y proximo paso real.",
@@ -1215,8 +1215,8 @@
     },
     "engineering": {
       "kicker": "Llave en mano · Secuencia Tecnica",
-      "title": "Contrato Global (Ingenieria)",
-      "subtitle": "Etapas organizadas en orden logico. Cada paso necesita aprobacion antes de liberar el siguiente.",
+      "title": "Ingeniería y ejecución de obras",
+      "subtitle": "Planificación, ejecución y seguimiento técnico para reformas y obras de alto nivel.",
       "methodTitle": "La ingenieria solida no es solo ejecucion. Es secuencia, liberacion y control de frente",
       "methodDesc": "En el campo, esto significa liberar la obra en el momento adecuado, probar antes de cerrar, activar compras criticas con anticipacion y coordinar los frentes que van a produccion paralela.",
       "addonTitle": "La ingenieria gana velocidad cuando la decision visual llega mas organizada",
@@ -1525,14 +1525,17 @@
   },
   "homeUi": {
     "iccri": {
-      "title": "Referencia técnica para costes de reforma y decisiones inmobiliarias",
-      "description": "ICCRI conecta datos reales de obra con simulaciones de costes, viabilidad financiera (EVF) y valoración automatizada (AVM), ayudando a particulares y profesionales inmobiliarios a decidir mejor.",
-      "cost": "Simulación de costes por m²",
-      "business": "Uso profesional en el mercado inmobiliario",
-      "value": "Base para viabilidad y valorización",
-      "open": "Ver el índice ICCRI",
-      "partners": "ICCRI para socios",
-      "simulate": "Simular EVF en ObraEasy"
+      "title": "¿Cuánto podría costar la reforma de tu inmueble?",
+      "description": "Planifica antes de empezar. Utiliza el estudio de viabilidad financiera (EVF) en ObraEasy para simular el coste de la reforma. ICCRI es la referencia técnica de costes. La estimación no sustituye un presupuesto personalizado.",
+      "cost": "Estimación del coste de reforma",
+      "business": "Referencia de coste por m²",
+      "value": "Planificación de la inversión",
+      "open": "Conoce la referencia de costes (ICCRI)",
+      "partners": "ICCRI para profesionales inmobiliarios",
+      "simulate": "Simular el coste de mi reforma",
+      "kicker": "Planifica tu reforma",
+      "strip": "¿Vas a reformar? Descubre cuánto podría costar tu obra.",
+      "stripCta": "Simular mi reforma"
     },
     "styles": {
       "title": "Estilos Destacados",

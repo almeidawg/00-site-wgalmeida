@@ -26,7 +26,7 @@ describe('WGConsentBanner', () => {
   it('supports analytics-only then revocation through preferences', () => {
     mount()
     fireEvent.click(screen.getByRole('checkbox', { name:'Análise de desempenho' }))
-    fireEvent.click(screen.getByRole('button', { name:'Salvar preferências' }))
+    fireEvent.click(screen.getByRole('button', { name:'Salvar escolha' }))
     expect(readBrowserConsent()).toMatchObject({ analytics:true, marketing:false })
     fireEvent.click(screen.getByRole('button', { name:'Preferências de privacidade' }))
     fireEvent.click(screen.getByRole('button', { name:'Recusar opcionais' }))

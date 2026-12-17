@@ -2,7 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import App from '@/App';
+import App, { RouteCanonicalFallback } from '@/App';
 import '@/index.css';
 import '@/i18n'; // Internacionalizacao
 import AnalyticsEvents from '@/components/AnalyticsEvents';
@@ -167,9 +167,16 @@ function MoodboardDocumentEntry({ children }) {
   return children;
 }
 
+// The static canonical exists before hydration; adopt only this link, not base robots.
+const bootstrapCanonical = document.getElementById('dynamic-canonical');
+if (bootstrapCanonical?.matches('link[rel="canonical"]')) {
+  bootstrapCanonical.setAttribute('data-rh', 'true');
+}
+
 const router = createBrowserRouter([{path:'*',element:(
   <MoodboardDocumentEntry>
   <CartProvider>
+    <RouteCanonicalFallback />
     {!moodboardInitialPath && <AnalyticsEvents />}
     {typeof initialGrant === 'string' ? <ConnectedShareView grant={initialGrant}/> : <App />}
     {!moodboardInitialPath && <DeferredClientEnhancements />}

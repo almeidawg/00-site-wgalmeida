@@ -1,14 +1,14 @@
 {
   "consent": {
-    "title": "Your privacy preferences",
-    "description": "Choose whether we may use optional analytics and marketing technologies. Essential technologies remain active. You can review your choice on institutional pages at any time.",
+    "title": "Privacy and cookies",
+    "description": "Essential technologies keep the site working. Analytics and marketing are optional. You can change your choice at any time on institutional pages.",
     "privacy": "Privacy policy",
     "preferences": "Preferences",
     "essential": "Essential (always active)",
     "analytics": "Performance analytics",
     "marketing": "Marketing and advertising",
     "reject": "Reject optional",
-    "save": "Save preferences",
+    "save": "Save choice",
     "accept": "Accept optional",
     "close": "Close",
     "manage": "Privacy preferences",
@@ -81,7 +81,7 @@
     "engineering": "Engineering",
     "carpentry": "Bespoke Joinery",
     "projects": "Projects",
-    "process": "Timeline",
+    "process": "How we work",
     "testimonials": "Testimonials",
     "contact": "Contact",
     "store": "Store",
@@ -199,11 +199,11 @@
     "hero": {
       "eyebrow": "Grupo WG Almeida · Since 2011",
       "title": "Architecture · Engineering · Carpentry.",
-      "subtitle": "Integrated design and construction, from concept to final detail.",
-      "support": "Since 2011, we have brought together architecture, engineering and custom woodworking to deliver projects and construction with precision, planning and care.",
+      "subtitle": "High-end design, renovations and construction, from the first sketch to handover.",
+      "support": "One team integrates architectural design, construction and custom woodworking.",
       "subheadline": "Since 2011, connecting design, execution and management under one operating approach.",
-      "ctaPrimary": "Financial Feasibility Study",
-      "ctaSecondary": "Explore Premium Turn Key Process"
+      "ctaPrimary": "Request a proposal",
+      "ctaSecondary": "Explore our projects"
     },
     "impactPhrases": [
       "Technique in every line. Luxury in every silence.",
@@ -311,8 +311,8 @@
     },
     "dashboard": {
       "kicker": "Experience & management",
-      "title": "Total control of your construction.",
-      "paragraph": "Through the WG Easy System, you follow the live schedule, real financials and daily photos of the site from wherever you are.",
+      "title": "Follow your project with greater clarity.",
+      "paragraph": "WG Easy brings together project planning and monitoring information. The panel below is illustrative: actual data depends on the project and contracted modules.",
       "features": [
         "Real-time schedule",
         "Cost and measurement management",
@@ -322,12 +322,12 @@
       ],
       "cards": [
         {
-          "label": "Average Status",
-          "value": "67% Completed"
+          "label": "Example progress",
+          "value": "67% complete"
         },
         {
-          "label": "Average Deadline",
-          "value": "5 days ahead"
+          "label": "Example schedule",
+          "value": "On schedule"
         }
       ],
       "systemUrl": "sistema.wgalmeida.com.br",
@@ -359,9 +359,9 @@
           }
         ],
         "status": {
-          "label": "Construction Health",
+          "label": "Example monitoring",
           "value": "Excellent",
-          "helper": "Technical compliance index"
+          "helper": "Illustrative data, not actual metrics"
         }
       }
     },
@@ -977,8 +977,8 @@
   "architecturePage": {
     "hero": {
       "kicker": "WG Almeida Architecture",
-      "title": "Original architecture with construction viability.",
-      "subtitle": "Residential and corporate projects that connect concept, layout, technique, and execution from the first decisions.",
+      "title": "Architecture for better living and working.",
+      "subtitle": "Residential and commercial design that combines identity, functionality and buildability.",
       "badge": "Design, coordination, and detailing",
       "imageAlt": "High-end architecture project by Grupo WG Almeida"
     },
@@ -1014,7 +1014,7 @@
         "Our work integrates aesthetics, technique, and management so every choice has clear intention and consequence."
       ]
     },
-    "cta": "Talk about my project"
+    "cta": "Discuss your project"
   },
   "engineeringPage": {
     "hero": {
@@ -1056,8 +1056,8 @@
   "carpentryPage": {
     "hero": {
       "kicker": "Custom woodworking",
-      "title": "Authorial woodworking integrated with design and construction.",
-      "subtitle": "Planned furniture, technical detailing and coordinated production for high-end residential and corporate spaces.",
+      "title": "Custom woodworking, integrated into your space.",
+      "subtitle": "Bespoke furniture for homes and businesses, with attention to usability, materials and finishes.",
       "badge": "Custom production with the WG method.",
       "imageAlt": "Custom woodworking in a premium interior"
     },
@@ -1093,18 +1093,18 @@
         "Our structure connects technical drawings, material choices and installation to reduce friction between expectation and delivery."
       ]
     },
-    "cta": "Talk about my woodworking"
+    "cta": "Discuss your woodworking project"
   },
   "proposalPage": {
     "hero": {
-      "kicker": "Step by Step",
-      "title": "Let's build your quote.",
-      "subtitle": "Answer 4 quick questions and our technical team will use that reading to prepare the best proposal for your profile."
+      "kicker": "Request a proposal",
+      "title": "Tell us about your project",
+      "subtitle": "In four steps, share your property type, service, area, timeline and contact details. Our team will use this information to review your request."
     },
     "benefits": {
       "visual": "Visual experience",
-      "addon": "Add-on by audience",
-      "action": "Action conversion"
+      "addon": "Tell us what you need",
+      "action": "Personalized service"
     },
     "contexts": {
       "moodboard": "You arrived through the moodboard journey. Let's translate this aesthetic direction into a briefing, proposal, and real next step.",
@@ -1215,8 +1215,8 @@
     },
     "engineering": {
       "kicker": "Turn Key · Technical Sequence",
-      "title": "Global Contract (Engineering)",
-      "subtitle": "Stages organized in logical order. Each step needs approval before releasing the next.",
+      "title": "Engineering and construction",
+      "subtitle": "Planning, construction and technical oversight for high-end renovations and building projects.",
       "methodTitle": "Strong engineering is not just execution. It is sequence, release, and front control",
       "methodDesc": "In the field, this means releasing the work at the right time, testing before closing, triggering critical purchases in advance, and coordinating fronts that go into parallel production.",
       "addonTitle": "Engineering gains speed when the visual decision arrives more organized",
@@ -1525,14 +1525,17 @@
   },
   "homeUi": {
     "iccri": {
-      "title": "Technical benchmarks for renovation costs and real estate decisions",
-      "description": "ICCRI connects real construction data with cost simulations, financial feasibility (EVF) and automated valuation (AVM), helping homeowners and property professionals make better decisions.",
-      "cost": "Renovation cost simulation per m²",
-      "business": "Professional use in real estate",
-      "value": "Feasibility and property value insights",
-      "open": "Explore the ICCRI index",
-      "partners": "ICCRI for partners",
-      "simulate": "Simulate EVF in ObraEasy"
+      "title": "How much could your renovation cost?",
+      "description": "Plan before you start. Use the financial feasibility study (EVF) in ObraEasy to simulate renovation costs. ICCRI is a technical cost reference. The estimate is not a personalized quote.",
+      "cost": "Estimated renovation cost",
+      "business": "Cost benchmark per m²",
+      "value": "Investment planning",
+      "open": "Understand the ICCRI cost benchmark",
+      "partners": "ICCRI for property professionals",
+      "simulate": "Estimate my renovation cost",
+      "kicker": "Plan your renovation",
+      "strip": "Planning a renovation? Find out how much it could cost.",
+      "stripCta": "Estimate my renovation"
     },
     "styles": {
       "title": "Featured Styles",

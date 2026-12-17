@@ -8,6 +8,7 @@ import { AuthProvider } from '@/contexts/SupabaseAuthContext'
 import { Loader2 } from 'lucide-react'
 import { PRODUCT_URLS } from '@/data/company'
 import { canonicalForSiteHost, isMentoriaHost, isMentoriaLandingPath } from '@/lib/mentoriaDomain'
+import { Helmet } from 'react-helmet-async'
 import { ContextProvider } from '@/providers/ContextProvider'
 import { decorateProductUrl, ensureEcosystemContext } from '@/lib/ecosystemContext'
 
@@ -243,6 +244,12 @@ function HomeWithIntro() {
   return <Home />
 }
 
+// Shared route canonical policy, mounted before page SEO by the root router.
+export function RouteCanonicalFallback() {
+  const { pathname } = useLocation()
+  return <Helmet><link rel="canonical" href={canonicalForSiteHost(window.location.hostname, pathname)} /></Helmet>
+}
+
 function App() {
   const { t } = useTranslation()
   const location = useLocation()
@@ -260,19 +267,6 @@ function App() {
     '/visualizador-ambientes',
     '/moodboard/studio',
   ].some((path) => location.pathname.startsWith(path))
-
-  // Garante canonical sempre sem "www" em qualquer rota SPA
-  useEffect(() => {
-    const link = document.querySelector('link[rel="canonical"]')
-    if (link) {
-      const rawPath = location?.pathname || '/'
-      let normalizedPath = rawPath.replace(/\/{2,}/g, '/')
-      if (normalizedPath.length > 1 && normalizedPath.endsWith('/')) {
-        normalizedPath = normalizedPath.slice(0, -1)
-      }
-      link.setAttribute('href', canonicalForSiteHost(window.location.hostname, normalizedPath))
-    }
-  }, [location])
 
   // Sinaliza ao prerender que os metadados da rota atual ja foram aplicados.
   useEffect(() => {

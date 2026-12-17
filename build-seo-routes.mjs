@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { SEO_CONFIG, getSEOConfig } from "./src/data/seoConfig.js";
 import { getCloudinaryBlogImage } from "./src/data/blogImageManifest.js";
 import { getBlogImageUrl } from "./src/data/blogImageManifest.js";
@@ -336,7 +337,23 @@ function buildSeoFallback(route, config) {
 </div>`;
 }
 
-function applySeo(template, route, config) {
+// Preserve the privacy/host bootstrap scripts. Never match across script boundaries.
+function ensureStaticCanonical(html, canonical) {
+  const headPattern = /<head\b[^>]*>[\s\S]*?<\/head\s*>/i;
+  if (!headPattern.test(html)) throw new Error("SEO template has no head");
+  const tag = `<link rel="canonical" id="dynamic-canonical" href="${escapeHtml(canonical)}" />`;
+  return html.replace(headPattern, head => {
+    let found = false;
+    const updated = head.replace(/<link\b[^>]*\brel\s*=\s*(["'])canonical\1[^>]*>/gi, () => {
+      if (found) return "";
+      found = true;
+      return tag;
+    });
+    return found ? updated : updated.replace(/<head\b[^>]*>/i, opening => opening + "\n" + tag);
+  });
+}
+
+export function applySeo(template, route, config) {
   const title = escapeHtml(config.title);
   const desc = escapeHtml(config.description);
   const canonical = `https://wgalmeida.com.br${route}`;
@@ -351,7 +368,7 @@ function applySeo(template, route, config) {
   let html = template;
   html = replaceOne(html, /<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
   html = replaceOne(html, /<meta name="description" content="[^"]*"\s*\/?>/i, `<meta name="description" content="${desc}" />`);
-  html = replaceOne(html, /<link rel="canonical"[^>]*>/i, `<link rel="canonical" href="${canonical}" />`);
+  html = ensureStaticCanonical(html, canonical);
   html = replaceOne(html, /<meta property="og:title" content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${ogTitle}" />`);
   html = replaceOne(html, /<meta property="og:description" content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${ogDesc}" />`);
   html = replaceOne(html, /<meta property="og:image" content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${ogImage}" />`);
@@ -361,11 +378,6 @@ function applySeo(template, route, config) {
   html = replaceOne(html, /<meta name="twitter:description" content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${twDesc}" />`);
   html = replaceOne(html, /<meta name="twitter:image" content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${twImage}" />`);
   html = applyRoutePreloads(html, route);
-  html = replaceOne(
-    html,
-    /<script>\s*\(function\(\)\s*\{[\s\S]*?dynamic-canonical[\s\S]*?<\/script>/i,
-    `<script>(function(){var canonical=document.querySelector('link[rel="canonical"]');if(canonical){canonical.href='${canonical}';}})();</script>`
-  );
   if (route === "/") {
     html = replaceOne(
       html,
@@ -441,7 +453,6 @@ async function run() {
 
   // Geração do Sitemap dinâmico
   console.log("Generating dynamic sitemap.xml...");
-  const today = new Date().toISOString().split('T')[0];
   const sitemapEntries = ROUTES.map(route => {
     let priority = "0.8";
     if (route === "/") priority = "1.0";
@@ -450,7 +461,6 @@ async function run() {
 
     return `  <url>
     <loc>https://wgalmeida.com.br${route === "/" ? "" : route}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>${route.startsWith("/blog/") ? "monthly" : "weekly"}</changefreq>
     <priority>${priority}</priority>
   </url>`;
@@ -464,29 +474,26 @@ ${sitemapEntries}
   const finalSitemapPath = path.join(outputRoot, "sitemap.xml");
   await fs.promises.writeFile(finalSitemapPath, sitemapXml);
   
-  // Também atualizar na pasta public para o próximo build
-  await fs.promises.writeFile(sitemapPath, sitemapXml);
   const sitemapIndexXml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://wgalmeida.com.br/sitemap.xml</loc>
-    <lastmod>${today}</lastmod>
   </sitemap>
   <sitemap>
     <loc>https://wgalmeida.com.br/video-sitemap.xml</loc>
-    <lastmod>${today}</lastmod>
   </sitemap>
 </sitemapindex>
 `;
   await fs.promises.writeFile(path.join(outputRoot, "sitemap-index.xml"), sitemapIndexXml);
-  await fs.promises.writeFile(path.join(root, "public", "sitemap-index.xml"), sitemapIndexXml);
   console.log(`Sitemap updated with ${ROUTES.length} routes.`);
 }
 
-run().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
+  run().catch((error) => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
 
 
 

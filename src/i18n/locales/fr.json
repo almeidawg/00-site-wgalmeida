@@ -1,14 +1,14 @@
 {
   "consent": {
-    "title": "Vos préférences de confidentialité",
-    "description": "Choisissez si nous pouvons utiliser des technologies facultatives d’analyse et de marketing. Les technologies essentielles restent actives. Vous pouvez revoir votre choix à tout moment sur les pages institutionnelles.",
+    "title": "Confidentialité et cookies",
+    "description": "Les technologies essentielles assurent le fonctionnement du site. L’analyse et le marketing sont facultatifs. Vous pouvez modifier votre choix à tout moment sur les pages institutionnelles.",
     "privacy": "Politique de confidentialité",
     "preferences": "Préférences",
     "essential": "Essentielles (toujours actives)",
     "analytics": "Analyse des performances",
     "marketing": "Marketing et publicité",
     "reject": "Refuser les options",
-    "save": "Enregistrer les préférences",
+    "save": "Enregistrer le choix",
     "accept": "Accepter les options",
     "close": "Fermer",
     "manage": "Préférences de confidentialité",
@@ -199,11 +199,11 @@
     "hero": {
       "eyebrow": "Grupo WG Almeida · Depuis 2011",
       "title": "Architecture · Ingénierie · Menuiserie.",
-      "subtitle": "Des projets et travaux intégrés, du concept aux dernières finitions.",
-      "support": "Depuis 2011, nous réunissons architecture, ingénierie et menuiserie sur mesure pour réaliser des projets et travaux avec précision, méthode et soin.",
+      "subtitle": "Architecture, rénovations et travaux haut de gamme, du premier croquis à la livraison.",
+      "support": "Une seule équipe réunit conception architecturale, réalisation et menuiserie sur mesure.",
       "subheadline": "Depuis 2011, nous réunissons conception, réalisation et gestion dans une même démarche.",
-      "ctaPrimary": "Étude de faisabilité financière",
-      "ctaSecondary": "Découvrir notre méthode clés en main"
+      "ctaPrimary": "Demander un devis",
+      "ctaSecondary": "Découvrez nos projets"
     },
     "impactPhrases": [
       "La technique dans chaque ligne. Le raffinement dans chaque détail.",
@@ -335,8 +335,8 @@
     },
     "dashboard": {
       "kicker": "Expérience et gestion",
-      "title": "Maîtrisez votre chantier de bout en bout.",
-      "paragraph": "Avec le système WG Easy, suivez le calendrier en temps réel, les dépenses et les photos quotidiennes du chantier, où que vous soyez.",
+      "title": "Suivez votre chantier avec plus de clarté.",
+      "paragraph": "WG Easy rassemble les informations de planification et de suivi du chantier. Ce tableau est illustratif : les données réelles dépendent du projet et des modules souscrits.",
       "features": [
         "Planning en temps réel",
         "Gestion des coûts et métrés",
@@ -346,12 +346,12 @@
       ],
       "cards": [
         {
-          "label": "Avancement moyen",
-          "value": "67 % terminés"
+          "label": "Avancement illustratif",
+          "value": "67 % réalisés"
         },
         {
-          "label": "Délai moyen",
-          "value": "5 jours d'avance"
+          "label": "Délai illustratif",
+          "value": "Selon le planning"
         }
       ],
       "systemUrl": "sistema.wgalmeida.com.br",
@@ -383,9 +383,9 @@
           }
         ],
         "status": {
-          "label": "État du chantier",
+          "label": "Exemple de suivi",
           "value": "Excellent",
-          "helper": "Indice de conformité technique"
+          "helper": "Données illustratives, non réelles"
         }
       }
     }
@@ -898,8 +898,8 @@
     },
     "engineering": {
       "kicker": "Clés en main · Séquence technique",
-      "title": "Entreprise générale (Ingénierie)",
-      "subtitle": "Des étapes ordonnées selon une logique précise. Chacune doit être validée avant de lancer la suivante.",
+      "title": "Ingénierie et réalisation de travaux",
+      "subtitle": "Planification, réalisation et suivi technique de rénovations et travaux haut de gamme.",
       "methodTitle": "L'ingénierie ne se résume pas à l'exécution : séquencer, valider et coordonner",
       "methodDesc": "Sur le terrain, il s'agit d'ouvrir les travaux au bon moment, de tester avant de refermer, d'anticiper les achats critiques et de coordonner les équipes en parallèle.",
       "addonTitle": "L'ingénierie progresse plus vite lorsque les choix visuels sont clarifiés",
@@ -932,14 +932,14 @@
   },
   "proposalPage": {
     "hero": {
-      "kicker": "Étape par étape",
-      "title": "Préparons votre devis.",
-      "subtitle": "Répondez à quatre questions rapides : notre équipe technique s'appuiera sur vos réponses pour élaborer la proposition adaptée à votre projet."
+      "kicker": "Demande de devis",
+      "title": "Parlez-nous de votre projet",
+      "subtitle": "En quatre étapes, indiquez le type de bien, la prestation, la surface, le délai et vos coordonnées. Notre équipe examinera votre demande."
     },
     "benefits": {
       "visual": "Expérience visuelle",
-      "addon": "Option adaptée au public",
-      "action": "Passer à l'action"
+      "addon": "Parlez-nous de vos besoins",
+      "action": "Accompagnement personnalisé"
     },
     "contexts": {
       "moodboard": "Vous avez commencé avec le moodboard. Transformons cette orientation esthétique en brief et en proposition concrète.",
@@ -962,8 +962,8 @@
   "architecturePage": {
     "hero": {
       "kicker": "Architecture WG Almeida",
-      "title": "Une architecture d'auteur pensée pour la réalisation.",
-      "subtitle": "Des projets résidentiels et professionnels reliant concept, plan, technique et exécution dès les premières décisions.",
+      "title": "Une architecture pour mieux vivre et travailler.",
+      "subtitle": "Des projets résidentiels et professionnels associant identité, fonctionnalité et faisabilité.",
       "badge": "Conception, coordination et plans détaillés",
       "imageAlt": "Projet architectural haut de gamme de Grupo WG Almeida"
     },
@@ -999,7 +999,7 @@
         "Nous réunissons esthétique, technique et gestion pour donner à chaque choix un objectif et des conséquences claires."
       ]
     },
-    "cta": "Parlons de mon projet"
+    "cta": "Parlons de votre projet"
   },
   "engineeringPage": {
     "hero": {
@@ -1041,8 +1041,8 @@
   "carpentryPage": {
     "hero": {
       "kicker": "Menuiserie sur mesure",
-      "title": "Une menuiserie d'auteur intégrée au projet et aux travaux.",
-      "subtitle": "Mobilier sur mesure, plans techniques détaillés et fabrication coordonnée pour des espaces résidentiels et professionnels haut de gamme.",
+      "title": "Une menuiserie sur mesure intégrée à votre espace.",
+      "subtitle": "Mobilier sur mesure pour particuliers et professionnels, pensé pour les usages, les matériaux et les finitions.",
       "badge": "Fabrication sur mesure selon la méthode WG.",
       "imageAlt": "Menuiserie sur mesure dans un intérieur haut de gamme"
     },
@@ -1078,7 +1078,7 @@
         "Notre structure relie plans techniques, sélection des matériaux et pose pour réduire les écarts entre attentes et livraison."
       ]
     },
-    "cta": "Parlons de ma menuiserie"
+    "cta": "Parlons de votre menuiserie"
   },
   "storePage": {
     "hero": {
@@ -1525,14 +1525,17 @@
   },
   "homeUi": {
     "iccri": {
-      "title": "Repères techniques pour les coûts de rénovation et les décisions immobilières",
-      "description": "L'ICCRI relie les données réelles des chantiers aux simulations de coûts, à la faisabilité financière (EVF) et à l'estimation immobilière (AVM) pour éclairer les décisions.",
-      "cost": "Simulation des coûts au m²",
-      "business": "Usage professionnel immobilier",
-      "value": "Faisabilité et valorisation immobilière",
-      "open": "Découvrir l'indice ICCRI",
-      "partners": "ICCRI pour les partenaires",
-      "simulate": "Simuler l'EVF sur ObraEasy"
+      "title": "Combien pourrait coûter la rénovation de votre bien ?",
+      "description": "Planifiez avant de commencer. Utilisez l'étude de faisabilité financière (EVF) sur ObraEasy pour simuler le coût des travaux. L'ICCRI est un référentiel technique de coûts. Cette estimation ne remplace pas un devis personnalisé.",
+      "cost": "Estimation du coût des travaux",
+      "business": "Référence de coût au m²",
+      "value": "Planification du budget",
+      "open": "Comprendre le référentiel ICCRI",
+      "partners": "ICCRI pour les professionnels de l'immobilier",
+      "simulate": "Estimer le coût de ma rénovation",
+      "kicker": "Planifiez votre rénovation",
+      "strip": "Vous envisagez des travaux ? Estimez leur coût.",
+      "stripCta": "Estimer ma rénovation"
     },
     "styles": {
       "title": "Styles à la une",
