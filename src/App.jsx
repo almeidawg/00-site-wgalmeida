@@ -30,7 +30,7 @@ const Contact = lazy(() => import('@/pages/Contact'))
 const Store = lazy(() => import('@/pages/Store'))
 const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage'))
 const Success = lazy(() => import('@/pages/Success'))
-const WGEASY_CLIENT_AREA_URL = 'https://easy.wgalmeida.com.br/login'
+const WGEASY_CLIENT_AREA_URL = `${PRODUCT_URLS.wgeasy}/login`
 
 // Login, cadastro e conta de cliente vivem no WGEasy (Auth canonico). O site nao mantem Auth proprio.
 const ExternalRedirect = ({ to }) => {
