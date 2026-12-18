@@ -30,6 +30,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import ResponsiveWebpImage from '@/components/ResponsiveWebpImage';
 import { getPublicPageImageSrc } from '@/data/publicPageImageCatalog';
+import { stripHiddenToolLinks } from '@/data/featureFlags';
 import { getBlogContextAssets, getBlogImageAsset, getBlogImageUrl } from '@/data/blogImageManifest';
 import { parseFrontmatter } from '@/utils/frontmatter';
 import ICCRILinksBlock from '@/components/ICCRILinksBlock';
@@ -417,7 +418,12 @@ const Blog = () => {
           };
         }).sort((a, b) => new Date(b.date) - new Date(a.date));
 
-        setArticles(mergeArticlesWithCms(articleList));
+        setArticles(
+          mergeArticlesWithCms(articleList).map((article) => ({
+            ...article,
+            content: stripHiddenToolLinks(article.content),
+          })),
+        );
       } catch (error) {
         console.error('Erro ao carregar artigos:', error);
       } finally {

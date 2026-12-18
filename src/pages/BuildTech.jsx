@@ -20,6 +20,7 @@ import ResponsiveWebpImage from '@/components/ResponsiveWebpImage';
 import { getPublicPageImageSrc } from '@/data/publicPageImageCatalog';
 import { SCHEMAS } from '@/data/schemaConfig';
 import { COMPANY, PRODUCT_URLS } from '@/data/company';
+import { ROOM_VISUALIZER_ENABLED } from '@/data/featureFlags';
 import { trackCtaClick, trackDemoInteraction, trackWhatsappClick } from '@/lib/analytics';
 
 const fadeInUp = {
@@ -257,7 +258,7 @@ const BuildTech = () => {
           SCHEMAS.knowledgeGraph,
           SCHEMAS.softwareBuildTech,
           SCHEMAS.softwareMoodboard,
-          SCHEMAS.softwareRoomVisualizer,
+          ...(ROOM_VISUALIZER_ENABLED ? [SCHEMAS.softwareRoomVisualizer] : []),
           SCHEMAS.breadcrumbBuildTech,
           {
             '@context': 'https://schema.org',

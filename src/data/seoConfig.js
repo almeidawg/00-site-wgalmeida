@@ -1,3 +1,5 @@
+import { ROOM_VISUALIZER_ENABLED } from "./featureFlags.js";
+
 const BASE_URL = "https://wgalmeida.com.br";
 const DEFAULT_OG_IMAGE = `${BASE_URL}/og-home-1200x630.jpg`;
 
@@ -240,11 +242,15 @@ export const SEO_CONFIG = {
     "Gerador de Moodboard Profissional | WG Almeida",
     "Monte apresentações de moodboard e transforme referências em uma experiência visual clara para clientes, corretores e profissionais."
   ),
-  "/room-visualizer": page(
-    "/room-visualizer",
-    "Visualizador de Ambientes | WG Almeida",
-    "Visualize cenários de reforma e use a leitura visual como apoio para alinhamento, proposta e próximo passo comercial."
-  ),
+  ...(ROOM_VISUALIZER_ENABLED
+    ? {
+        "/room-visualizer": page(
+          "/room-visualizer",
+          "Visualizador de Ambientes | WG Almeida",
+          "Visualize cenários de reforma e use a leitura visual como apoio para alinhamento, proposta e próximo passo comercial."
+        ),
+      }
+    : {}),
 };
 
 export function getSEOConfig(pathname = "/") {
