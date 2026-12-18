@@ -11,7 +11,7 @@ import MoodboardLeadModal from '@/components/moodboard/MoodboardLeadModal';
 import useMoodboardExport from '@/hooks/useMoodboardExport';
 import Seo from '@/components/SEO';
 import { useState, useEffect } from 'react';
-import { ArrowRight, Layers, Loader2, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useConnectedWorkspace } from '@/hooks/useConnectedWorkspace';
 import ConnectedWorkspacePanel from '@/components/moodboard/ConnectedWorkspacePanel';
@@ -43,7 +43,6 @@ const StudioContent = () => {
     saveMoodboard,
     persistenceError,
     buildShareUrl,
-    autoComposeMoodboard,
     isAutoComposing
   } = workspace;
 
@@ -125,16 +124,6 @@ const StudioContent = () => {
       setManualShareUrl('');setComposeResult(null);setSaveMessage('');
     }
   };
-  const handleAutoCompose = async () => {
-    if (styles.length === 0) {
-      window.alert(t('moodboardCore.studio.selectAtLeastOne'));
-      return;
-    }
-    const styleEntry = styles[0];
-    setComposeResult(null);
-    const result = await autoComposeMoodboard(styleEntry);
-    if (result.status !== 'cancelled') setComposeResult(result);
-  };
 
   useEffect(() => {
     if (isAutoComposing) return; // Não sobrepõe a mensagem de composição
@@ -207,27 +196,6 @@ const StudioContent = () => {
                   selectedStyles={styles}
                   onStylesChange={next => { setComposeResult(null); updateStyles(next); }}
                 />
-
-                {styles.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleAutoCompose}
-                    disabled={isAutoComposing}
-                    className="w-full py-4 bg-wg-orange/10 hover:bg-wg-orange/20 border border-wg-orange/30 rounded-2xl text-wg-orange text-[10px] font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 group shadow-[0_0_20px_rgba(242,92,38,0.1)]"
-                  >
-                    {isAutoComposing ? (
-                      <>
-                        <Loader2 size={14} className="animate-spin" />
-                        {t('moodboardCore.studio.composing')}
-                      </>
-                    ) : (
-                      <>
-                        <Layers size={14} className="group-hover:rotate-12 transition-transform" />
-                        {t('moodboardCore.studio.compose')}
-                      </>
-                    )}
-                  </button>
-                )}
               </div>
             )}
 
@@ -306,7 +274,7 @@ const StudioContent = () => {
                 </button>
               )}
 
-              {styles.length > 0 && !workspace.connectedMode && (
+              {activeTab === 'assets' && styles.length > 0 && !workspace.connectedMode && (
                 <button
                   type="button"
                   onClick={() => setIsLeadModalOpen(true)}
