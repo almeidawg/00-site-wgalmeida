@@ -1,0 +1,28 @@
+import { describe, it, expect } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const apiDir = join(process.cwd(), 'api');
+const files = readdirSync(apiDir).filter((f) => f.endsWith('.js'));
+
+describe('vinculo Supabase canonico nas APIs do site', () => {
+  it('nenhuma API referencia o projeto legado ahlqzzkxuutwoepirpzr', () => {
+    for (const f of files) {
+      const src = readFileSync(join(apiDir, f), 'utf8');
+      const code = src.split('\n').filter((l) => !l.trim().startsWith('//')).join('\n');
+      expect(code, f).not.toContain('ahlqzzkxuutwoepirpzr');
+    }
+  });
+
+  it('nenhuma API monta a origem do Supabase a partir de variavel de ambiente', () => {
+    for (const f of files) {
+      const src = readFileSync(join(apiDir, f), 'utf8');
+      expect(src, f).not.toMatch(/(?:const|let)\s+SUPABASE_(?:URL|ORIGIN)\s*=\s*process\.env/);
+    }
+  });
+
+  it('a origem canonica e o ref do WGEasy de producao', () => {
+    const src = readFileSync(join(apiDir, '_supabaseCanonical.js'), 'utf8');
+    expect(src).toContain('https://xkvuhixxpfonfcwrvknm.supabase.co');
+  });
+});

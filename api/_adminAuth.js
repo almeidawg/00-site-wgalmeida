@@ -1,4 +1,6 @@
-const SUPABASE_URL = process.env.SUPABASE_URL || 'https://ahlqzzkxuutwoepirpzr.supabase.co';
+import { CANONICAL_SUPABASE_ORIGIN } from './_supabaseCanonical.js';
+
+const SUPABASE_URL = CANONICAL_SUPABASE_ORIGIN;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const SUPABASE_AUTH_API_KEY =
   process.env.SUPABASE_ANON_KEY ||
