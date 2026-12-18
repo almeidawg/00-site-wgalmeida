@@ -227,12 +227,12 @@ const PremiumCinematicIntro = ({ onComplete }) => {
               attempt.catch(() => setVideoNeedsTap(true));
             }
           }}
-          className="pointer-events-auto absolute bottom-14 left-1/2 z-30 min-h-11 -translate-x-1/2 rounded-full border border-white/40 bg-black/70 px-5 py-3 text-xs font-semibold text-white"
+          className="pointer-events-auto absolute bottom-28 left-1/2 z-30 min-h-11 -translate-x-1/2 rounded-full border border-white/40 bg-black/70 px-5 py-3 text-xs font-semibold text-white"
         >
           Reproduzir vídeo
         </button>
       )}
-      <button onClick={handleComplete} className="pointer-events-auto absolute right-8 top-8 inline-flex min-h-11 min-w-11 items-center justify-center px-2 text-white/30 hover:text-white/70 text-xs tracking-widest uppercase">{t('premiumIntro.skip')}</button>
+      <button onClick={handleComplete} className="pointer-events-auto absolute bottom-9 left-1/2 z-30 inline-flex min-h-11 min-w-11 -translate-x-1/2 items-center justify-center rounded-full border border-white/50 bg-black/60 px-6 text-white/90 hover:bg-black/80 hover:text-white text-xs font-semibold tracking-widest uppercase">{t('premiumIntro.skip')}</button>
     </div>
   );
 };
