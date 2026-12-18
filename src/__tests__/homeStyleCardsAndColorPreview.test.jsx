@@ -29,6 +29,12 @@ describe('home styles label and image set', () => {
 })
 
 describe('home colour comparer', () => {
+  it('defaults to the real Cloudinary cloud and unsigned preset, never the demo account', () => {
+    expect(transformer).toContain("VITE_CLOUDINARY_CLOUD_NAME || 'dwukfmgrd'")
+    expect(transformer).toContain("VITE_CLOUDINARY_UPLOAD_PRESET || 'wg_unsigned'")
+    expect(transformer).not.toContain("|| 'demo'")
+  })
+
   it('previews the palette by tint when Cloudinary did not recolour the image', () => {
     expect(transformer).toContain('!recolorReady')
     expect(transformer).toContain('RECOLOR_MAX_ATTEMPTS')

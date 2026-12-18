@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { normalizeUnsplashImageUrl } from '@/lib/unsplash';
 
 // Configuração do Cloudinary
-const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'demo';
-const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'moodboard_unsigned';
+const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'dwukfmgrd';
+const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'wg_unsigned';
 
 // 3 Paletas de cores predefinidas
 const COLOR_PALETTES = [
