@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { getStyleImageUrl } from '@/data/styleImageManifest'
 
@@ -15,6 +15,16 @@ describe('home featured styles use the moodboard image source', () => {
   it('no longer hardcodes Unsplash photos for the style cards', () => {
     const block = home.slice(home.indexOf('const HOME_STYLE_CARD_IMAGES'), home.indexOf('const logosNucleos'))
     expect(block).not.toContain('unsplash.com')
+  })
+})
+
+describe('home styles label and image set', () => {
+  const total = readdirSync('src/content/estilos').filter((f) => f.endsWith('.md')).length
+  const locales = ['pt-BR', 'en', 'es', 'fr', 'zh-CN']
+
+  it.each(locales)('%s "view all styles" label states the real catalogue size', (locale) => {
+    const json = JSON.parse(readFileSync(`src/i18n/locales/${locale}.json`, 'utf8'))
+    expect(json.homeUi.styles.all).toContain(String(total))
   })
 })
 
