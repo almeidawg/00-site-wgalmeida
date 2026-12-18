@@ -30,9 +30,15 @@ const Contact = lazy(() => import('@/pages/Contact'))
 const Store = lazy(() => import('@/pages/Store'))
 const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage'))
 const Success = lazy(() => import('@/pages/Success'))
-const Login = lazy(() => import('@/pages/Login'))
-const Register = lazy(() => import('@/pages/Register'))
-const Account = lazy(() => import('@/pages/Account'))
+const WGEASY_CLIENT_AREA_URL = 'https://easy.wgalmeida.com.br/login'
+
+// Login, cadastro e conta de cliente vivem no WGEasy (Auth canonico). O site nao mantem Auth proprio.
+const ExternalRedirect = ({ to }) => {
+  useEffect(() => {
+    window.location.replace(to)
+  }, [to])
+  return null
+}
 const Admin = lazy(() => import('@/pages/Admin'))
 const AdminBlogEditorial = lazy(() => import('@/pages/AdminBlogEditorial'))
 const AdminLeads = lazy(() => import('@/pages/AdminLeads'))
@@ -471,16 +477,9 @@ function App() {
               <Route path="/aclimacao" element={<Aclimacao />} />
 
               {/* Auth Pages */}
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route
-                path="/account"
-                element={
-                  <ProtectedRoute>
-                    <Account />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/login" element={<ExternalRedirect to={WGEASY_CLIENT_AREA_URL} />} />
+              <Route path="/register" element={<ExternalRedirect to={WGEASY_CLIENT_AREA_URL} />} />
+              <Route path="/account" element={<ExternalRedirect to={WGEASY_CLIENT_AREA_URL} />} />
 
               {/* Protected Admin Routes */}
               <Route

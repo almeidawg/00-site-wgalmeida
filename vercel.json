@@ -4,6 +4,21 @@
   "installCommand": "npm ci",
   "redirects": [
     {
+      "source": "/login",
+      "destination": "https://easy.wgalmeida.com.br/login",
+      "permanent": false
+    },
+    {
+      "source": "/register",
+      "destination": "https://easy.wgalmeida.com.br/login",
+      "permanent": false
+    },
+    {
+      "source": "/account",
+      "destination": "https://easy.wgalmeida.com.br/login",
+      "permanent": false
+    },
+    {
       "source": "/(.*)",
       "has": [
         {
