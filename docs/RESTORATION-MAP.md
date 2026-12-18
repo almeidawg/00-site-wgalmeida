@@ -40,8 +40,8 @@ Rotas carregadas em `src/App.jsx`:
 - `/moodboard`
 - `/moodboard-generator`
 - `/gerador-moodboard` -> redirect
-- `/room-visualizer`
-- `/visualizador-ambientes` -> redirect
+- `/room-visualizer` -> redirect temporario (302) para `/moodboard` enquanto o login externo nao cria sessao no site; religar com `VITE_ROOM_VISUALIZER_ENABLED=true` e remover os redirects do `vercel.json` (ver `src/data/featureFlags.js`)
+- `/visualizador-ambientes` -> redirect temporario para `/moodboard`
 
 Landings comerciais:
 

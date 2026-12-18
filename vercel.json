@@ -185,9 +185,19 @@
       "permanent": true
     },
     {
+      "source": "/room-visualizer",
+      "destination": "/moodboard",
+      "permanent": false
+    },
+    {
+      "source": "/tools/room-visualizer",
+      "destination": "/moodboard",
+      "permanent": false
+    },
+    {
       "source": "/visualizador-ambientes",
-      "destination": "/room-visualizer",
-      "permanent": true
+      "destination": "/moodboard",
+      "permanent": false
     },
     {
       "source": "/construtora",

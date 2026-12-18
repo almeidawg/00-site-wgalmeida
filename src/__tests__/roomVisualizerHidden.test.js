@@ -61,6 +61,30 @@ describe('visualizador de ambientes oculto (chave desligada)', () => {
     expect(out).not.toContain('room-visualizer');
   });
 
+  it('link inline preserva a frase e os demais links do paragrafo', async () => {
+    const { flags } = await load(undefined);
+    const md = 'Use o [Moodboard](/moodboard) e o [Room Visualizer](/room-visualizer) para alinhar o briefing.';
+    expect(flags.stripHiddenToolLinks(md)).toBe('Use o [Moodboard](/moodboard) e o Room Visualizer para alinhar o briefing.');
+  });
+
+  it('vercel.json redireciona (302) a rota e os aliases para /moodboard', () => {
+    const redirects = JSON.parse(read('vercel.json')).redirects;
+    for (const source of ['/room-visualizer', '/tools/room-visualizer', '/visualizador-ambientes']) {
+      const r = redirects.find((x) => x.source === source);
+      expect(r, source).toBeTruthy();
+      expect(r.destination, source).toBe('/moodboard');
+      expect(r.permanent, source).toBe(false);
+    }
+  });
+
+  it('o gerador de SEO carrega o .env do modo antes de importar o SEO_CONFIG', () => {
+    const src = read('build-seo-routes.mjs');
+    const loadAt = src.indexOf('loadEnv(');
+    const importAt = src.indexOf('await import("./src/data/seoConfig.js")');
+    expect(loadAt).toBeGreaterThan(-1);
+    expect(importAt).toBeGreaterThan(loadAt);
+  });
+
   it('o sitemap de origem nao lista a rota', () => {
     expect(read('public/sitemap.xml')).not.toContain('/room-visualizer');
   });
