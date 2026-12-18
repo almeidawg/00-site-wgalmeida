@@ -224,7 +224,7 @@ const Home = () => {
           <p className="text-white text-sm font-light">{t('homeUi.iccri.strip')}</p>
           <a href={EVF_URL} target="_blank" rel="noopener noreferrer"
             onClick={() => trackCtaClick({ ctaId: 'home_evf_strip', ctaLabel: t('homeUi.iccri.stripCta'), ctaContext: 'home_evf_strip', ctaDestination: EVF_URL })}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-wg-orange px-5 py-2 text-sm text-white transition-colors hover:bg-[#c44718]">
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-wg-orange-dark px-5 py-2 text-sm text-white transition-colors hover:bg-[#9d3f16]">
             {t('homeUi.iccri.stripCta')} <ArrowRight className="w-4 h-4" />
           </a>
         </div>
@@ -243,7 +243,7 @@ const Home = () => {
                 transition={{ duration: 0.5, delay: index * 0.08 }}
                 className="text-center"
               >
-                <div className="text-3xl md:text-4xl lg:text-5xl font-inter font-light text-wg-orange mb-1">
+                <div className="text-3xl md:text-4xl lg:text-5xl font-inter font-light text-wg-orange-dark mb-1">
                   {fact.value}
                 </div>
                 <p className="text-sm md:text-base text-wg-gray font-light">{fact.label}</p>
@@ -259,7 +259,7 @@ const Home = () => {
           <div className="rounded-2xl border border-[#DCE3EE] bg-[#F8FAFC] p-6 md:p-8">
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-8">
-                <span className="text-wg-orange font-bold text-[10px] tracking-[0.3em] uppercase mb-4 block">
+                <span className="text-wg-orange-dark font-bold text-[10px] tracking-[0.3em] uppercase mb-4 block">
                   {t('homeUi.iccri.kicker')}
                 </span>
                 <h2 className="wg-heading-display text-2xl md:text-3xl font-light text-wg-black mb-4 tracking-tight">
@@ -287,7 +287,7 @@ const Home = () => {
               <div className="lg:col-span-4 space-y-3">
                 <a href={EVF_URL} target="_blank" rel="noopener noreferrer"
                   onClick={() => trackCtaClick({ ctaId: 'home_iccri_obraeasy', ctaLabel: t('homeUi.iccri.simulate'), ctaContext: 'home_iccri_block', ctaDestination: EVF_URL })}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-wg-orange px-4 py-3 text-sm text-white hover:bg-[#c44718]">
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-wg-orange-dark px-4 py-3 text-sm text-white hover:bg-[#9d3f16]">
                   {t('homeUi.iccri.simulate')} <ArrowRight className="w-4 h-4 shrink-0" />
                 </a>
                 <Link to="/iccri"
@@ -548,7 +548,7 @@ const Home = () => {
           >
             <Link
               to="/revista-estilos"
-              className="inline-flex items-center gap-2 text-orange-600 hover:text-wg-black font-bold transition-all hover:gap-3"
+              className="inline-flex items-center gap-2 text-wg-orange-dark hover:text-wg-black font-bold transition-all hover:gap-3"
               style={{ marginBottom: 0, paddingBottom: 0 }}
             >
               {t('homeUi.styles.all')}

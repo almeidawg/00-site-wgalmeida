@@ -107,7 +107,7 @@ const TurnstileWidget = ({ onVerify, onExpire, disabled, label }) => {
 
   if (!TURNSTILE_SITE_KEY) return null
 
-  return <div ref={containerRef} className="min-h-[65px]" aria-label={label} />
+  return <div ref={containerRef} className="min-h-[65px]" role="group" aria-label={label} />
 }
 
 export default TurnstileWidget

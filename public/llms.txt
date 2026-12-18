@@ -1,0 +1,21 @@
+# Grupo WG Almeida
+
+> Arquitetura, engenharia e marcenaria sob medida em Sao Paulo. Projeto, obra e mobiliario em um unico fluxo, com acompanhamento digital pelo WG Easy.
+
+## Servicos
+
+- [Arquitetura](https://wgalmeida.com.br/arquitetura): projetos residenciais e corporativos.
+- [Engenharia](https://wgalmeida.com.br/engenharia): execucao e gestao de obra.
+- [Marcenaria](https://wgalmeida.com.br/marcenaria): mobiliario planejado sob medida.
+
+## Institucional
+
+- [Sobre](https://wgalmeida.com.br/sobre): quem somos e como trabalhamos.
+- [Projetos](https://wgalmeida.com.br/projetos): portfolio de obras entregues.
+- [Processo](https://wgalmeida.com.br/processo): etapas do projeto a entrega.
+
+## Contato e produtos
+
+- [Contato](https://wgalmeida.com.br/contato): fale com a equipe.
+- [Solicite proposta](https://wgalmeida.com.br/solicite-proposta): peca uma proposta.
+- [WG Easy](https://wgalmeida.com.br/wgeasy): plataforma de gestao de projetos e obras.
