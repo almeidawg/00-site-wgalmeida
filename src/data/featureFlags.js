@@ -20,13 +20,32 @@ const SITE_HOST = new URL(PRODUCT_URLS.site).hostname.replace(/^www\./, '');
 const SITE_HOSTS = new Set([SITE_HOST, `www.${SITE_HOST}`]);
 export const HIDDEN_VISUALIZER_PATHS = ['/room-visualizer', '/tools/room-visualizer', '/visualizador-ambientes'];
 
+// Forma canonica do caminho: decodifica percent-encoding (/%72oom = /room), remove parametros
+// de segmento (;x=1) e /index.html, barras finais e maiusculas. Sequencia invalida (%zz) nao
+// decodifica e fica como esta, sem lancar.
+const normalizePathname = (pathname) => {
+  let path = pathname;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    // mantem o caminho como veio
+  }
+  return path
+    .split('/')
+    .map((segment) => segment.split(';')[0])
+    .join('/')
+    .replace(/\/index\.html$/i, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+};
+
 // Compara o PATHNAME do destino (ignora query, hash, barra final, maiusculas e o host
 // absoluto do proprio site, derivado de PRODUCT_URLS.site).
 export const isHiddenVisualizerDestination = (destination) => {
   try {
     const url = new URL(String(destination ?? '').trim(), SITE_ORIGIN);
     if (!SITE_HOSTS.has(url.hostname)) return false;
-    return HIDDEN_VISUALIZER_PATHS.includes(url.pathname.replace(/\/+$/, '').toLowerCase());
+    return HIDDEN_VISUALIZER_PATHS.includes(normalizePathname(url.pathname));
   } catch {
     return false;
   }
