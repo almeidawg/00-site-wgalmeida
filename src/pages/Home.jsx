@@ -29,7 +29,7 @@ const HomeColorTransformer = lazy(() => import('@/components/home/HomeColorTrans
 const GoogleReviewsBadge = lazy(() => import('@/components/GoogleReviewsBadge'));
 import { Trans, useTranslation } from 'react-i18next';
 import { SCHEMAS } from '@/data/schemaConfig';
-import { buildUnsplashSrcSet, normalizeUnsplashImageUrl } from '@/lib/unsplash';
+import { getStyleImageUrl } from '@/data/styleImageManifest';
 import { withBasePath } from '@/utils/assetPaths';
 import { trackCtaClick } from '@/lib/analytics';
 import { COMPANY, PRODUCT_URLS } from '@/data/company';
@@ -40,22 +40,18 @@ const editorialScale = {
   body: 'text-[15px] leading-[1.75] text-[#4C4C4C]'
 };
 
-const buildHomeStyleCardImage = (url) => ({
-  src: normalizeUnsplashImageUrl(url, { width: 400, height: 500, quality: 58 }),
-  srcSet: buildUnsplashSrcSet(url, [
-    { width: 240, height: 300, quality: 50, descriptor: '240w' },
-    { width: 320, height: 400, quality: 55, descriptor: '320w' },
-    { width: 400, height: 500, quality: 58, descriptor: '400w' },
-  ]),
+// Mesma fonte do Moodboard (StyleCard): o WEBP versionado do manifesto de estilos.
+const buildHomeStyleCardImage = (slug) => ({
+  src: getStyleImageUrl({ slug, variant: 'card' }),
 });
 
 const HOME_STYLE_CARD_IMAGES = {
-  minimalismo: buildHomeStyleCardImage('https://images.unsplash.com/photo-1600210491892-03d54c0aaf87'),
-  moderno: buildHomeStyleCardImage('https://images.unsplash.com/photo-1586023492125-27b2c045efd7'),
-  industrial: buildHomeStyleCardImage('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c'),
-  contemporaneo: buildHomeStyleCardImage('https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3'),
-  japandi: buildHomeStyleCardImage('https://images.unsplash.com/photo-1600585152220-90363fe7e115'),
-  classico: buildHomeStyleCardImage('https://images.unsplash.com/photo-1506744038136-46273834b3fb'),
+  minimalismo: buildHomeStyleCardImage('minimalismo'),
+  moderno: buildHomeStyleCardImage('moderno'),
+  industrial: buildHomeStyleCardImage('industrial'),
+  contemporaneo: buildHomeStyleCardImage('contemporaneo'),
+  japandi: buildHomeStyleCardImage('japandi'),
+  classico: buildHomeStyleCardImage('classico'),
 };
 
 const logosNucleos = [
@@ -175,7 +171,7 @@ const Home = () => {
               <React.Fragment key={unit}>
                 {index > 0 ? ' ' : null}
                 <span className="inline-flex items-center whitespace-nowrap">
-                  <span aria-hidden="true" data-hero-unit-dot={index} className={`mr-[0.22em] inline-block h-[0.26em] w-[0.26em] shrink-0 rounded-full ring-1 ring-white/50 ${['bg-wg-green', 'bg-wg-blue', 'bg-wg-brown'][index] || 'bg-wg-orange'}`} />
+                  <span aria-hidden="true" data-hero-unit-dot={index} className={`mr-[0.22em] inline-block h-[calc(0.26em-1px)] w-[calc(0.26em-1px)] shrink-0 rounded-full ${['bg-wg-green', 'bg-wg-blue', 'bg-wg-brown'][index] || 'bg-wg-orange'}`} />
                   {unit}
                 </span>
               </React.Fragment>
@@ -198,7 +194,7 @@ const Home = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 1.35 }}
-            className="flex flex-row flex-nowrap items-center justify-center gap-3 pt-4 sm:gap-8"
+            className="absolute inset-x-0 bottom-[3.25rem] flex flex-row flex-nowrap items-center justify-center gap-3 px-4 sm:gap-8"
           >
             <Button asChild size="sm" className="home-hero-button home-hero-button-primary !h-auto !min-h-[44px] !px-5 !py-2.5 md:!px-6">
               <Link to="/solicite-proposta" onClick={() => trackCtaClick({ ctaId: 'home_hero_proposal', ctaLabel: t('home.hero.ctaPrimary'), ctaContext: 'home_hero', ctaDestination: '/solicite-proposta' })}>

@@ -228,6 +228,16 @@ const HomeColorTransformer = () => {
               className="absolute inset-0 w-full h-full object-cover"
             />
 
+            {/* Sem recoloração do Cloudinary, a paleta vira uma prévia por tonalidade para o comparador reagir ao arrastar */}
+            {!imageData?.publicId && (
+              <div
+                aria-hidden="true"
+                data-palette-preview={selectedPalette.id}
+                className="pointer-events-none absolute inset-0"
+                style={{ backgroundColor: selectedPalette.mainColor, mixBlendMode: 'color', opacity: 0.55 }}
+              />
+            )}
+
             {/* Imagem Original (esquerda, cortada) */}
             <div
               className="absolute inset-0"
