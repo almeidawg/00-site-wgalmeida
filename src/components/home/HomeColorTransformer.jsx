@@ -60,6 +60,9 @@ const DEMO_IMAGES = [
   thumbnail: normalizeUnsplashImageUrl(image.thumbnail, { width: 96, height: 72, quality: 45 }),
 }));
 
+const RECOLOR_MAX_ATTEMPTS = 15;
+const RECOLOR_RETRY_MS = 2000;
+
 // Gera URL com transformação Cloudinary
 const generateTransformUrl = (publicId, color, cloudName) => {
   if (!publicId) return null;
@@ -81,6 +84,7 @@ const HomeColorTransformer = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [transformedUrl, setTransformedUrl] = useState(DEMO_IMAGES[0].externalUrl);
   const [isActivated, setIsActivated] = useState(false);
+  const [recolorReady, setRecolorReady] = useState(false);
 
   const containerRef = useRef(null);
 // ... (uploadImage remains the same)
@@ -108,9 +112,7 @@ const HomeColorTransformer = () => {
           // Mantem a imagem original otimizada do Unsplash no comparador
           url: image.externalUrl,
         });
-        // Gerar URL transformada
-        const url = generateTransformUrl(data.public_id, selectedPalette.mainColor, CLOUDINARY_CLOUD_NAME);
-        setTransformedUrl(url);
+        // A URL transformada e resolvida pelo efeito abaixo, que espera o Cloudinary terminar de processar
       } else {
         // Modo demo se falhar
         setImageData({
@@ -134,11 +136,33 @@ const HomeColorTransformer = () => {
   };
 
   // Atualizar transformação quando mudar paleta
+  // O Cloudinary responde 423 enquanto processa a recoloração (alguns segundos): espera ficar pronta antes de exibir
   useEffect(() => {
-    if (imageData?.publicId) {
-      const url = generateTransformUrl(imageData.publicId, selectedPalette.mainColor, CLOUDINARY_CLOUD_NAME);
-      setTransformedUrl(url);
-    }
+    setRecolorReady(false);
+    if (!imageData?.publicId) return undefined;
+    const url = generateTransformUrl(imageData.publicId, selectedPalette.mainColor, CLOUDINARY_CLOUD_NAME);
+    let cancelled = false;
+    let timer = null;
+    let attempts = 0;
+    const tryLoad = () => {
+      const probe = new Image();
+      probe.onload = () => {
+        if (cancelled) return;
+        setTransformedUrl(url);
+        setRecolorReady(true);
+      };
+      probe.onerror = () => {
+        if (cancelled) return;
+        attempts += 1;
+        if (attempts < RECOLOR_MAX_ATTEMPTS) timer = setTimeout(tryLoad, RECOLOR_RETRY_MS);
+      };
+      probe.src = `${url}${attempts ? `?retry=${attempts}` : ''}`;
+    };
+    tryLoad();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [selectedPalette, imageData?.publicId]);
 
   // Selecionar nova imagem
@@ -229,7 +253,7 @@ const HomeColorTransformer = () => {
             />
 
             {/* Sem recoloração do Cloudinary, a paleta vira uma prévia por tonalidade para o comparador reagir ao arrastar */}
-            {!imageData?.publicId && (
+            {!recolorReady && (
               <div
                 aria-hidden="true"
                 data-palette-preview={selectedPalette.id}

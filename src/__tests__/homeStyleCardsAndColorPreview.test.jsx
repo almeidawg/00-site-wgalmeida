@@ -30,7 +30,9 @@ describe('home styles label and image set', () => {
 
 describe('home colour comparer', () => {
   it('previews the palette by tint when Cloudinary did not recolour the image', () => {
-    expect(transformer).toContain('!imageData?.publicId')
+    expect(transformer).toContain('!recolorReady')
+    expect(transformer).toContain('RECOLOR_MAX_ATTEMPTS')
+    expect(transformer).toContain('probe.onload')
     expect(transformer).toContain("mixBlendMode: 'color'")
     expect(transformer).toContain('data-palette-preview')
   })
