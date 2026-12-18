@@ -29,6 +29,12 @@ describe('home styles label and image set', () => {
 })
 
 describe('home colour comparer', () => {
+  it('exposes the comparer as a keyboard-operable slider', () => {
+    expect(transformer).toContain('role="slider"')
+    expect(transformer).toContain('aria-valuenow')
+    expect(transformer).toContain("event.key === 'ArrowRight'")
+  })
+
   it('defaults to the real Cloudinary cloud and unsigned preset, never the demo account', () => {
     expect(transformer).toContain("VITE_CLOUDINARY_CLOUD_NAME || 'dwukfmgrd'")
     expect(transformer).toContain("VITE_CLOUDINARY_UPLOAD_PRESET || 'wg_unsigned'")

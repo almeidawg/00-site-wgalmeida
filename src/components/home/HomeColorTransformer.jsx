@@ -231,6 +231,19 @@ const HomeColorTransformer = () => {
       <div
         ref={containerRef}
         className="relative rounded-2xl overflow-hidden shadow-2xl cursor-ew-resize select-none aspect-video bg-gray-800"
+        role="slider"
+        tabIndex={0}
+        aria-label={t('home.colorTransformer.labels.transformedAlt')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(sliderPosition)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') setSliderPosition((v) => Math.max(0, v - 5));
+          else if (event.key === 'ArrowRight') setSliderPosition((v) => Math.min(100, v + 5));
+          else if (event.key === 'Enter' || event.key === ' ') handleActivate();
+          else return;
+          event.preventDefault();
+        }}
         onMouseDown={() => {
           handleActivate();
           setIsDragging(true);
@@ -302,9 +315,9 @@ const HomeColorTransformer = () => {
             <div>
               <p className="text-xs text-white/70 mb-1">{t('home.colorTransformer.labels.palette')}: {t(selectedPalette.nameKey)}</p>
               <div className="flex gap-1.5">
-                {selectedPalette.colors.map((color, idx) => (
+                {selectedPalette.colors.map((color) => (
                   <div
-                    key={idx}
+                    key={color}
                     className="w-6 h-6 rounded-full border-2 border-white/50 shadow-lg"
                     style={{ backgroundColor: color }}
                   />
@@ -335,9 +348,9 @@ const HomeColorTransformer = () => {
             title={t(palette.nameKey)}
           >
             <div className="flex gap-1">
-              {palette.colors.slice(0, 3).map((color, idx) => (
+              {palette.colors.slice(0, 3).map((color) => (
                 <div
-                  key={idx}
+                  key={color}
                   className="w-4 h-4 rounded-full border border-white/30"
                   style={{ backgroundColor: color }}
                 />
