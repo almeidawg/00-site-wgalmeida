@@ -171,7 +171,15 @@ const Home = () => {
             transition={{ duration: 1, delay: 0.3, ease: 'easeOut' }}
             className="home-hero-title"
           >
-            {t('home.hero.title')}
+            {t('home.hero.title').replace(/[.。]\s*$/, '').split('·').map((unit) => unit.trim()).filter(Boolean).map((unit, index) => (
+              <React.Fragment key={unit}>
+                {index > 0 ? ' ' : null}
+                <span className="inline-flex items-center whitespace-nowrap">
+                  <span aria-hidden="true" data-hero-unit-dot={index} className={`mr-[0.22em] inline-block h-[0.26em] w-[0.26em] shrink-0 rounded-full ring-1 ring-white/50 ${['bg-wg-green', 'bg-wg-blue', 'bg-wg-brown'][index] || 'bg-wg-orange'}`} />
+                  {unit}
+                </span>
+              </React.Fragment>
+            ))}
           </motion.h1>
 
           <div className="home-hero-support-block max-w-5xl mx-auto mt-12">
@@ -183,16 +191,6 @@ const Home = () => {
             className="home-hero-subtitle px-4 mb-10 text-lg md:text-xl tracking-wide opacity-80"
           >
             {t('home.hero.subtitle', { defaultValue: 'Um ecossistema completo para construir com excelência.' })}
-          </motion.p>
-
-          {/* H2 Subheadline */}
-          <motion.p
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.9, ease: 'easeOut' }}
-            className="home-hero-body mb-16 text-xl md:text-2xl leading-relaxed font-light"
-          >
-            {t('home.hero.support')}
           </motion.p>
 
           {/* CTAs — Distribuição Ampla */}
