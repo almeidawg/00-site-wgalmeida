@@ -69,6 +69,7 @@ const Blog = lazy(() => import('@/pages/Blog'))
 const Faq = lazy(() => import('@/pages/FAQ'))
 const MoodboardStudio = lazy(() => import('@/pages/MoodboardStudio'))
 const MoodboardShare = lazy(() => import('@/pages/MoodboardShare'))
+import { ROOM_VISUALIZER_ENABLED } from '@/data/featureFlags';
 const RoomVisualizer = lazy(() => import('@/pages/RoomVisualizer'))
 const RevistaEstilos = lazy(() => import('@/pages/RevistaEstilos'))
 const EstiloDetail = lazy(() => import('@/pages/EstiloDetail'))
@@ -413,7 +414,7 @@ function App() {
               <Route path="/moodboard/s/:shareId" element={<MoodboardShare />} />
               <Route path="/moodboard-generator" element={<Navigate to="/moodboard" replace />} />
               <Route path="/gerador-moodboard" element={<Navigate to="/moodboard" replace />} />
-              <Route path="/room-visualizer" element={hasAuthConfiguration ? <RoomVisualizer /> : (
+              <Route path="/room-visualizer" element={!ROOM_VISUALIZER_ENABLED ? <Navigate to="/moodboard" replace /> : hasAuthConfiguration ? <RoomVisualizer /> : (
                 <section className="container-custom min-h-[60vh] py-24 text-center">
                   <SEO pathname="/room-visualizer" title={t('roomVisualizerUnavailable.heading')} noindex />
                   <h1 className="mb-4 text-3xl font-light text-wg-black">{t('roomVisualizerUnavailable.heading')}</h1>

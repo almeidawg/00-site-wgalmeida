@@ -1,4 +1,5 @@
 import { COMPANY } from './company';
+import { ROOM_VISUALIZER_ENABLED } from './featureFlags';
 
 const BASE_URL = "https://wgalmeida.com.br";
 const ORG_ID = `${BASE_URL}/#organization`;
@@ -68,7 +69,7 @@ export const SCHEMAS = {
     email: COMPANY.email,
     telephone: COMPANY.phoneRaw,
     founder: { "@id": PERSON_WILLIAM_ID },
-    hasPart: [{ "@id": APP_MOODBOARD_ID }, { "@id": APP_ROOM_ID }],
+    hasPart: [{ "@id": APP_MOODBOARD_ID }, ...(ROOM_VISUALIZER_ENABLED ? [{ "@id": APP_ROOM_ID }] : [])],
     makesOffer: [
       { "@id": SERVICE_ARCH_ID },
       { "@id": SERVICE_ENG_ID },
@@ -177,7 +178,7 @@ export const SCHEMAS = {
         telephone: COMPANY.phoneRaw,
         areaServed: { "@type": "City", name: "São Paulo" },
         founder: { "@id": PERSON_WILLIAM_ID },
-        hasPart: [{ "@id": APP_MOODBOARD_ID }, { "@id": APP_ROOM_ID }],
+        hasPart: [{ "@id": APP_MOODBOARD_ID }, ...(ROOM_VISUALIZER_ENABLED ? [{ "@id": APP_ROOM_ID }] : [])],
         makesOffer: [
           { "@id": SERVICE_ARCH_ID },
           { "@id": SERVICE_ENG_ID },
@@ -245,15 +246,17 @@ export const SCHEMAS = {
         url: `${BASE_URL}/moodboard`,
         provider: { "@id": ORG_ID },
       },
-      {
-        "@type": "SoftwareApplication",
-        "@id": APP_ROOM_ID,
-        name: "WG Room Visualizer",
-        applicationCategory: "DesignApplication",
-        operatingSystem: "Web",
-        url: `${BASE_URL}/room-visualizer`,
-        provider: { "@id": ORG_ID },
-      },
+      ...(ROOM_VISUALIZER_ENABLED
+        ? [{
+            "@type": "SoftwareApplication",
+            "@id": APP_ROOM_ID,
+            name: "WG Room Visualizer",
+            applicationCategory: "DesignApplication",
+            operatingSystem: "Web",
+            url: `${BASE_URL}/room-visualizer`,
+            provider: { "@id": ORG_ID },
+          }]
+        : []),
       {
         "@type": "CreativeWorkSeries",
         "@id": PROJECTS_SERIES_ID,

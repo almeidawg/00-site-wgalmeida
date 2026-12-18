@@ -5,6 +5,7 @@ import { motion } from '@/lib/motion-lite';
 import ResponsiveWebpImage from '@/components/ResponsiveWebpImage';
 import './faq.css';
 import { getPublicPageImageSrc } from '@/data/publicPageImageCatalog';
+import { ROOM_VISUALIZER_ENABLED } from '@/data/featureFlags';
 
 const FAQ_CLUSTERS = [
   {
@@ -125,11 +126,13 @@ const FAQ_CLUSTERS = [
       {
         question: 'Como funciona a personalização de ambiente com moodboard da WG Almeida?',
         answer:
-          'O moodboard ajuda a transformar direção estética em uma prévia compartilhável, enquanto o room visualizer aproxima cores e atmosferas de uma experiência visual mais concreta. A ferramenta é útil para briefing e alinhamento inicial, mas contratação e material executivo seguem uma etapa técnica posterior.',
+          ROOM_VISUALIZER_ENABLED
+            ? 'O moodboard ajuda a transformar direção estética em uma prévia compartilhável, enquanto o room visualizer aproxima cores e atmosferas de uma experiência visual mais concreta. A ferramenta é útil para briefing e alinhamento inicial, mas contratação e material executivo seguem uma etapa técnica posterior.'
+            : 'O moodboard ajuda a transformar direção estética em uma prévia compartilhável de cores, estilos e atmosferas. A ferramenta é útil para briefing e alinhamento inicial, mas contratação e material executivo seguem uma etapa técnica posterior.',
         intent: 'moodboard design interiores',
         links: [
           { href: '/moodboard', label: 'Abrir moodboard' },
-          { href: '/room-visualizer', label: 'Abrir visualizador de ambientes' },
+          ...(ROOM_VISUALIZER_ENABLED ? [{ href: '/room-visualizer', label: 'Abrir visualizador de ambientes' }] : []),
         ],
       },
       {

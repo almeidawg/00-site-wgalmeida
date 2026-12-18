@@ -4,6 +4,7 @@ import { getICCRIWidgetCopy, getICCRICommercialHoldCopy, ICCRI_COMMERCIAL_RELEAS
 import { Link } from 'react-router-dom'
 import { trackCtaClick } from '@/lib/analytics'
 import { PRODUCT_URLS } from '@/data/company';
+import { ROOM_VISUALIZER_ENABLED } from '@/data/featureFlags';
 
 const CONTEXT_LABEL = {
   custo: 'custo de reforma',
@@ -25,7 +26,7 @@ const TOOL_LINKS = [
   { href: `${PRODUCT_URLS.easyrealstate}/calculo`, label: 'Avaliacao imobiliaria (AVM)', external: true },
   { to: '/easy-real-state', label: 'Calculadora de investimento imobiliário (EasyRealState)' },
   { to: '/moodboard-generator', label: 'Gerador de moodboard (WG/Build.tech)' },
-  { to: '/room-visualizer', label: 'Visualizador de ambientes' },
+  ...(ROOM_VISUALIZER_ENABLED ? [{ to: '/room-visualizer', label: 'Visualizador de ambientes' }] : []),
 ]
 
 const renderNavLink = (item) => {

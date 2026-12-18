@@ -8,6 +8,7 @@ import { motion } from '@/lib/motion-lite'
 import { ArrowRight, BarChart3, Building2, Landmark, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { PRODUCT_URLS } from '@/data/company';
+import { ROOM_VISUALIZER_ENABLED } from '@/data/featureFlags';
 import {
   getCommercialPackages,
   getCommercialService,
@@ -239,7 +240,7 @@ function ICCRICommercial() {
                 <li><Link className="text-wg-blue hover:underline" to="/easy-real-state">{copy.tools[2]}</Link></li>
                 <li><Link className="text-wg-blue hover:underline" to="/buildtech">{copy.tools[3]}</Link></li>
                 <li><Link className="text-wg-blue hover:underline" to="/tools/moodboard-generator">{copy.tools[4]}</Link></li>
-                <li><Link className="text-wg-blue hover:underline" to="/tools/room-visualizer">{copy.tools[5]}</Link></li>
+                {ROOM_VISUALIZER_ENABLED && <li><Link className="text-wg-blue hover:underline" to="/tools/room-visualizer">{copy.tools[5]}</Link></li>}
               </ul>
             </div>
           </aside>

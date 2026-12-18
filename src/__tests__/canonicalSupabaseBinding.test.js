@@ -21,8 +21,20 @@ describe('vinculo Supabase canonico nas APIs do site', () => {
     }
   });
 
-  it('a origem canonica e o ref do WGEasy de producao', () => {
-    const src = readFileSync(join(apiDir, '_supabaseCanonical.js'), 'utf8');
-    expect(src).toContain('https://xkvuhixxpfonfcwrvknm.supabase.co');
+  it('a origem canonica exportada e o ref do WGEasy de producao', async () => {
+    const mod = await import('../../api/_supabaseCanonical.js');
+    expect(mod.CANONICAL_SUPABASE_ORIGIN).toBe('https://xkvuhixxpfonfcwrvknm.supabase.co');
+  });
+
+  it('as APIs que falam com o Supabase importam e usam a constante canonica em codigo real', () => {
+    const stripComments = (src) =>
+      src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
+    for (const f of ['leads.js', 'campaigns.js', '_adminAuth.js']) {
+      const code = stripComments(readFileSync(join(apiDir, f), 'utf8'));
+      expect(code, f).toMatch(
+        /import\s*\{[^}]*\bCANONICAL_SUPABASE_ORIGIN\b[^}]*\}\s*from\s*['"]\.\/_supabaseCanonical\.js['"]/,
+      );
+      expect(code, f).toMatch(/\bSUPABASE_URL\s*=\s*CANONICAL_SUPABASE_ORIGIN\b/);
+    }
   });
 });

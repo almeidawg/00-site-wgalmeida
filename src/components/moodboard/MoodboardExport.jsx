@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from '@/lib/motion-lite';
 import { Download, Share2, Link, Mail, Copy, Check, FileImage, FileText } from 'lucide-react';
 import { Link as RouterLink } from 'react-router-dom';
+import { ROOM_VISUALIZER_ENABLED } from '@/data/featureFlags';
 
 const MoodboardExport = ({ colors, styles, onExport, moodboardId }) => {
   const [isSharing, setIsSharing] = useState(false);
@@ -160,7 +161,8 @@ const MoodboardExport = ({ colors, styles, onExport, moodboardId }) => {
         </>
       )}
 
-      {/* CTA for logged in features */}
+      {/* CTA do visualizador: oculto ate a migracao do login (ROOM_VISUALIZER_ENABLED) */}
+      {ROOM_VISUALIZER_ENABLED && (
       <div className="pt-4 border-t border-gray-100">
         <div className="bg-wg-orange/10 rounded-xl p-4">
           <p className="text-sm font-medium text-gray-800 mb-2">
@@ -177,6 +179,7 @@ const MoodboardExport = ({ colors, styles, onExport, moodboardId }) => {
           </RouterLink>
         </div>
       </div>
+      )}
     </div>
   );
 };
