@@ -211,4 +211,4 @@ Automacao residencial bem feita nao nasce do preço de um dispositivo. Ela nasce
 
 Enquanto a base comercial oficial dessa frente nao estiver homologada sem ruido, o caminho mais responsavel e usar este artigo para **planejar escopo** e nao para publicar faixa monetaria solta.
 
-Quando a camada de automacao entrar na governanca completa, a leitura publica passa a mostrar valor oficial com o mesmo criterio ja aplicado em ICCRI, marcenaria, turn key, varanda e ObraEasy.
+Quando a camada de automacao entrar na governanca completa, a leitura publica passa a mostrar valor oficial conforme a governança específica do serviço. As faixas comerciais ICCRI estão em homologação.

@@ -5,13 +5,15 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import ptBR from './locales/pt-BR.json';
 import en from './locales/en.json';
 import es from './locales/es.json';
+import fr from './locales/fr.json';
+import zhCN from './locales/zh-CN.json';
 
-export const SUPPORTED_LANGUAGES = ['pt-BR', 'en', 'es'];
+export const SUPPORTED_LANGUAGES = ['pt-BR', 'en', 'es', 'fr', 'zh-CN'];
 
 export function normalizeLanguageTag(lng) {
   if (!lng) return 'pt-BR';
 
-  const normalized = String(lng).trim().toLowerCase();
+  const normalized = String(lng).trim().toLowerCase().replaceAll('_', '-');
   if (!normalized) return 'pt-BR';
   
   // Prioridade absoluta para PT-BR se houver qualquer sinal de português
@@ -20,6 +22,8 @@ export function normalizeLanguageTag(lng) {
   const base = normalized.split('-')[0];
   if (base === 'en') return 'en';
   if (base === 'es') return 'es';
+  if (base === 'fr') return 'fr';
+  if (base === 'zh' && !/^zh-(tw|hk|mo|hant)/.test(normalized)) return 'zh-CN';
 
   return 'pt-BR';
 }
@@ -28,6 +32,8 @@ const resources = {
   'pt-BR': { translation: ptBR },
   en: { translation: en },
   es: { translation: es },
+  fr: { translation: fr },
+  'zh-CN': { translation: zhCN },
 };
 
 const i18n = createInstance();
@@ -53,7 +59,9 @@ function resolveTranslationValue(key, options = {}) {
   if (typeof key !== 'string' || !key) return undefined;
 
   const requestedLanguage = normalizeLanguageTag(options.lng || i18n.resolvedLanguage || i18n.language);
-  const candidates = [...new Set([requestedLanguage, 'pt-BR'])];
+  // Locales in rollout: prefer English over Portuguese only for keys still pending translation.
+  const bridge = requestedLanguage === 'fr' || requestedLanguage === 'zh-CN' ? 'en' : null;
+  const candidates = [...new Set([requestedLanguage, bridge, 'pt-BR'].filter(Boolean))];
 
   for (const lng of candidates) {
     const bundle = resources[lng]?.translation;
@@ -108,9 +116,15 @@ i18n
     keySeparator: '.', // Habilitado separador padrão para objetos aninhados
     nsSeparator: false,
     supportedLngs: SUPPORTED_LANGUAGES,
-    nonExplicitSupportedLngs: true,
+    // Códigos regionais já são normalizados pela aplicação; aceitar apenas os nomes registrados.
+    // 'true' rejeitava zh-CN ao comparar o prefixo 'zh' contra supportedLngs.
+    nonExplicitSupportedLngs: false,
     load: 'currentOnly',
-    fallbackLng: 'pt-BR',
+    fallbackLng: {
+      fr: ['en', 'pt-BR'],
+      'zh-CN': ['en', 'pt-BR'],
+      default: ['pt-BR'],
+    },
     debug: false,
     showSupportNotice: false,
     saveMissing: import.meta.env.DEV,

@@ -1,0 +1,1840 @@
+{
+  "consent": {
+    "title": "Confidentialité et cookies",
+    "description": "Les technologies essentielles assurent le fonctionnement du site. L’analyse et le marketing sont facultatifs. Vous pouvez modifier votre choix à tout moment sur les pages institutionnelles.",
+    "privacy": "Politique de confidentialité",
+    "preferences": "Préférences",
+    "essential": "Essentielles (toujours actives)",
+    "analytics": "Analyse des performances",
+    "marketing": "Marketing et publicité",
+    "reject": "Refuser les options",
+    "save": "Enregistrer le choix",
+    "accept": "Accepter les options",
+    "close": "Fermer",
+    "manage": "Préférences de confidentialité",
+    "storageError": "Nous n’avons pas pu enregistrer votre choix. La mesure sur cette page reste désactivée. Vérifiez les paramètres du navigateur avant de recharger."
+  },
+  "registerPage": {
+    "logoAlt": "Logo du Groupe WG Almeida",
+    "heading": "Créer un compte",
+    "subtitle": "Renseignez vos informations pour créer votre compte.",
+    "namePlaceholder": "Nom complet",
+    "emailPlaceholder": "Adresse e-mail",
+    "passwordPlaceholder": "Mot de passe",
+    "confirmPasswordPlaceholder": "Confirmer le mot de passe",
+    "submitting": "Création du compte...",
+    "submit": "Créer un compte",
+    "hasAccount": "Vous avez déjà un compte ?",
+    "loginLink": "Se connecter",
+    "toasts": {
+      "passwordMismatch": "Les mots de passe ne correspondent pas.",
+      "successTitle": "Inscription demandée",
+      "successDescription": "Consultez votre e-mail pour finaliser l'inscription si une confirmation est nécessaire.",
+      "weakTitle": "Mot de passe trop faible",
+      "weakDescription": "Utilisez au moins 8 caractères, dont des majuscules, des minuscules et des chiffres.",
+      "alreadyRegistered": "Cette adresse e-mail est déjà enregistrée.",
+      "error": "Impossible de créer le compte. Veuillez réessayer."
+    },
+    "requirements": {
+      "heading": "Exigences du mot de passe :",
+      "length": "Au moins 8 caractères",
+      "lower": "Une lettre minuscule (a-z)",
+      "upper": "Une lettre majuscule (A-Z)",
+      "number": "Un chiffre (0-9)"
+    },
+    "unavailable": "L'inscription est indisponible dans cet environnement."
+  },
+  "contactValidation": {
+    "invalidPhone": "Saisissez un numéro valide avec indicatif régional ou international (+)."
+  },
+  "roomVisualizerUnavailable": {
+    "heading": "Visualisateur d'espaces",
+    "description": "Le service de visualisation est indisponible dans cet environnement. Vous pouvez explorer Moodboard Studio ou contacter notre équipe.",
+    "cta": "Explorer Moodboard Studio"
+  },
+  "common": {
+    "loading": "Chargement...",
+    "error": "Une erreur s'est produite",
+    "retry": "Réessayer",
+    "close": "Fermer",
+    "back": "Retour",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "seeAll": "Tout voir",
+    "search": "Rechercher",
+    "compact": "Compact",
+    "intermediate": "Intermédiaire",
+    "wide": "Large",
+    "special": "Spécial",
+    "select": "Sélectionner",
+    "share": "Partager",
+    "copied": "Lien copié"
+  },
+  "cta": {
+    "learnMore": "En savoir plus"
+  },
+  "nav": {
+    "home": "Accueil",
+    "about": "À propos",
+    "brand": "La marque",
+    "architecture": "Architecture",
+    "engineering": "Ingénierie",
+    "carpentry": "Menuiserie sur mesure",
+    "projects": "Projets",
+    "process": "Notre méthode",
+    "testimonials": "Témoignages",
+    "contact": "Contact",
+    "store": "Boutique",
+    "blog": "Blog et articles",
+    "requestQuote": "Demander un devis",
+    "login": "Connexion",
+    "myAccount": "Mon compte",
+    "architectureCorporate": "Architecture d'entreprise",
+    "builderHighEnd": "Construction haut de gamme à São Paulo",
+    "renovationItaim": "Rénovation d'appartement à Itaim",
+    "turnKeyWork": "Travaux clés en main",
+    "styleMagazine": "Magazine des styles",
+    "moodboardGenerator": "Créateur de moodboards",
+    "roomVisualizer": "Visualiseur d'espaces",
+    "styleGuide": "Guide de style",
+    "requestProposal": "Demander une proposition"
+  },
+  "header": {
+    "unitsLabel": "Expertises",
+    "cartAria": "Ouvrir le panier",
+    "wgEasyAccess": "Accéder à WG Easy",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "languageLabel": "Langue du site",
+    "selectLanguage": "Choisir une langue",
+    "ctaSpecialist": "Parler à un spécialiste",
+    "saasMenuLabel": "Ouvrir les produits numériques"
+  },
+  "footer": {
+    "description": "Nous transformons des histoires en espaces alliant technique, design et sens.",
+    "navigation": "Navigation",
+    "units": "Expertises",
+    "regions": "Nos zones d'intervention",
+    "contact": "Contact",
+    "whatsapp": "WhatsApp",
+    "address": "São Paulo, SP – Brooklin",
+    "wgEasyAccess": "Accéder à WG Easy",
+    "rights": "Tous droits réservés",
+    "followInstagram": "Suivez-nous sur Instagram",
+    "followFacebook": "Retrouvez-nous sur Facebook",
+    "followLinkedin": "Rejoignez-nous sur LinkedIn",
+    "quickLinks": "Liens rapides",
+    "followUs": "Suivez-nous",
+    "privacy": "Politique de confidentialité",
+    "terms": "Conditions d'utilisation",
+    "resources": "Ressources",
+    "digitalTools": "Outils numériques",
+    "faq": "Questions fréquentes",
+    "requestProposal": "Demander une proposition"
+  },
+  "projectGallery": {
+    "kicker": "Galerie de projets",
+    "previous": "Projet précédent",
+    "next": "Projet suivant",
+    "goToPage": "Aller à la page {{page}}",
+    "viewInstagram": "Voir plus sur Instagram",
+    "close": "Fermer la galerie",
+    "previousPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante"
+  },
+  "instagramGallery": {
+    "kicker": "Nos projets",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "postAlt": "Projet WG Almeida sur Instagram {{id}}",
+    "viewOnInstagram": "Voir sur Instagram",
+    "goToPage": "Aller à la page {{page}}",
+    "viewMore": "Voir plus sur Instagram",
+    "close": "Fermer",
+    "previousPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante",
+    "openOnInstagram": "Ouvrir sur Instagram"
+  },
+  "seo": {
+    "home": {
+      "title": "Architecture, ingénierie et menuiserie | Grupo WG Almeida",
+      "description": "Depuis 2011, Grupo WG Almeida réunit architecture, ingénierie et menuiserie sur mesure pour des projets et travaux haut de gamme à São Paulo."
+    },
+    "proposal": {
+      "title": "Demander une proposition | Grupo WG Almeida",
+      "description": "Demandez votre proposition personnalisée en architecture, ingénierie et menuiserie haut de gamme."
+    },
+    "blog": {
+      "title": "Blog et magazine des styles | Grupo WG Almeida",
+      "description": "Inspirations, tendances et conseils techniques en architecture et design d'intérieur."
+    },
+    "contact": {
+      "title": "Contact | Grupo WG Almeida",
+      "description": "Contactez Grupo WG Almeida pour vos projets d'architecture, d'ingénierie et de menuiserie à São Paulo.",
+      "keywords": "contacter Grupo WG Almeida, architecture São Paulo, ingénierie São Paulo, menuiserie haut de gamme, travaux clés en main"
+    },
+    "login": {
+      "title": "Connexion | Grupo WG Almeida",
+      "description": "Connectez-vous pour suivre vos projets et propositions."
+    },
+    "register": {
+      "title": "Créer un compte | Grupo WG Almeida",
+      "description": "Créez votre compte pour suivre vos projets et vos commandes."
+    },
+    "account": {
+      "title": "Mon compte | Grupo WG Almeida",
+      "description": "Gérez vos données, commandes et projets."
+    },
+    "success": {
+      "title": "Commande confirmée",
+      "description": "Votre commande a bien été enregistrée. Nous vous contacterons prochainement pour la suite."
+    },
+    "testimonials": {
+      "title": "Témoignages | Grupo WG Almeida",
+      "description": "Avis de clients de Grupo WG Almeida sur des projets haut de gamme d'architecture, d'ingénierie et de menuiserie à São Paulo.",
+      "keywords": "avis Grupo WG Almeida, témoignages clients, architecture São Paulo, ingénierie São Paulo, menuiserie haut de gamme"
+    }
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Grupo WG Almeida · Depuis 2011",
+      "title": "Architecture · Ingénierie · Menuiserie.",
+      "subtitle": "Architecture, rénovations et travaux haut de gamme, du premier croquis à la livraison.",
+      "support": "Une seule équipe réunit conception architecturale, réalisation et menuiserie sur mesure.",
+      "subheadline": "Depuis 2011, nous réunissons conception, réalisation et gestion dans une même démarche.",
+      "ctaPrimary": "Demander un devis",
+      "ctaSecondary": "Découvrez nos projets"
+    },
+    "impactPhrases": [
+      "La technique dans chaque ligne. Le raffinement dans chaque détail.",
+      "Du projet à la livraison, en toute sérénité.",
+      "Une équipe. Une passion. Une exigence.",
+      "Là où chaque détail a un sens."
+    ],
+    "about": {
+      "kicker": "Depuis 2011, nous construisons et évoluons",
+      "title": "De la conception à la livraison, avec coordination et responsabilité.",
+      "paragraphs": [
+        "Grupo WG Almeida réunit architecture, ingénierie et menuiserie autour d'une ambition commune : relier les équipes, les processus, les décisions et la livraison.",
+        "Notre approche clés en main relie conception, chantier et menuiserie grâce à la planification, à la coordination technique et à des responsabilités claires."
+      ]
+    },
+    "stats": {
+      "since": "début de notre parcours",
+      "nuclei": "pôles actifs",
+      "turnkey": "intégration de bout en bout",
+      "buildtech": "création de WG/Build.tech"
+    },
+    "units": {
+      "kicker": "Nos expertises",
+      "title": "Spécialisation et intégration",
+      "subtitle": "Trois pôles complémentaires, aux compétences et responsabilités bien définies.",
+      "architecture": {
+        "title": "Architecture",
+        "description": "Projets architecturaux complets, intérieurs sur mesure, coordination technique et gestion des spécialités.",
+        "highlight": "Une architecture pensée pour être construite, avec esthétique et faisabilité."
+      },
+      "engineering": {
+        "title": "Ingénierie",
+        "description": "Réalisation de travaux résidentiels et professionnels clés en main, planification, calendrier, coûts et fournisseurs.",
+        "highlight": "Précision, méthode et responsabilité à chaque étape."
+      },
+      "carpentry": {
+        "title": "Menuiserie sur mesure",
+        "description": "Mobilier haut de gamme conçu et réalisé en harmonie avec le projet et les travaux.",
+        "highlight": "La menuiserie prolonge l'architecture, elle ne se limite pas à la compléter."
+      }
+    },
+    "methodology": {
+      "kicker": "Notre méthodologie",
+      "title": "Notre façon de travailler",
+      "subtitle": "Chaque étape est menée avec clarté, méthode et responsabilité.",
+      "steps": [
+        {
+          "title": "Comprendre vos besoins",
+          "desc": "Analyse approfondie de vos attentes et de l'espace"
+        },
+        {
+          "title": "Projet d'exécution",
+          "desc": "Plans techniques détaillés et complets"
+        },
+        {
+          "title": "Planification",
+          "desc": "Budget, technique et calendrier"
+        },
+        {
+          "title": "Réalisation intégrée",
+          "desc": "Travaux pilotés avec rigueur"
+        },
+        {
+          "title": "Menuiserie haut de gamme",
+          "desc": "Finitions et mobilier sur mesure"
+        },
+        {
+          "title": "Livraison accompagnée",
+          "desc": "Suivi après travaux et accompagnement"
+        }
+      ],
+      "quote": "« Ici, l'excellence n'est pas une promesse. C'est une méthode. »"
+    },
+    "colorTransformer": {
+      "palettes": {
+        "earth": "Tons terre",
+        "blue": "Bleus modernes",
+        "green": "Verts naturels"
+      },
+      "images": {
+        "armchair": "Fauteuil",
+        "livingRoom": "Salon",
+        "bedroom": "Chambre"
+      },
+      "labels": {
+        "original": "ORIGINAL",
+        "transformed": "TRANSFORMÉ",
+        "palette": "Palette",
+        "dragToCompare": "Faites glisser pour comparer",
+        "originalAlt": "Pièce d'origine",
+        "transformedAlt": "Pièce avec la nouvelle couleur appliquée"
+      },
+      "cta": "Découvrir d'autres espaces"
+    },
+    "turnKey": {
+      "kicker": "Ingénierie clés en main haut de gamme",
+      "title": "Du projet à la livraison, sous notre entière responsabilité.",
+      "points": [
+        "Conception et autorisations",
+        "Gestion et réalisation",
+        "Mobilier et décoration"
+      ],
+      "paragraph": "Nous coordonnons les aspects techniques et les différents corps de métier pour que vous n'ayez pas à gérer les prestataires. Un seul interlocuteur, une seule exigence de qualité.",
+      "quote": "Vos travaux entre de bonnes mains, du premier trait au dernier détail."
+    },
+    "turnKeyBadge": {
+      "unit": "Travaux clés en main",
+      "tag": "Gestion intégrée",
+      "label": "Ingénierie et gestion des travaux"
+    },
+    "turnKeyBlock": {
+      "paragraph": "Conception, travaux, menuiserie et livraison s'inscrivent dans un même parcours, avec gestion technique et prévisibilité.",
+      "benefits": [
+        "Projet d'exécution lié aux travaux",
+        "Délais et coûts suivis en temps réel",
+        "Menuiserie intégrée dès la planification",
+        "Livraison accompagnée selon les standards WG Almeida"
+      ],
+      "quote": "L'expérience du client doit rester simple ; nous prenons en charge la complexité.",
+      "cta": "Découvrir le processus clés en main",
+      "kicker": "WG Almeida clés en main",
+      "title": "Conception, travaux et livraison dans un parcours intégré.",
+      "imageAlt": "Travaux haut de gamme gérés par Grupo WG Almeida"
+    },
+    "closing": {
+      "title": "Votre projet avec intelligence et maîtrise.",
+      "ctaPrimary": "Demander une proposition",
+      "ctaSecondary": "Découvrir notre méthode"
+    },
+    "dashboard": {
+      "kicker": "Expérience et gestion",
+      "title": "Suivez votre chantier avec plus de clarté.",
+      "paragraph": "WG Easy rassemble les informations de planification et de suivi du chantier. Ce tableau est illustratif : les données réelles dépendent du projet et des modules souscrits.",
+      "features": [
+        "Planning en temps réel",
+        "Gestion des coûts et métrés",
+        "Journal de chantier avec photos",
+        "Échange direct avec l'équipe",
+        "Archives numériques des documents"
+      ],
+      "cards": [
+        {
+          "label": "Avancement illustratif",
+          "value": "67 % réalisés"
+        },
+        {
+          "label": "Délai illustratif",
+          "value": "Selon le planning"
+        }
+      ],
+      "systemUrl": "sistema.wgalmeida.com.br",
+      "panel": {
+        "phase": {
+          "label": "Phase actuelle",
+          "value": "Finitions"
+        },
+        "deadline": {
+          "label": "Délai",
+          "value": "Dans les temps"
+        },
+        "control": {
+          "label": "Suivi",
+          "value": "Rigoureux"
+        },
+        "items": [
+          {
+            "label": "Revêtements",
+            "status": "Terminé"
+          },
+          {
+            "label": "Menuiserie",
+            "status": "Production"
+          },
+          {
+            "label": "Peinture",
+            "status": "En attente"
+          }
+        ],
+        "status": {
+          "label": "Exemple de suivi",
+          "value": "Excellent",
+          "helper": "Données illustratives, non réelles"
+        }
+      }
+    }
+  },
+  "premiumIntro": {
+    "whatsappMessage": "Bonjour ! J'ai découvert le site WG Almeida et je souhaite concrétiser mon projet.",
+    "whatsappAria": "Contacter par WhatsApp",
+    "tagline": "Architecture • Ingénierie • Menuiserie",
+    "cta": {
+      "subtitle": "Échangez avec notre équipe",
+      "button": "Contacter sur WhatsApp"
+    },
+    "skip": "Passer",
+    "stages": {
+      "whoWeAre": {
+        "kicker": "Qui sommes-nous ?",
+        "line1": "Nous construisons",
+        "line2": "vos rêves avec excellence."
+      },
+      "ecosystem": {
+        "line1": "Un écosystème complet",
+        "line2": "de solutions intégrées."
+      },
+      "whatWeDo": {
+        "kicker": "Notre métier",
+        "line1": "De l'idée à la livraison.",
+        "line2": "Du trait au dernier détail."
+      },
+      "units": {
+        "kicker": "Nos expertises",
+        "line1": "Trois spécialités.",
+        "line2": "Une approche intégrée."
+      },
+      "architecture": {
+        "title": "Architecture",
+        "subtitle": "Design d'auteur et sensibilité esthétique."
+      },
+      "engineering": {
+        "title": "Ingénierie",
+        "subtitle": "Précision technique et maîtrise de la réalisation."
+      },
+      "carpentry": {
+        "title": "Menuiserie",
+        "subtitle": "Mobilier sur mesure haut de gamme."
+      },
+      "howWeWork": {
+        "kicker": "Méthodologie",
+        "line1": "L'excellence n'est pas une promesse.",
+        "line2": "C'est une méthode."
+      },
+      "impact": {
+        "line1": "Là où chaque détail",
+        "line2": "a un sens."
+      },
+      "finalCta": {
+        "line1": "Derrière chaque projet",
+        "line2": "se cache une HISTOIRE",
+        "line2Prefix": "se cache une",
+        "line2Highlight": "HISTOIRE",
+        "line3": "qui mérite d'être racontée."
+      },
+      "wgEasy": {
+        "kicker": "Technologie propriétaire",
+        "subtitle": "Suivez votre chantier à tout moment et où que vous soyez.",
+        "features": [
+          "Planning en temps réel",
+          "Dépenses réelles",
+          "Photos quotidiennes"
+        ]
+      }
+    }
+  },
+  "contactPage": {
+    "hero": {
+      "kicker": "Nous contacter",
+      "title": "Contactez-nous",
+      "subtitle": "Choisissez le canal qui vous convient. Notre équipe est prête à donner vie à votre projet.",
+      "imageAlt": "Contact de Grupo WG Almeida"
+    },
+    "info": {
+      "title": "Contact direct",
+      "subtitle": "Choisissez le meilleur moyen pour présenter votre demande. Notre équipe vous accompagnera pour définir les prochaines étapes.",
+      "phoneLabel": "Téléphone",
+      "phoneSupport": "WhatsApp et appels",
+      "emailLabel": "E-mail",
+      "emailSupport": "Réponse par e-mail",
+      "addressLabel": "Adresse",
+      "addressSupport": "Sur rendez-vous uniquement",
+      "addressValue": "Rua Guararapes, 305 – Brooklin – São Paulo, SP",
+      "hoursLabel": "Horaires",
+      "hoursSupport": "Service numérique WhatsApp",
+      "hoursValue": "Du lundi au vendredi, de 9 h à 18 h",
+      "whatsappCta": "Discuter sur WhatsApp",
+      "kicker": "Assistance directe"
+    },
+    "form": {
+      "antiSpamLabel": "Vérification anti-spam",
+      "name": "Nom complet",
+      "email": "E-mail",
+      "phone": "WhatsApp",
+      "phonePlaceholder": "(11) 99999-9999",
+      "subject": "Objet",
+      "message": "Message",
+      "submit": "Envoyer le message",
+      "sending": "Envoi en cours...",
+      "introKicker": "Formulaire de contact",
+      "introTitle": "Envoyez-nous un message",
+      "introSubtitle": "Remplissez les champs et nous vous répondrons dès que possible.",
+      "validation": {
+        "invalidEmail": "Saisissez une adresse e-mail valide",
+        "antiSpamRequired": "Confirmez la vérification anti-spam.",
+        "generalError": "Impossible d'enregistrer votre demande."
+      }
+    },
+    "toast": {
+      "successTitle": "Message envoyé",
+      "successDescription": "Merci ! Nous reviendrons vers vous rapidement.",
+      "errorTitle": "Erreur d'envoi",
+      "errorDescription": "Impossible d'envoyer votre message pour le moment."
+    }
+  },
+  "aboutPage": {
+    "hero": {
+      "kicker": "À propos de Grupo WG Almeida",
+      "title": "Depuis 2011, une expérience concrète devenue un écosystème intégré.",
+      "subtitle": "Architecture, ingénierie et menuiserie : une histoire ancrée dans la pratique.",
+      "imageAlt": "Espace haut de gamme réalisé par Grupo WG Almeida"
+    },
+    "stats": {
+      "since": "depuis nos débuts",
+      "nuclei": "pôles actifs",
+      "turnkey": "conception et réalisation intégrées",
+      "buildtech": "création de WG/Build.tech"
+    },
+    "story": {
+      "title": "De la conception à la livraison, une histoire de coordination.",
+      "paragraphs": [
+        "Depuis 2011, Grupo WG Almeida développe une expérience de terrain en architecture, ingénierie, menuiserie et gestion de projets.",
+        "Cette intégration a donné naissance à notre approche clés en main, qui relie conception, travaux, matériaux, mobilier, gestion et livraison pour limiter les interfaces et les reprises.",
+        "Ce parcours a consolidé une méthode qui réunit planification, réalisation et finitions, avec des décisions et responsabilités claires."
+      ]
+    },
+    "values": {
+      "mission": {
+        "title": "Mission",
+        "description": "Transformer les idées en espaces haut de gamme avec méthode, esthétique et responsabilité."
+      },
+      "vision": {
+        "title": "Vision",
+        "description": "Devenir une référence dans l'intégration de l'architecture, de l'ingénierie et de la menuiserie tout au long du chantier."
+      },
+      "values": {
+        "title": "Valeurs",
+        "description": "Clarté, rigueur technique, respect du client, qualité des finitions et engagement."
+      },
+      "purpose": {
+        "title": "Raison d'être",
+        "description": "Créer des espaces qui facilitent la vie et relient identité, conception et réalité."
+      }
+    },
+    "ceo": {
+      "role": "Fondateur · Opérateur · Bâtisseur",
+      "name": "William Almeida",
+      "imageAlt": "William Almeida, fondateur de Grupo WG Almeida",
+      "paragraphs": [
+        "William Almeida a construit son parcours en créant et en dirigeant des entreprises.",
+        "Au fil des années, il a géré directement budgets, délais, fournisseurs, clients, projets, travaux et décisions.",
+        "Plutôt que de séparer les logiciels des opérations, il a commencé à transformer ces défis en processus, données et outils pratiques.",
+        "Son expérience guide la coordination des équipes, des processus et des décisions, de la conception à la réalisation.",
+        "Aujourd'hui, il relie vision entrepreneuriale, gestion et réalisation pour améliorer l'expérience client et la livraison des projets."
+      ],
+      "signature": "William Almeida · Grupo WG Almeida"
+    },
+    "differential": {
+      "kicker": "La différence WG",
+      "title": "Une véritable intégration entre conception, travaux et livraison.",
+      "paragraph": "Vous n'avez pas à gérer les conflits entre fournisseurs, métiers et décisions techniques.",
+      "quote": "L'excellence repose sur les processus, la méthode et le suivi."
+    }
+  },
+  "projectsPage": {
+    "hero": {
+      "kicker": "Portfolio WG Almeida",
+      "title": "Des projets qui relient conception, réalisation et livraison.",
+      "subtitle": "Une sélection de réalisations où architecture, ingénierie et menuiserie répondent à la même exigence.",
+      "imageAlt": "Projets de Grupo WG Almeida"
+    },
+    "filters": [
+      {
+        "id": "all",
+        "label": "Tous"
+      },
+      {
+        "id": "residential",
+        "label": "Résidentiel"
+      },
+      {
+        "id": "corporate",
+        "label": "Professionnel"
+      }
+    ],
+    "meta": {
+      "area": "Surface",
+      "duration": "Durée"
+    },
+    "cta": {
+      "title": "Et si votre prochaine idée devenait un projet concret ?",
+      "subtitle": "Expliquez-nous votre besoin : nous vous guiderons à chaque étape.",
+      "button": "Démarrer mon projet"
+    },
+    "projects": [
+      {
+        "id": 1,
+        "title": "Maison Home Resort Acapulco",
+        "category": "residential",
+        "tags": [
+          "Architecture",
+          "Ingénierie",
+          "Menuiserie"
+        ],
+        "area": "650m²",
+        "duration": "24 mois",
+        "location": "Acapulco, Guarujá - SP",
+        "description": "Projet résidentiel complet dans une résidence haut de gamme, réunissant conception architecturale, réalisation technique et menuiserie sur mesure.",
+        "images": [
+          {
+            "label": "Façade principale"
+          },
+          {
+            "label": "Salon intégré"
+          },
+          {
+            "label": "Espace gourmet"
+          },
+          {
+            "label": "Piscine avec terrasse"
+          },
+          {
+            "label": "Suite parentale"
+          },
+          {
+            "label": "Détails de menuiserie"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Projet d'entreprise Alphaville",
+        "category": "corporate",
+        "tags": [
+          "Architecture",
+          "Ingénierie",
+          "Menuiserie"
+        ],
+        "area": "1.200m²",
+        "duration": "18 mois",
+        "location": "Alphaville, Barueri - SP",
+        "description": "Aménagement intégré d'espaces professionnels, avec étude technique, esthétique contemporaine et finitions haut de gamme.",
+        "images": [
+          {
+            "label": "Façade de l'entreprise"
+          },
+          {
+            "label": "Accueil de direction"
+          },
+          {
+            "label": "Espace ouvert"
+          },
+          {
+            "label": "Salle de réunion"
+          },
+          {
+            "label": "Bureau de direction"
+          },
+          {
+            "label": "Cuisine gourmet"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Résidence Porta do Sol",
+        "category": "residential",
+        "tags": [
+          "Architecture",
+          "Ingénierie"
+        ],
+        "area": "420m²",
+        "duration": "16 mois",
+        "location": "Mairinque - SP",
+        "description": "Maison située dans une résidence sécurisée, associant architecture contemporaine, ingénierie structurelle et nature environnante.",
+        "images": [
+          {
+            "label": "Vue de face"
+          },
+          {
+            "label": "Espace de vie"
+          },
+          {
+            "label": "Jardin"
+          },
+          {
+            "label": "Piscine"
+          },
+          {
+            "label": "Structure"
+          },
+          {
+            "label": "Finitions"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Transformation résidentielle",
+        "category": "residential",
+        "tags": [
+          "Rénovation",
+          "Avant et après",
+          "Clés en main"
+        ],
+        "area": "280m²",
+        "duration": "12 mois",
+        "location": "São Paulo - SP",
+        "description": "Rénovation complète réalisée clés en main, reliant planification, travaux et livraison finale selon une nouvelle approche des usages.",
+        "images": [
+          {
+            "label": "Résultat final 1"
+          },
+          {
+            "label": "Résultat final 2"
+          },
+          {
+            "label": "Résultat final 3"
+          },
+          {
+            "label": "Résultat final 4"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Rénovation en cours à Perdizes",
+        "category": "residential",
+        "tags": [
+          "Ingénierie",
+          "Rénovation résidentielle"
+        ],
+        "area": "127m²",
+        "duration": "En cours",
+        "location": "Perdizes, São Paulo - SP",
+        "description": "Travaux résidentiels en cours avec gestion de l'ingénierie, suivi technique et contrôle de l'exécution.",
+        "images": [
+          {
+            "label": "Perdizes · Photo 01"
+          },
+          {
+            "label": "Perdizes · Photo 02"
+          },
+          {
+            "label": "Perdizes · Photo 03"
+          },
+          {
+            "label": "Perdizes · Photo 04"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Résidence Morumbi",
+        "category": "residential",
+        "tags": [
+          "Ingénierie",
+          "Résidentiel haut de gamme"
+        ],
+        "area": "160m²",
+        "duration": "Sous gestion",
+        "location": "Morumbi, São Paulo - SP",
+        "description": "Projet résidentiel réalisé sous supervision technique, coordination des étapes et gestion organisée du chantier.",
+        "images": [
+          {
+            "label": "Morumbi · Photo 01"
+          },
+          {
+            "label": "Morumbi · Photo 02"
+          },
+          {
+            "label": "Morumbi · Photo 03"
+          }
+        ]
+      }
+    ]
+  },
+  "moodboardPage": {
+    "studio": {
+      "title": "Moodboard Studio",
+      "subtitle": "Pro Design Engine v2.0",
+      "editMode": "Mode studio immersif",
+      "editingNow": "Modification en cours",
+      "projectNamePlaceholder": "Nom du projet…",
+      "statusActive": "Brouillon enregistré dans ce navigateur",
+      "saveButton": "Enregistrer le moodboard",
+      "saving": "Enregistrement…",
+      "tabs": {
+        "styles": "Styles",
+        "colors": "Palettes",
+        "assets": "Bibliothèque"
+      },
+      "tooltips": {
+        "undo": "Annuler",
+        "redo": "Rétablir",
+        "clear": "Tout effacer",
+        "fullscreen": "Plein écran"
+      }
+    }
+  },
+  "regions": {
+    "defaults": {
+      "servicesTitle": "Solutions haut de gamme intégrées",
+      "coverage": "Nos services à {{region}}",
+      "highlightsTitle": "Pourquoi choisir WG Almeida à {{region}} ?",
+      "ctaTitle": "Prêt à lancer votre projet à {{region}} ?",
+      "ctaDescription": "Notre équipe organise les prochaines étapes, du brief et du périmètre au rendez-vous technique.",
+      "quote": "Conception, travaux et menuiserie intégrés pour des biens haut de gamme à {{region}}.",
+      "services": [
+        {
+          "title": "Architecture",
+          "items": [
+            "Projets résidentiels",
+            "Intérieurs d'auteur",
+            "Rénovations complètes"
+          ]
+        },
+        {
+          "title": "Ingénierie",
+          "items": [
+            "Travaux clés en main",
+            "Gestion de projets",
+            "Suivi technique"
+          ]
+        },
+        {
+          "title": "Menuiserie",
+          "items": [
+            "Mobilier sur mesure",
+            "Finitions haut de gamme",
+            "Intégration complète"
+          ]
+        }
+      ]
+    },
+    "itaim": {
+      "name": "Itaim Bibi",
+      "title": "Architecture et ingénierie haut de gamme à Itaim Bibi",
+      "metaDescription": "Spécialistes de la rénovation clés en main et de l'aménagement intérieur à Itaim Bibi. Estimation des coûts avec ICCRI et réalisation rigoureuse.",
+      "intro": [
+        "Itaim Bibi est l'un des quartiers les plus dynamiques de São Paulo, où raffinement et vie urbaine se rencontrent. Grupo WG Almeida y réunit architecture d'auteur, ingénierie de précision et menuiserie haut de gamme.",
+        "Nous utilisons l'ICCRI (indice intelligent des coûts de construction et de rénovation) pour établir des budgets transparents et justifiables, fondés sur les données du marché et une gestion technique rigoureuse."
+      ],
+      "highlights": [
+        "Maîtrise des règles des copropriétés haut de gamme d'Itaim",
+        "Budgets fondés sur des données réelles (ICCRI)",
+        "Logistique de chantier adaptée au quartier",
+        "Menuiserie interne pour des finitions d'exception"
+      ]
+    },
+    "vila-nova-conceicao": {
+      "name": "Vila Nova Conceição",
+      "title": "Projets de luxe et travaux clés en main à Vila Nova Conceição",
+      "metaDescription": "Architecture et construction haut de gamme à Vila Nova Conceição, de l'idée à la menuiserie sur mesure, avec prévisibilité et excellence.",
+      "intro": [
+        "À Vila Nova Conceição, le niveau d'exigence appelle une réalisation irréprochable. Grupo WG Almeida propose des solutions clés en main respectant l'exclusivité et l'esthétique raffinée du quartier.",
+        "Notre méthode associe la sensibilité du design d'intérieur à la rigueur du génie civil. Chaque détail de la rénovation est planifié pour garantir un chantier organisé, propre et fidèle au projet validé."
+      ],
+      "highlights": [
+        "Intérieurs qui valorisent le patrimoine immobilier de Vila Nova",
+        "Gestion clés en main : vous validez le projet, nous livrons les clés",
+        "Atelier de menuiserie dédié à la personnalisation",
+        "Suivi du chantier en temps réel via WG Easy"
+      ]
+    },
+    "brooklin": {
+      "name": "Brooklin",
+      "title": "Rénovation et architecture haut de gamme à Brooklin",
+      "metaDescription": "Transformez votre bien à Brooklin avec Grupo WG Almeida : architecture, ingénierie et menuiserie intégrées pour davantage de confort et de valeur.",
+      "intro": [
+        "Implantés à Brooklin, nous connaissons les besoins résidentiels et professionnels du quartier. Notre équipe propose une approche intégrée pour rénover avec sérénité et exigence esthétique.",
+        "La coopération entre architecture, ingénierie et menuiserie rend les travaux plus prévisibles. Du calcul structurel au moindre détail de menuiserie, tout suit un même niveau de gestion WG."
+      ],
+      "highlights": [
+        "Équipe locale pour un service réactif",
+        "Expertise en rénovation et valorisation immobilière à Brooklin",
+        "Projets résidentiels et professionnels intégrés",
+        "Suivi financier transparent via WG Easy"
+      ]
+    }
+  },
+  "units": {
+    "architecture": {
+      "methodTitle": "Une architecture haut de gamme commence par des décisions claires, avant le choix des finitions",
+      "methodDesc": "Il faut définir l'aménagement, les matériaux, les interfaces techniques et les travaux soumis à validation ou mesure avant que les délais et les coûts ne se resserrent.",
+      "addonTitle": "Avant de tout détailler, explorer ensemble les options esthétiques",
+      "addonDesc": "Cette étape facilite le démarrage, les échanges préalables et l'alignement entre client, architecte et famille avant les décisions importantes.",
+      "addonPoints": [
+        "Définir style, palette et ambiance en limitant les hésitations.",
+        "Réduire les reprises liées à un brief imprécis et à des références disparates.",
+        "Relier moodboard, visualisation et proposition accompagnée."
+      ],
+      "addonButton": "Ajouter au projet"
+    },
+    "engineering": {
+      "kicker": "Clés en main · Séquence technique",
+      "title": "Ingénierie et réalisation de travaux",
+      "subtitle": "Planification, réalisation et suivi technique de rénovations et travaux haut de gamme.",
+      "methodTitle": "L'ingénierie ne se résume pas à l'exécution : séquencer, valider et coordonner",
+      "methodDesc": "Sur le terrain, il s'agit d'ouvrir les travaux au bon moment, de tester avant de refermer, d'anticiper les achats critiques et de coordonner les équipes en parallèle.",
+      "addonTitle": "L'ingénierie progresse plus vite lorsque les choix visuels sont clarifiés",
+      "addonDesc": "Cette étape rassemble les références, limite les révisions tardives et rapproche les attentes visuelles des achats, des relevés et du démarrage des travaux.",
+      "addonPoints": [
+        "Anticiper les choix qui bloquent le chantier ou génèrent des reprises.",
+        "Clarifier le brief pour la coordination technique et les validations.",
+        "Faciliter l'approche préalable des rénovations et projets haut de gamme."
+      ],
+      "addonButton": "Intégrer à la proposition",
+      "etapas": {
+        "approved": "Validé",
+        "locked": "Bloqué",
+        "approveAction": "Valider l'étape",
+        "waitAction": "Attendre l'étape précédente"
+      }
+    },
+    "carpentry": {
+      "methodTitle": "La menuiserie ne se décide pas à la fin : elle se mesure, se valide et se fabrique au bon moment",
+      "methodDesc": "Sur un chantier coordonné, la menuiserie possède son propre calendrier de relevés, validation, fabrication et pose.",
+      "addonTitle": "La menuiserie gagne en qualité si les choix esthétiques sont validés avant la fabrication",
+      "addonDesc": "L'expérience visuelle aide à définir style, ambiance et usages avant les relevés définitifs, les plans d'exécution et la fabrication sur mesure.",
+      "addonPoints": [
+        "Valider matériaux, finitions et harmonie d'ensemble plus facilement.",
+        "Améliorer l'alignement entre client, architecte et atelier.",
+        "Faciliter les plans, la pose et la réception finale."
+      ],
+      "addonButton": "Ajouter au périmètre"
+    }
+  },
+  "proposalPage": {
+    "hero": {
+      "kicker": "Demande de devis",
+      "title": "Parlez-nous de votre projet",
+      "subtitle": "En quatre étapes, indiquez le type de bien, la prestation, la surface, le délai et vos coordonnées. Notre équipe examinera votre demande."
+    },
+    "benefits": {
+      "visual": "Expérience visuelle",
+      "addon": "Parlez-nous de vos besoins",
+      "action": "Accompagnement personnalisé"
+    },
+    "contexts": {
+      "moodboard": "Vous avez commencé avec le moodboard. Transformons cette orientation esthétique en brief et en proposition concrète.",
+      "room": "Vous avez exploré la visualisation d'espaces. Nous pouvons maintenant transformer ces choix en périmètre de projet ou en accompagnement.",
+      "buildtech": "Vous venez de WG/Build.tech. Examinons comment cette solution répond à vos enjeux commerciaux ou opérationnels.",
+      "process": "Vous avez découvert notre méthode. Relions-la à un échange avec l'équipe et à une proposition adaptée.",
+      "architecture": "Vous vous intéressez à l'architecture. La visualisation peut accélérer l'alignement esthétique, le brief et les validations.",
+      "engineering": "Vous vous intéressez à l'ingénierie. Relions les choix visuels à la séquence de travaux, aux achats essentiels et aux validations.",
+      "carpentry": "Vous vous intéressez à la menuiserie. Structurons la visualisation pour réduire les reprises lors des relevés, validations et fabrications.",
+      "turnkey": "Vous suivez le parcours clés en main. Intégrons la visualisation à la conception, aux travaux et à la livraison.",
+      "vila-nova": "Vous venez d'une page d'intérieurs haut de gamme. Transformons ces inspirations en brief, sélection et proposition accompagnée."
+    },
+    "intents": {
+      "obra": "Vous recherchez des travaux ou une rénovation. Définissons les coûts, les délais et la proposition technique.",
+      "marcenaria": "Vous envisagez une menuiserie sur mesure. Commençons par un brief visuel, puis les relevés et le devis.",
+      "design": "Vos références visuelles ont été enregistrées pour orienter le brief, le périmètre et la sélection. La proposition finale reste soumise à la validation technique de l'équipe WG.",
+      "investimento": "Vous souhaitez analyser un investissement. Nous pouvons réunir l'étude de faisabilité financière (EVF), l'estimation de valeur (AVM) et les coûts des travaux."
+    }
+  },
+  "architecturePage": {
+    "hero": {
+      "kicker": "Architecture WG Almeida",
+      "title": "Une architecture pour mieux vivre et travailler.",
+      "subtitle": "Des projets résidentiels et professionnels associant identité, fonctionnalité et faisabilité.",
+      "badge": "Conception, coordination et plans détaillés",
+      "imageAlt": "Projet architectural haut de gamme de Grupo WG Almeida"
+    },
+    "servicesKicker": "Expertise en architecture",
+    "servicesTitle": "Du concept au dossier d'exécution.",
+    "servicesSubtitle": "L'architecture définit l'intention esthétique, les besoins, l'ergonomie, la coordination technique et les choix qui influencent les travaux, la menuiserie et le budget.",
+    "services": [
+      {
+        "title": "Conception architecturale",
+        "description": "Étude des plans, volumes, implantation et identité des espaces, avec une analyse technique dès le départ."
+      },
+      {
+        "title": "Intérieurs d'auteur",
+        "description": "Sélection des matériaux, éclairages, finitions et ambiances pour les espaces résidentiels et professionnels."
+      },
+      {
+        "title": "Plans d'exécution",
+        "description": "Détails techniques pour limiter les doutes sur chantier, les reprises, les erreurs d'achat et les incompatibilités."
+      },
+      {
+        "title": "Coordination intégrée",
+        "description": "Architecture reliée à l'ingénierie, à la menuiserie, aux fournisseurs et au calendrier des travaux."
+      }
+    ],
+    "commitment": {
+      "imageAlt": "Espace haut de gamme avec architecture et réalisation intégrées",
+      "badge": "Une architecture conçue pour être réellement construite.",
+      "kicker": "Notre engagement technique",
+      "title": "Esthétique, méthode et décision dans un même parcours.",
+      "paragraphs": [
+        "L'architecture doit traduire le souhait en décisions concrètes : dimensions, matériaux, interfaces, priorités et responsabilités.",
+        "Lorsque le projet est relié aux travaux dès le début, le client comprend mieux son investissement et la réalisation gagne en prévisibilité.",
+        "Nous réunissons esthétique, technique et gestion pour donner à chaque choix un objectif et des conséquences claires."
+      ]
+    },
+    "cta": "Parlons de votre projet"
+  },
+  "engineeringPage": {
+    "hero": {
+      "imageAlt": "Chantier haut de gamme avec ingénierie et gestion intégrées"
+    },
+    "servicesKicker": "Séquence opérationnelle",
+    "servicesTitle": "L'ingénierie au service d'une exécution concrète.",
+    "services": [
+      {
+        "title": "Planification de chantier",
+        "description": "Organisation des étapes, achats essentiels, équipes et validations avant le début de l'exécution."
+      },
+      {
+        "title": "Coordination technique",
+        "description": "Analyse intégrée de l'architecture, des installations, de la menuiserie, des fournisseurs et des contraintes du chantier."
+      },
+      {
+        "title": "Gestion de l'exécution",
+        "description": "Suivi sur le terrain, séquencement des équipes, validation des étapes et réduction des reprises."
+      },
+      {
+        "title": "Livraison accompagnée",
+        "description": "Contrôle final, ajustements des finitions et réception organisée avec le client."
+      }
+    ],
+    "commitment": {
+      "imageAlt": "Équipe technique supervisant un chantier haut de gamme",
+      "kicker": "Engagement en ingénierie",
+      "title": "Maîtrise, prévisibilité et livraison dans un même parcours.",
+      "paragraphs": [
+        "L'ingénierie transforme les plans en séquences de travaux, avec des décisions claires avant que les délais et les budgets ne soient sous pression.",
+        "Chaque équipe doit travailler selon des critères de validation et des responsabilités définies, avec un impact financier visible.",
+        "Notre suivi relie planning, fournisseurs, achats et travaux pour limiter l'improvisation et protéger la qualité finale."
+      ],
+      "quote": "L'excellence ne s'improvise pas. Elle repose sur des méthodes, des critères et un suivi."
+    },
+    "cta": "Parlons de mes travaux"
+  },
+  "carpentryPage": {
+    "hero": {
+      "kicker": "Menuiserie sur mesure",
+      "title": "Une menuiserie sur mesure intégrée à votre espace.",
+      "subtitle": "Mobilier sur mesure pour particuliers et professionnels, pensé pour les usages, les matériaux et les finitions.",
+      "badge": "Fabrication sur mesure selon la méthode WG.",
+      "imageAlt": "Menuiserie sur mesure dans un intérieur haut de gamme"
+    },
+    "servicesKicker": "Détails techniques et fabrication",
+    "servicesTitle": "Une menuiserie pensée dès le début du projet.",
+    "servicesSubtitle": "La menuiserie organise dimensions, usages, finitions et fabrication pour unir esthétique et exécution.",
+    "services": [
+      {
+        "title": "Conception de menuiserie",
+        "description": "Plans détaillés du mobilier, modules, ergonomie, quincaillerie et intégration au plan de la pièce."
+      },
+      {
+        "title": "Sélection des finitions",
+        "description": "Choix des placages, motifs, couleurs, textures et associations cohérentes avec le projet."
+      },
+      {
+        "title": "Fabrication coordonnée",
+        "description": "Organisation des relevés, validations, fabrications et poses selon le calendrier du chantier."
+      },
+      {
+        "title": "Pose et livraison",
+        "description": "Installation accompagnée, ajustements finaux et contrôle des finitions pour une livraison soignée."
+      }
+    ],
+    "commitment": {
+      "imageAlt": "Détail de menuiserie sur mesure avec finitions haut de gamme",
+      "badge": "Le détail réussi dépend d'une décision prise au bon moment.",
+      "kicker": "Engagement sur les finitions",
+      "title": "Précision, matériaux et pose maîtrisée.",
+      "paragraphs": [
+        "La menuiserie doit être anticipée avant la fermeture des murs, des réseaux électriques et les derniers relevés.",
+        "Quand conception, métrés et fabrication sont coordonnés, les finitions gagnent en précision et le client en visibilité.",
+        "Notre structure relie plans techniques, sélection des matériaux et pose pour réduire les écarts entre attentes et livraison."
+      ]
+    },
+    "cta": "Parlons de votre menuiserie"
+  },
+  "storePage": {
+    "hero": {
+      "imageAlt": "Boutique de décoration et de design haut de gamme Grupo WG Almeida",
+      "title": "Boutique de décoration et de design haut de gamme",
+      "subtitle": "Des pièces sélectionnées pour compléter les projets d'architecture, d'intérieur et de menuiserie haut de gamme.",
+      "badge": "Sélection WG Almeida"
+    },
+    "loading": "Chargement des produits…",
+    "errors": {
+      "loadFailed": "Impossible de charger les produits.",
+      "loadError": "Erreur de chargement des produits : {{error}}"
+    },
+    "empty": {
+      "title": "Aucun produit disponible pour le moment.",
+      "subtitle": "Revenez bientôt découvrir les nouveautés de notre sélection."
+    },
+    "productFallback": {
+      "add": "Ajouter"
+    },
+    "cart": {
+      "title": "Panier",
+      "empty": "Votre panier est vide.",
+      "emptyTitle": "Panier vide",
+      "emptyDescription": "Ajoutez un article avant de finaliser votre commande.",
+      "checkout": "Passer commande",
+      "total": "Total",
+      "remove": "Retirer",
+      "checkoutErrorTitle": "Impossible de démarrer le paiement",
+      "checkoutErrorDescription": "Veuillez réessayer dans quelques instants.",
+      "errorTitle": "Impossible d'ajouter cet article au panier",
+      "addedTitle": "Produit ajouté",
+      "addedDescription": "{{title}} a été ajouté à votre panier."
+    },
+    "productDetail": {
+      "addedTitle": "Produit ajouté",
+      "addedDescription": "{{quantity}} × {{title}} ({{variant}}) ajouté au panier.",
+      "errorTitle": "Impossible d'ajouter cet article au panier",
+      "loadFailed": "Impossible de charger ce produit.",
+      "backToStore": "Retour à la boutique",
+      "loadError": "Erreur de chargement du produit : {{error}}",
+      "prevImage": "Image précédente",
+      "nextImage": "Image suivante",
+      "goToImage": "Aller à l'image {{index}}",
+      "options": "Options",
+      "addToCart": "Ajouter au panier",
+      "inStock": "{{count}} en stock",
+      "lowStock": "Plus que {{count}} en stock",
+      "unavailable": "Produit indisponible"
+    }
+  },
+  "blogPage": {
+    "hero": {
+      "featured": "Article à la une",
+      "cta": "Lire l'article"
+    },
+    "notFound": {
+      "title": "Aucun article ne correspond aux filtres sélectionnés."
+    },
+    "newsletter": {
+      "title": "Recevez nos inspirations par e-mail",
+      "subtitle": "Tendances, guides techniques et idées pour mieux décider avant de concevoir, rénover ou construire.",
+      "placeholder": "Votre adresse e-mail",
+      "button": "S'inscrire",
+      "leadName": "Abonné à la newsletter du blog",
+      "leadSubject": "Inscription à la newsletter du blog",
+      "leadMessage": "Inscription à la newsletter du blog WG Almeida.",
+      "successMessage": "Inscription confirmée. Vous recevrez nos contenus à cette adresse e-mail.",
+      "submitError": "Impossible de terminer votre inscription pour le moment. Réessayez dans quelques instants."
+    },
+    "leadCapture": {
+      "offers": {
+        "architecture": {
+          "eyebrow": "Prochaine étape du projet",
+          "title": "Envie de transformer cette inspiration en brief concret ?",
+          "description": "Laissez vos coordonnées et le contexte de votre lecture sera transmis à l'équipe.",
+          "cta": "Faire avancer mon projet"
+        },
+        "engineering": {
+          "eyebrow": "Premier diagnostic",
+          "title": "Besoin d'évaluer la faisabilité, les coûts ou la réalisation ?",
+          "description": "Laissez vos coordonnées sans devoir répéter vos recherches.",
+          "cta": "Demander une première évaluation"
+        },
+        "carpentry": {
+          "eyebrow": "Évaluation de l'espace",
+          "title": "Envie d'adapter cette inspiration à votre intérieur ?",
+          "description": "Laissez vos coordonnées et prenons cet article comme point de départ.",
+          "cta": "Évaluer mon espace"
+        },
+        "default": {
+          "eyebrow": "Poursuivons la conversation",
+          "title": "Envie d'appliquer ces idées à votre projet ou activité ?",
+          "description": "Laissez vos coordonnées ; l'article et l'origine de votre visite accompagneront votre demande.",
+          "cta": "Parler avec l'équipe WG"
+        }
+      },
+      "privacy": "Vos données seront utilisées pour répondre à votre demande et analyser l'origine commerciale de votre prise de contact.",
+      "successTitle": "Demande reçue.",
+      "successDescription": "L'article consulté a été associé à votre demande.",
+      "fields": {
+        "name": "Nom",
+        "email": "E-mail",
+        "whatsapp": "WhatsApp",
+        "optional": "facultatif",
+        "optionalPlaceholder": "Facultatif"
+      },
+      "antiSpamLabel": "Vérification anti-spam",
+      "antiSpamRequired": "Veuillez confirmer la vérification anti-spam avant l'envoi.",
+      "submitError": "Impossible d'enregistrer votre demande.",
+      "subject": "Contact issu du blog : {{title}}",
+      "message": "Je souhaite parler avec WG après avoir lu l'article « {{title}} ». Emplacement du formulaire : {{placement}}."
+    }
+  },
+  "googleReviews": {
+    "description": "Architecture, ingénierie et menuiserie haut de gamme à São Paulo",
+    "count": "• Plus de 50 avis",
+    "countWithValue": "• {{count}} avis",
+    "viewAll": "Voir tous les avis sur Google",
+    "reviews": [
+      {
+        "id": 1,
+        "name": "Mariana S.",
+        "rating": 5,
+        "date": "il y a 2 semaines",
+        "text": "Rénovation complète, réalisée avec beaucoup de soin et d'attention aux détails. Le résultat a dépassé nos attentes.",
+        "avatar": "M"
+      },
+      {
+        "id": 2,
+        "name": "Carlos Eduardo R.",
+        "rating": 5,
+        "date": "il y a 1 mois",
+        "text": "Projet d'architecture et de menuiserie irréprochable. Délais respectés et équipe très professionnelle.",
+        "avatar": "C"
+      },
+      {
+        "id": 3,
+        "name": "Ana Paula M.",
+        "rating": 5,
+        "date": "il y a 1 mois",
+        "text": "L'espace professionnel a été transformé grâce à une coordination remarquable entre ingénierie et menuiserie.",
+        "avatar": "A"
+      }
+    ]
+  },
+  "testimonialsPage": {
+    "hero": {
+      "kicker": "Témoignages",
+      "title": "Ils ont déjà construit avec Grupo WG Almeida.",
+      "subtitle": "Retours de clients ayant confié leurs projets d'architecture, d'ingénierie et de menuiserie, du premier brief à la livraison.",
+      "imageAlt": "Espace haut de gamme livré par Grupo WG Almeida"
+    },
+    "google": {
+      "kicker": "Avis Google",
+      "title": "Une note attribuée par de véritables clients.",
+      "subtitle": "La note affichée provient du profil Google de Grupo WG Almeida et des avis publics de ses clients.",
+      "note": "Basé sur",
+      "ctaMaps": "Voir sur Google Maps",
+      "ctaReview": "Donner un avis sur Google"
+    },
+    "stats": [
+      "Années d'expérience",
+      "Projets livrés",
+      "Engagement pour le résultat"
+    ],
+    "partners": {
+      "kicker": "Fournisseurs partenaires",
+      "title": "Des marques au service de la qualité d'exécution.",
+      "subtitle": "Nous collaborons avec des fournisseurs de référence pour garantir finitions, durabilité et cohérence technique."
+    },
+    "cta": {
+      "title": "Et si votre projet devenait notre prochain témoignage ?",
+      "subtitle": "Contactez Grupo WG Almeida pour découvrir notre accompagnement, de la conception à la livraison.",
+      "whatsapp": "Discuter sur WhatsApp",
+      "message": "Envoyer un message",
+      "whatsappMessage": "Bonjour ! J'ai lu les témoignages sur le site Grupo WG Almeida et j'aimerais en savoir plus sur un projet."
+    }
+  },
+  "messages": {
+    "wgExperienceCore": "La complexité, les règles et l'automatisation travaillent en coulisses. L'expérience visible doit rester claire, intuitive et utile pour décider et agir.",
+    "wgAutomationPromise": "La technologie WG vise à réduire les frictions, automatiser les tâches, organiser l'information et simplifier le quotidien de ceux qui vendent, approuvent, conçoivent, réalisent ou investissent.",
+    "obraeasyPromise": "ObraEasy organise les travaux selon les véritables étapes opérationnelles : ce qui commence d'abord, ce qui dépend des relevés, ce qui doit être validé et ce qui peut être produit en parallèle.",
+    "obraeasyB2B": "ObraEasy relie faisabilité, étapes opérationnelles, réalisation et dépenses réelles afin de limiter les suppositions pour les réhabilitations et rénovations à fort budget.",
+    "obraeasyBenchmarks": "SINAPI, CUB/SINDUSCON et FipeZap servent de références. La différence WG consiste à transformer les données du marché, les budgets et les travaux réels en informations utiles à la décision.",
+    "iccriPositioning": "L'ICCRI (Indice intelligent des coûts de construction et rénovation WG Almeida) relie catégories, services, coûts et suivi opérationnel des travaux. Plus d'informations sur wgalmeida.com.br/iccri.",
+    "marketReferences": "SINAPI, CUB/SINDUSCON, FipeZAP et d'autres sources servent de références. L'expérience utilisateur suit la méthodologie opérationnelle de WG Almeida.",
+    "easyRealStateB2B": "Easy Real Estate relie valeur actuelle, prix final réel et potentiel de valorisation après travaux dans un même parcours pour éclairer les décisions immobilières importantes.",
+    "easyRealStateConfidence": "L'évaluation d'un bien n'a pas besoin de se présenter comme certaine. Elle peut être expérimentale, accompagnée ou solidement justifiée selon la qualité des données disponibles.",
+    "easyRealStateBenchmarks": "Le moteur s'appuie sur des références nationales et internationales d'estimation automatisée (AVM), de prix réels et de valorisation ; l'avantage WG réside dans le lien entre marché, travaux et création de valeur.",
+    "obraeasyCapture": "Dans l'écosystème WG, les travaux ne sont plus uniquement un coût. Ils révèlent aussi dans quelle mesure la stratégie de valorisation du bien est protégée, validée ou libérée par la réalisation.",
+    "wgExperienceSystem": "Le système d'expérience WG transforme inspirations, styles, brief et contexte en un parcours plus clair de choix visuels, d'alignement et de réalisation.",
+    "wgExperienceAddon": "En option, ce service peut intervenir avant le projet, en phase commerciale ou pour aligner client, agent immobilier, architecte et équipe.",
+    "wgExperienceConversion": "Cette couche ne vise pas à ajouter un outil, mais à limiter les hésitations, organiser les préférences et rapprocher les inspirations des propositions et des travaux concrets."
+  },
+  "styleMagazine": {
+    "hero": {
+      "kicker": "Magazine des styles",
+      "title": "Quel est votre style ?",
+      "subtitle": "Explorez notre sélection de styles pour les intérieurs résidentiels. Découvrez celui qui reflète votre personnalité et créez un intérieur unique.",
+      "stats": {
+        "styles": "Styles",
+        "guide": "Guide complet",
+        "inspiration": "Inspiration"
+      }
+    },
+    "grid": {
+      "title": "Explorez nos styles",
+      "subtitle": "Chaque style raconte une histoire. Trouvez celui qui vous ressemble.",
+      "featured": "À la une",
+      "explore": "Découvrir le style",
+      "loading": "Chargement des styles…",
+      "indexTitle": "Index complet des styles"
+    },
+    "cta": {
+      "title": "Prêt à transformer votre espace ?",
+      "subtitle": "Nos architectes et designers vous accompagnent pour créer un espace à votre image.",
+      "button": "Demander un conseil gratuit"
+    }
+  },
+  "blog": {
+    "readMore": "Lire la suite",
+    "newsletter": {
+      "title": "Recevez des inspirations par e-mail",
+      "subtitle": "Inscrivez-vous pour recevoir les dernières tendances et conseils en architecture, ingénierie et design.",
+      "placeholder": "Votre adresse e-mail",
+      "button": "S'inscrire"
+    },
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié !",
+    "relatedInterest": "Ces articles peuvent aussi vous intéresser",
+    "moreArticles": "Plus d'articles",
+    "categories": {
+      "all": "Tous",
+      "architecture": "Architecture",
+      "engineering": "Ingénierie",
+      "carpentry": "Menuiserie"
+    },
+    "title": "Blog et magazine des styles",
+    "subtitle": "Inspiration, technique et décisions éclairées pour l'architecture, l'ingénierie, la menuiserie et les travaux."
+  },
+  "obraeasyPage": {
+    "hero": {
+      "kicker": "B2B pour les réhabilitations, rénovations, petites opérations et activités immobilières",
+      "title": "Coûts réels, étapes opérationnelles et <span class=\"text-wg-orange\">exécution maîtrisée</span> dans un même parcours.",
+      "subtitle": "ObraEasy relie études de faisabilité (EVF), ICCRI, planning, finances et réalisation pour faciliter les décisions avec moins d'incertitudes et davantage de prévisibilité."
+    }
+  },
+  "easyRealStatePage": {
+    "hero": {
+      "kicker": "B2B pour agents immobiliers, agences et investisseurs",
+      "title": "Valeur actuelle, prix de vente réel et <span class=\"text-wg-orange\">création de valeur</span> dans une même analyse.",
+      "subtitle": "Une intelligence immobilière pour mieux argumenter la valeur, analyser le marché et identifier le potentiel de valorisation."
+    }
+  },
+  "brandPage": {
+    "hero": {
+      "kicker": "Identité WG Almeida",
+      "title": "La marque WG Almeida",
+      "subtitle": "Notre marque reflète une organisation intégrée d'architecture, d'ingénierie et de menuiserie, tournée vers la clarté, la fiabilité et la qualité des livraisons."
+    },
+    "purpose": {
+      "kicker": "Raison d'être de la marque",
+      "title": "Une identité conçue pour réunir esthétique, technique et réalisation.",
+      "paragraphs": [
+        "La marque WG Almeida est née de la rencontre entre sensibilité esthétique, rigueur technique et responsabilité opérationnelle.",
+        "Chaque métier porte la même promesse : simplifier les décisions complexes et offrir au client un parcours cohérent, clair et traçable."
+      ]
+    },
+    "mission": {
+      "title": "Mission",
+      "paragraphs": [
+        "Concevoir, planifier et réaliser des espaces haut de gamme avec méthode, précision et attention à chaque étape.",
+        "Réduire les frictions entre conception et chantier grâce à une organisation intégrée, guidée par les données et appuyée par une technologie propre."
+      ],
+      "quote": "L'excellence ne s'improvise pas. Elle repose sur des méthodes, des critères et un suivi."
+    },
+    "vision": {
+      "title": "Vision",
+      "paragraphs": [
+        "Devenir une référence dans l'intégration de l'architecture, de l'ingénierie et de la menuiserie.",
+        "Évoluer constamment pour apporter plus de clarté, de maîtrise et de qualité d'expérience aux projets résidentiels et professionnels."
+      ],
+      "tags": [
+        "Intégration",
+        "Précision",
+        "Expérience",
+        "Menuiserie"
+      ]
+    },
+    "valuesSection": {
+      "title": "Les valeurs qui portent notre activité",
+      "subtitle": "Des principes qui guident les décisions, le service, la conception, les travaux et le suivi après livraison."
+    },
+    "values": [
+      {
+        "title": "Clarté",
+        "description": "Communication précise, décisions traçables et attentes bien alignées."
+      },
+      {
+        "title": "Responsabilité",
+        "description": "Engagement sur les délais, les budgets, la technique et l'impact de chaque choix."
+      },
+      {
+        "title": "Précision",
+        "description": "Détails, coordination et contrôle pour limiter les reprises."
+      },
+      {
+        "title": "Intégration",
+        "description": "Architecture, ingénierie et menuiserie réunies autour d'une même méthode."
+      },
+      {
+        "title": "Évolution",
+        "description": "Amélioration continue des processus, des outils et de l'expérience client."
+      },
+      {
+        "title": "Sécurité",
+        "description": "Décisions techniques fondées sur des critères, des documents et des responsabilités."
+      },
+      {
+        "title": "Créativité",
+        "description": "Des solutions d'auteur adaptées aux usages réels et aux modes de vie."
+      },
+      {
+        "title": "Excellence",
+        "description": "Finitions, service et livraison soumis à la même exigence de qualité."
+      }
+    ],
+    "colorsSection": {
+      "title": "Palette de couleurs institutionnelle",
+      "subtitle": "Des couleurs définies par leur signification, leurs usages et leur lien avec les métiers du groupe."
+    },
+    "colors": [
+      {
+        "name": "Noir WG",
+        "hex": "#2E2E2E",
+        "rgb": "46, 46, 46",
+        "meaning": "Sophistication, contraste et identité institutionnelle.",
+        "usage": "Base haut de gamme, titres et fonds marquants."
+      },
+      {
+        "name": "Orange WG",
+        "hex": "#F25C26",
+        "rgb": "242, 92, 38",
+        "meaning": "Énergie, action et proximité commerciale du groupe.",
+        "usage": "Boutons d'action, mises en avant et points de conversion."
+      },
+      {
+        "name": "Bleu technique",
+        "hex": "#2B4580",
+        "rgb": "43, 69, 128",
+        "meaning": "Rigueur technique, sécurité et chantier maîtrisé.",
+        "usage": "Ingénierie, indicateurs et validations."
+      },
+      {
+        "name": "Vert minéral",
+        "hex": "#5E9B94",
+        "rgb": "94, 155, 148",
+        "meaning": "Design, esthétique et expérience de l'espace.",
+        "usage": "Architecture, projets et briefs."
+      },
+      {
+        "name": "Brun chêne",
+        "hex": "#8B5E3C",
+        "rgb": "139, 94, 60",
+        "meaning": "Matière, texture et finition sur mesure.",
+        "usage": "Menuiserie, bois et détails artisanaux."
+      }
+    ],
+    "typography": {
+      "title": "Une typographie discrète et affirmée",
+      "subtitle": "La communication visuelle privilégie la lisibilité, l'espace et l'élégance sans surcharge.",
+      "titleLabel": "Titres",
+      "titleDesc": "Pour les messages institutionnels, les pages principales et les appels marquants.",
+      "bodyLabel": "Textes",
+      "bodyDesc": "Pour expliquer clairement les processus, bénéfices et informations techniques.",
+      "sampleTitle": "La précision se remarque dans les détails.",
+      "sampleText": "La typographie accompagne une expérience visuelle sobre, organisée et haut de gamme."
+    },
+    "nuclei": {
+      "title": "Trois pôles, une même expérience",
+      "subtitle": "Architecture, ingénierie et menuiserie réunies autour d'une identité commune.",
+      "items": [
+        {
+          "name": "WG Architecture",
+          "description": "Concept, brief, plans, esthétique et expérience de l'espace.",
+          "color": "#5E9B94"
+        },
+        {
+          "name": "WG Ingénierie",
+          "description": "Planification, faisabilité, réalisation, suivi technique et chantier.",
+          "color": "#2B4580"
+        },
+        {
+          "name": "WG Menuiserie",
+          "description": "Mobilier sur mesure, finitions, fabrication et pose.",
+          "color": "#8B5E3C"
+        }
+      ]
+    },
+    "turnKey": {
+      "badge": "Approche clés en main",
+      "title": "De l'idée à la livraison, avec une identité cohérente.",
+      "subtitle": "La méthode WG organise les étapes pour limiter les malentendus, améliorer la prévisibilité et garder une ligne commune entre conception et réalisation.",
+      "steps": [
+        {
+          "num": "01",
+          "title": "Diagnostic",
+          "desc": "Comprendre le contexte, les besoins et les priorités."
+        },
+        {
+          "num": "02",
+          "title": "Concept",
+          "desc": "Définir l'orientation esthétique, technique et fonctionnelle."
+        },
+        {
+          "num": "03",
+          "title": "Projet",
+          "desc": "Détails, coordination et documentation."
+        },
+        {
+          "num": "04",
+          "title": "Planification",
+          "desc": "Calendrier, coûts, achats et risques."
+        },
+        {
+          "num": "05",
+          "title": "Réalisation",
+          "desc": "Suivi du chantier avec contrôle et traçabilité."
+        },
+        {
+          "num": "06",
+          "title": "Livraison",
+          "desc": "Finitions, vérifications et expérience du client."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Construisons une expérience cohérente, du premier contact à la livraison.",
+      "subtitle": "Échangez avec Grupo WG Almeida et découvrez comment architecture, ingénierie et menuiserie peuvent se compléter pour votre projet.",
+      "primary": "Contacter Grupo WG",
+      "secondary": "Voir les projets"
+    }
+  },
+  "homeUi": {
+    "iccri": {
+      "title": "Combien pourrait coûter la rénovation de votre bien ?",
+      "description": "Planifiez avant de commencer. Utilisez l'étude de faisabilité financière (EVF) sur ObraEasy pour simuler le coût des travaux. L'ICCRI est un référentiel technique de coûts. Cette estimation ne remplace pas un devis personnalisé.",
+      "cost": "Estimation du coût des travaux",
+      "business": "Référence de coût au m²",
+      "value": "Planification du budget",
+      "open": "Comprendre le référentiel ICCRI",
+      "partners": "ICCRI pour les professionnels de l'immobilier",
+      "simulate": "Estimer le coût de ma rénovation",
+      "kicker": "Planifiez votre rénovation",
+      "strip": "Vous envisagez des travaux ? Estimez leur coût.",
+      "stripCta": "Estimer ma rénovation"
+    },
+    "styles": {
+      "title": "Styles à la une",
+      "subtitle": "Trouvez le style qui vous ressemble",
+      "all": "Découvrir les 30 styles",
+      "cards": {
+        "minimalismo": {
+          "name": "Minimalisme",
+          "description": "Moins, c'est mieux. Lignes épurées et élégance."
+        },
+        "moderno": {
+          "name": "Moderne",
+          "description": "Design contemporain et technologie."
+        },
+        "industrial": {
+          "name": "Industriel",
+          "description": "Esthétique urbaine et structures apparentes."
+        },
+        "contemporaneo": {
+          "name": "Contemporain",
+          "description": "Souple, éclectique et toujours actuel."
+        },
+        "japandi": {
+          "name": "Japandi",
+          "description": "L'harmonie japonaise et scandinave."
+        },
+        "classico": {
+          "name": "Classique",
+          "description": "Élégance intemporelle et détails raffinés."
+        }
+      }
+    },
+    "moodboard": {
+      "before": "Créez votre",
+      "after": "et précisez la direction esthétique du projet",
+      "description": "Explorez styles, palettes et inspirations pour transformer des idées éparses en un parcours de choix visuels, d'alignement et de réalisation.",
+      "benefit1": "Découverte guidée des styles",
+      "benefit2": "Base pour la visualisation et le brief",
+      "primary": "Créer mon Moodboard",
+      "secondary": "Passer au projet"
+    },
+    "googleReviews": "Avis Google"
+  },
+  "seoRoutes": {
+    "about": {
+      "title": "À propos | Grupo WG Almeida",
+      "description": "Architecture, ingénierie, menuiserie et technologie : une histoire ancrée dans la pratique."
+    },
+    "brand": {
+      "title": "La marque | Grupo WG Almeida",
+      "description": "Notre marque reflète une organisation intégrée d'architecture, d'ingénierie et de menuiserie, tournée vers la clarté, la fiabilité et la qualité des livraisons."
+    },
+    "projects": {
+      "title": "Projets | Grupo WG Almeida",
+      "description": "Une sélection de réalisations où architecture, ingénierie et menuiserie répondent à la même exigence."
+    },
+    "architecture": {
+      "title": "Architecture | Grupo WG Almeida",
+      "description": "Des projets résidentiels et professionnels reliant concept, plan, technique et exécution dès les premières décisions."
+    },
+    "engineering": {
+      "title": "Ingénierie | Grupo WG Almeida",
+      "description": "L'ingénierie transforme les plans en séquences de travaux, avec des décisions claires avant que les délais et les budgets ne soient sous pression."
+    },
+    "carpentry": {
+      "title": "Menuiserie sur mesure | Grupo WG Almeida",
+      "description": "Mobilier sur mesure, plans techniques détaillés et fabrication coordonnée pour des espaces résidentiels et professionnels haut de gamme."
+    },
+    "testimonials": {
+      "title": "Témoignages | Grupo WG Almeida",
+      "description": "Retours de clients ayant confié leurs projets d'architecture, d'ingénierie et de menuiserie, du premier brief à la livraison."
+    },
+    "store": {
+      "title": "Boutique | Grupo WG Almeida",
+      "description": "Des pièces sélectionnées pour compléter les projets d'architecture, d'intérieur et de menuiserie haut de gamme."
+    }
+  },
+  "moodboardCore": {
+    "studio": {
+      "seoTitle": "Studio | Moodboard immersif",
+      "welcome": "Bienvenue dans le Studio. Commencez par choisir vos styles préférés pour donner forme à votre vision.",
+      "prompt": "Commencez par définir la base de votre vision. Lequel de ces styles correspond le mieux à votre projet ?",
+      "styleMix": "Excellent choix. L'association de {{names}} forme une base raffinée. Vous pouvez composer manuellement ou générer une première proposition technique.",
+      "colorsHarmony": "J'ai synchronisé {{count}} teintes selon vos styles. Cette palette équilibre chaleur et précision technique.",
+      "finishesInsight": "Pour le style {{style}}, j'ai privilégié les revêtements grand format et les métaux à finition brossée.",
+      "decorInsight": "La sélection décorative met en avant les textures naturelles et l'éclairage d'ambiance pour donner vie à l'ensemble.",
+      "assetsInsight": "Un espace pour vos références externes. Ajoutez des photos de fournisseurs ou du chantier pour compléter le dossier.",
+      "autoComposed": "J'ai étudié le catalogue et créé une composition initiale basée sur {{style}}, avec des références techniques pour les finitions et la décoration.",
+      "savedAt": "Enregistré localement à {{time}}",
+      "imageExportSuccess": "Image du moodboard créée.",
+      "imageExportError": "Impossible de générer l'image.",
+      "shareSuccess": "Lien du moodboard copié.",
+      "shareFallback": "Lien créé. Copiez-le depuis la barre d'adresse si nécessaire.",
+      "clearConfirm": "Effacer tout votre travail actuel dans le Studio ?",
+      "clearDone": "Espace de travail effacé.",
+      "selectAtLeastOne": "Choisissez au moins un style pour composer le projet.",
+      "composing": "Composition du dossier…",
+      "compose": "Composer le dossier technique",
+      "chooseFinishes": "Choisir les finitions",
+      "decorElements": "Éléments décoratifs",
+      "nextPalette": "Suivant : définir la palette",
+      "nextFinishes": "Suivant : finitions",
+      "nextDecor": "Suivant : décoration",
+      "nextAssets": "Suivant : bibliothèque",
+      "requestValidation": "Demander une validation technique",
+      "clearWorkspace": "Effacer l'espace de travail",
+      "conflictTitle": "Un autre onglet a modifié le brouillon.",
+      "conflictHelp": "Vos modifications restent dans cet onglet et n’ont pas écrasé la dernière version. Exportez une copie avant de charger la version enregistrée.",
+      "conflictExport": "Exporter mon brouillon (JSON)",
+      "conflictLoad": "Charger la version enregistrée",
+      "conflictConfirm": "Charger la version enregistrée abandonne les modifications de cet onglet. Continuer ?",
+      "conflictLeave": "Vos modifications en conflit ne sont pas enregistrées. Exportez une copie avant de quitter. Quitter quand même ?",
+      "saveFailed": "Impossible de confirmer l’enregistrement. Gardez cet onglet ouvert et réessayez.",
+      "autoComposeFailed": "Impossible d’ajouter automatiquement des références. Réessayez ou sélectionnez-les manuellement.",
+      "shareManual": "Sélectionnez et copiez le lien. En prévisualisation LAN, il fonctionne uniquement sur le réseau local.",
+      "shareFailed": "Impossible de générer un lien complet. Réduisez la taille des images ou attendez le partage persistant.",
+      "shareDismiss": "Fermer le lien",
+      "composeResults": {
+        "success": "{{count}} références ajoutées.",
+        "partial": "{{count}} références ajoutées ; composition partielle.",
+        "empty": "Aucune nouvelle référence disponible.",
+        "full": "Limite de 12 références atteinte.",
+        "busy": "Composition en cours.",
+        "error": "Composition impossible."
+      },
+      "referenceSubtotal": "Sous-total des références",
+      "referenceBudgetNote": "{{pending}} articles non calculés ; {{reference}} aux prix non vérifiés. Ce n’est pas un devis de travaux.",
+      "quantity": "Quantité",
+      "pdfDownload": "Télécharger le PDF",
+      "pdfExportSuccess": "PDF généré pour le téléchargement.",
+      "pdfExportError": "Impossible de générer le PDF."
+    },
+    "layout": {
+      "finishesTab": "Finitions",
+      "decorTab": "Décoration",
+      "collapseTools": "Réduire le panneau d'outils",
+      "collapsePanel": "Réduire le panneau",
+      "openTools": "Ouvrir le panneau d'outils",
+      "openPanel": "Ouvrir le panneau",
+      "projectName": "Nom du projet",
+      "exitStudio": "Quitter Moodboard Studio",
+      "exit": "Quitter le Studio",
+      "secure": "Sécurisé",
+      "undoUnavailable": "Annulation indisponible",
+      "redoUnavailable": "Rétablissement indisponible",
+      "undoTitle": "Historique d'annulation en développement",
+      "redoTitle": "Historique de rétablissement en développement",
+      "clearAria": "Effacer l'espace de travail",
+      "fullscreenOn": "Passer en plein écran",
+      "fullscreenOff": "Quitter le plein écran"
+    },
+    "grid": {
+      "selected": "Sélectionnés",
+      "gridView": "Afficher les styles en grille",
+      "listView": "Afficher les styles en liste",
+      "filterAria": "Filtrer les styles",
+      "filterPlaceholder": "Filtrer les styles…",
+      "noneFound": "Aucun style trouvé",
+      "categories": {
+        "todos": "Tous",
+        "ecletico": "Éclectique",
+        "tradicional": "Traditionnel",
+        "contemporaneo": "Contemporain"
+      }
+    },
+    "summary": {
+      "title": "Votre Composition",
+      "styles": "Styles",
+      "colors": "Palette",
+      "finishes": "Finitions",
+      "decor": "Décoration",
+      "references": "Références",
+      "noStyles": "Aucun style sélectionné",
+      "definePalette": "Choisissez une palette de couleurs",
+      "findFinishes": "Explorez les finitions et les matériaux",
+      "addDecor": "Ajoutez des éléments décoratifs",
+      "uploadReferences": "Importez des images de référence",
+      "investment": "Investissement estimé"
+    },
+    "card": {
+      "selectStyle": "Sélectionner le style {{name}}",
+      "removeStyle": "Retirer le style {{name}}",
+      "addFavorite": "Ajouter {{name}} aux favoris",
+      "removeFavorite": "Retirer {{name}} des favoris",
+      "addFavoriteTitle": "Ajouter aux favoris",
+      "removeFavoriteTitle": "Retirer des favoris"
+    }
+  },
+  "moodboardConnected": {
+    "projects": "Projets connectés",
+    "connected": "Connecté · r{{revision}}",
+    "close": "Fermer",
+    "privacy": "Votre brouillon local reste séparé. La session connectée n'est pas enregistrée dans ce navigateur.",
+    "email": "E-mail",
+    "code": "Code de confirmation",
+    "password": "Mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "createAccount": "Créer un compte",
+    "confirmEmail": "Confirmer l'e-mail",
+    "requestCode": "Demander un code",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "signup": "S'inscrire et se connecter",
+    "login": "Se connecter",
+    "forgot": "Mot de passe oublié",
+    "haveCode": "J'ai déjà un code d'inscription",
+    "backLogin": "Retour à la connexion",
+    "account": "Compte : {{email}}",
+    "samePassword": "Mot de passe du même compte",
+    "confirmSession": "Confirmer la session",
+    "reauth": "Se réauthentifier",
+    "newProject": "Nouveau projet connecté",
+    "importDraft": "Importer le brouillon local",
+    "myProjects": "Mes projets",
+    "noProjects": "Aucun projet connecté.",
+    "openProject": "Ouvrir {{name}} · r{{revision}}",
+    "revision": "Révision actuelle : {{revision}}",
+    "dirtySuffix": " · modifications non enregistrées",
+    "issue": "Créer un lien privé",
+    "revoke": "Révoquer les liens",
+    "leave": "Revenir au brouillon local",
+    "library": "Bibliothèque d'images privée",
+    "libraryInfo": "Images prêtes de ce projet, y compris les images récupérées. Les aperçus expirent en une minute. Leur actualisation ne modifie pas le contenu enregistré.",
+    "refresh": "Actualiser les aperçus",
+    "openLibrary": "Ouvrir la bibliothèque",
+    "libraryFail": "Bibliothèque non confirmée. Réessayez.",
+    "noImages": "Aucune image disponible.",
+    "preview": "Aperçu de l'image {{number}}",
+    "noPreview": "Sans aperçu",
+    "imageNumber": "Image {{number}}",
+    "attached": "Sur le tableau",
+    "referenced": "Référencée dans la version enregistrée",
+    "available": "Disponible",
+    "attach": "Joindre",
+    "attachNumber": "Joindre l'image {{number}}",
+    "delete": "Supprimer",
+    "deleteNumber": "Supprimer l'image {{number}}",
+    "saveBeforeDelete": "Enregistrez ou abandonnez les modifications avant de supprimer des fichiers.",
+    "privateLink": "Lien privé",
+    "logout": "Se déconnecter",
+    "validating": "Validation du lien privé…",
+    "unavailable": "Lien indisponible ou révoqué",
+    "openStudio": "Ouvrir Moodboard Studio",
+    "dossier": "WG Almeida · Dossier privé",
+    "dossierRevision": "Révision {{revision}}. Références visuelles, pas un devis de travaux.",
+    "palette": "Palette",
+    "styles": "Styles",
+    "materials": "Matériaux",
+    "references": "Références",
+    "reference": "Référence",
+    "referencePrice": "prix de référence",
+    "temporary": "L'accès est temporaire. Si les images expirent, demandez un lien valide au responsable.",
+    "pdf": "Télécharger le PDF privé",
+    "pdfNotice": "Le PDF sera enregistré sur cet appareil et ne pourra plus être révoqué après le téléchargement.",
+    "pdfBusy": "Préparation du PDF…",
+    "pdfOk": "PDF prêt à être téléchargé.",
+    "pdfFail": "Impossible de générer un PDF complet. Ouvrez un lien valide et réessayez.",
+    "conflict": "Conflit de révision. Vos modifications restent dans cette session. Ouvrez la version distante uniquement pour les abandonner.",
+    "external": "Une référence externe n'est pas autorisée pour ce projet. Retirez-la avant d'enregistrer.",
+    "size": "Utilisez une image de 4 Mio maximum en mode connecté. Le brouillon est conservé.",
+    "rate": "Trop de demandes. Attendez une minute puis réessayez.",
+    "signature": "Fichier non valide. Utilisez une image PNG, JPEG ou WebP.",
+    "assetReferenced": "L'image est encore référencée dans le projet enregistré.",
+    "assetIneligible": "L'image ne peut pas encore être supprimée. Vérifiez les références et le délai de protection.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "passwordLength": "Utilisez un mot de passe de 12 à 128 caractères.",
+    "invalidCode": "Code non valide, expiré ou déjà utilisé.",
+    "passwordFailed": "Impossible de confirmer le nouveau mot de passe. Demandez un autre code.",
+    "signupFailed": "Inscription non confirmée. Vérifiez vos informations ou essayez de vous connecter.",
+    "loginFailed": "Connexion impossible. Vérifiez vos informations et la confirmation de l'e-mail.",
+    "authRequired": "Session non confirmée. Reconnectez-vous.",
+    "operationFailed": "Opération non confirmée. Vos données actuelles sont conservées.",
+    "discard": "Abandonner les modifications connectées non enregistrées ? Le brouillon local reste séparé.",
+    "checkEmail": "Consultez votre e-mail et saisissez le code de confirmation.",
+    "identity": "Identité confirmée. Choisissez ou créez un projet.",
+    "emailConfirmed": "E-mail confirmé. Connectez-vous avec votre mot de passe.",
+    "recoveryRequested": "Si un compte existe et que le service est disponible, vous recevrez un code de récupération.",
+    "passwordChanged": "Mot de passe mis à jour. Reconnectez-vous.",
+    "revocationUnknown": "Mot de passe mis à jour. La révocation de toutes les sessions n'a pas pu être confirmée ; reconnectez-vous et vérifiez votre sécurité.",
+    "reauthOk": "Session reconfirmée. Votre brouillon est conservé.",
+    "logoutOk": "Session terminée. Brouillon local restauré.",
+    "preserveFailedCreate": "Impossible de conserver le brouillon local. Aucun projet n'a été créé.",
+    "imported": "Brouillon copié dans la session connectée. Enregistrez pour confirmer la migration.",
+    "created": "Projet connecté créé.",
+    "preserveFailed": "Impossible de conserver le brouillon local.",
+    "opened": "Projet connecté restauré.",
+    "localRestored": "Brouillon local restauré.",
+    "composeWait": "Attendez la fin de la composition avant d'enregistrer.",
+    "saved": "Enregistré dans le projet connecté. Révision {{revision}}.",
+    "savedPreviewFail": "Révision {{revision}} enregistrée. Échec de l'actualisation des aperçus ; rouvrez le projet.",
+    "libraryUpdated": "Bibliothèque actualisée. Les aperçus privés sont temporaires.",
+    "duplicate": "L'image est déjà sur le tableau.",
+    "maxRefs": "Limite de 12 références atteinte.",
+    "refreshFirst": "Actualisez les aperçus avant de joindre.",
+    "attachedDraft": "Image jointe au brouillon connecté. Enregistrez pour confirmer.",
+    "confirmDelete": "Supprimer définitivement cette image inutilisée ?",
+    "deleted": "Image supprimée du stockage.",
+    "saveBeforeShare": "Enregistrez les modifications connectées avant de partager.",
+    "linkIssued": "Lien privé créé. Valable une heure.",
+    "linksRevoked": "Liens révoqués. Les fichiers déjà signés peuvent rester accessibles jusqu'à 60 secondes.",
+    "dirty": "Modifications connectées non enregistrées."
+  }
+}

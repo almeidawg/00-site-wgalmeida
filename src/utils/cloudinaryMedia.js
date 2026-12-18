@@ -66,10 +66,22 @@ const HERO_CLOUDINARY_VIDEO_PROFILES = {
   desktopLandscape: buildHeroVideoProfile(HERO_VIDEO_HORIZONTAL_ID, HERO_VIDEO_HORIZONTAL_VERSION, ['ar_16:9', 'w_1920']),
 };
 
+const buildHeroMp4Fallback = (publicId, version) =>
+  `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/video/upload/${version}/${publicId}.mp4`;
+
+const HERO_MP4_FALLBACK_PROFILES = {
+  phonePortrait: buildHeroMp4Fallback(HERO_VIDEO_VERTICAL_ID, HERO_VIDEO_VERTICAL_VERSION),
+  phoneLandscape: buildHeroMp4Fallback(HERO_VIDEO_HORIZONTAL_ID, HERO_VIDEO_HORIZONTAL_VERSION),
+  tabletPortrait: buildHeroMp4Fallback(HERO_VIDEO_VERTICAL_ID, HERO_VIDEO_VERTICAL_VERSION),
+  tabletLandscape: buildHeroMp4Fallback(HERO_VIDEO_HORIZONTAL_ID, HERO_VIDEO_HORIZONTAL_VERSION),
+  desktopPortrait: buildHeroMp4Fallback(HERO_VIDEO_VERTICAL_ID, HERO_VIDEO_VERTICAL_VERSION),
+  desktopLandscape: buildHeroMp4Fallback(HERO_VIDEO_HORIZONTAL_ID, HERO_VIDEO_HORIZONTAL_VERSION),
+};
+
 export const HERO_MEDIA = {
   poster: '/images/hero-poster-1280.webp',
   profiles: HERO_CLOUDINARY_VIDEO_PROFILES,
-  fallbackProfiles: HERO_CLOUDINARY_VIDEO_PROFILES,
+  fallbackProfiles: HERO_MP4_FALLBACK_PROFILES,
 };
 
 HERO_MEDIA.mobile = HERO_MEDIA.profiles.phonePortrait;

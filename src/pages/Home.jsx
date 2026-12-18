@@ -23,7 +23,7 @@ import { Button } from '@/components/ui/button';
 import AnimatedStrokes from '@/components/AnimatedStrokes';
 
 import HeroVideo from '@/components/HeroVideo';
-const InstagramGallery = lazy(() => import('@/components/InstagramGallery'));
+
 const ProjectGallery = lazy(() => import('@/components/ProjectGallery'));
 const HomeColorTransformer = lazy(() => import('@/components/home/HomeColorTransformer'));
 const GoogleReviewsBadge = lazy(() => import('@/components/GoogleReviewsBadge'));
@@ -33,7 +33,6 @@ import { buildUnsplashSrcSet, normalizeUnsplashImageUrl } from '@/lib/unsplash';
 import { withBasePath } from '@/utils/assetPaths';
 import { trackCtaClick } from '@/lib/analytics';
 import { COMPANY, PRODUCT_URLS } from '@/data/company';
-import { useWGContext } from '@/providers/ContextProvider';
 
 const editorialScale = {
   kicker: 'text-[11px] font-light uppercase tracking-[0.18em]',
@@ -63,10 +62,9 @@ const logosNucleos = [
   { src: withBasePath('/Logos/logo-arquitetura-84.webp'), alt: 'Logo WG Arquitetura', href: '/arquitetura' },
   { src: withBasePath('/Logos/logo-engenharia-84.webp'), alt: 'Logo WG Engenharia', href: '/engenharia' },
   { src: withBasePath('/Logos/logo-marcenaria-84.webp'), alt: 'Logo WG Marcenaria', href: '/marcenaria' },
-  { src: withBasePath('/Logos/logo-wg-buildtech-nucleo.webp'), alt: 'Logo WG/Build.tech', href: '/buildtech' },
 ];
 
-const logoStackAlignment = ['md:items-start', 'md:items-center', 'md:items-center', 'md:items-end'];
+const logoStackAlignment = ['md:items-start', 'md:items-center', 'md:items-end'];
 
 const ENGINEERING_BANNER_SRC = withBasePath('/images/banners/ENGENHARIA.webp');
 const ENGINEERING_BANNER_SRCSET = [
@@ -76,40 +74,7 @@ const ENGINEERING_BANNER_SRCSET = [
   `${ENGINEERING_BANNER_SRC} 1920w`,
 ].join(', ');
 
-const HERO_COPY_BY_INTEREST = {
-  obra: {
-    eyebrow: 'Arquitetura · Engenharia · Marcenaria',
-    support: 'Planejamos e executamos sua obra com gestão integrada, do projeto ao acabamento final, com previsibilidade de custo e prazo.',
-    ctaPrimary: 'Simular custo da obra',
-    ctaPrimaryHref: '/solicite-proposta?service=Orçamento+de+Obra&intent=obra',
-    ctaSecondary: 'Como funciona',
-    ctaSecondaryHref: '/processo',
-  },
-  marcenaria: {
-    eyebrow: 'Arquitetura · Engenharia · Marcenaria',
-    support: 'Projetamos e produzimos marcenaria de alto padrão com aprovação visual antes de medição, garantindo precisão e alinhamento total.',
-    ctaPrimary: 'Orçar marcenaria',
-    ctaPrimaryHref: '/solicite-proposta?service=Marcenaria&intent=marcenaria',
-    ctaSecondary: 'Ver marcenaria',
-    ctaSecondaryHref: '/marcenaria',
-  },
-  design: {
-    eyebrow: 'Arquitetura · Engenharia · Marcenaria',
-    support: 'Do moodboard ao projeto executado, transformamos sua visão em realidade com coerência visual e rigor técnico do início ao fim.',
-    ctaPrimary: 'Criar meu guia de estilo',
-    ctaPrimaryHref: '/moodboard',
-    ctaSecondary: 'Levar para projeto',
-    ctaSecondaryHref: '/solicite-proposta?context=moodboard&intent=design',
-  },
-  investimento: {
-    eyebrow: 'Arquitetura · Engenharia · Marcenaria',
-    support: 'Avaliamos o potencial do seu imóvel com dados reais de mercado, custo de obra e margem esperada, antes de qualquer decisão.',
-    ctaPrimary: 'Ver viabilidade do investimento',
-    ctaPrimaryHref: '/solicite-proposta?service=Análise+de+Viabilidade&intent=investimento',
-    ctaSecondary: 'Ver ICCRI 2026',
-    ctaSecondaryHref: '/iccri',
-  },
-};
+const EVF_URL = `${PRODUCT_URLS.obraeasy}/evf4`;
 
 const LAZY_SECTION_VISIBILITY_OPTIONS = { rootMargin: '320px 0px', threshold: 0.01 };
 
@@ -138,43 +103,17 @@ const useVisibilityFlag = (options) => {
   return [sectionRef, visible];
 };
 
-const getLocalizedHeroTitle = (language = '', interest = null) => {
-  if (interest === 'marcenaria') return 'Marcenaria de Luxo e Projetos sob Medida.';
-  if (interest === 'obra') return 'Execução de Obras e Reformas de Alto Padrão.';
-  if (interest === 'design') return 'Arquitetura · Engenharia · Marcenaria · Tecnologia.';
-  if (interest === 'investimento') return 'Viabilidade Técnica e Valorização Imobiliária.';
-
-  if (language.startsWith('es')) {
-    return 'Arquitectura · Ingeniería · Carpintería · Tecnología.';
-  }
-  if (language.startsWith('en')) {
-    return 'Architecture · Engineering · Carpentry · Technology.';
-  }
-
-  return 'Arquitetura · Engenharia · Marcenaria · Tecnologia.';
-};
-
 const Home = () => {
-  const { t, i18n } = useTranslation();
-  const { context: wgContext } = useWGContext() || { context: {} };
-  const userInteresse = wgContext?.interesse || null;
-  const isReturning = (wgContext?.paginas?.length || 0) >= 3;
-
-  const personalized = userInteresse ? HERO_COPY_BY_INTEREST[userInteresse] : null;
-  const heroEyebrow = personalized?.eyebrow || t('home.hero.eyebrow');
-  const heroSupport = personalized?.support || t('home.hero.support');
-
+  const { t } = useTranslation();
   const [projectGalleryRef, projectGalleryVisible] = useVisibilityFlag(LAZY_SECTION_VISIBILITY_OPTIONS);
   const [reviewsRef, reviewsVisible] = useVisibilityFlag(LAZY_SECTION_VISIBILITY_OPTIONS);
-  const [instagramRef, instagramVisible] = useVisibilityFlag(LAZY_SECTION_VISIBILITY_OPTIONS);
+
 
   const institutionalFacts = [
     { value: '2011', label: t('home.stats.since') },
-    { value: '4', label: t('home.stats.nuclei') },
+    { value: '3', label: t('home.stats.nuclei') },
     { value: 'Turnkey', label: t('home.stats.turnkey') },
-    { value: '2025', label: t('home.stats.buildtech') },
   ];
-  const localizedHeroTitle = getLocalizedHeroTitle(i18n.language, userInteresse);
 
   // Etapas do processo / Metodologia
   const metodologia = [
@@ -220,7 +159,7 @@ const Home = () => {
           >
             <span className="hidden h-px w-10 bg-current/50 sm:block" />
             <span className="wg-page-hero-kicker home-hero-kicker text-wg-orange/95">
-              {heroEyebrow}
+              {t('home.hero.eyebrow')}
             </span>
             <span className="hidden h-px w-10 bg-current/50 sm:block" />
           </motion.div>
@@ -232,7 +171,7 @@ const Home = () => {
             transition={{ duration: 1, delay: 0.3, ease: 'easeOut' }}
             className="home-hero-title"
           >
-            {localizedHeroTitle}
+            {t('home.hero.title')}
           </motion.h1>
 
           <div className="home-hero-support-block max-w-5xl mx-auto mt-12">
@@ -253,7 +192,7 @@ const Home = () => {
             transition={{ duration: 1, delay: 0.9, ease: 'easeOut' }}
             className="home-hero-body mb-16 text-xl md:text-2xl leading-relaxed font-light"
           >
-            {heroSupport}
+            {t('home.hero.support')}
           </motion.p>
 
           {/* CTAs — Distribuição Ampla */}
@@ -263,64 +202,38 @@ const Home = () => {
             transition={{ duration: 1, delay: 1.35 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-8 pt-4"
           >
-            {personalized ? (
-              <>
-                <Button asChild size="sm" className="home-hero-button home-hero-button-primary !h-auto !px-5 !py-2.5 md:!px-6">
-                  <Link to={personalized.ctaPrimaryHref}>
-                    {personalized.ctaPrimary}
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </Link>
-                </Button>
-                <Button asChild size="sm" className="home-hero-button home-hero-button-secondary !h-auto !px-5 !py-2.5 md:!px-6">
-                  <Link to={personalized.ctaSecondaryHref}>
-                    {personalized.ctaSecondary}
-                  </Link>
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button asChild size="sm" className="home-hero-button home-hero-button-primary !h-auto !px-5 !py-2.5 md:!px-6">
-                  <Link to="/sobre">
-                    {t('home.hero.ctaPrimary')}
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </Link>
-                </Button>
-                <Button asChild size="sm" className="home-hero-button home-hero-button-secondary !h-auto !px-5 !py-2.5 md:!px-6">
-                  <Link to="/processo">
-                    {t('home.hero.ctaSecondary')}
-                  </Link>
-                </Button>
-              </>
-            )}
+            <Button asChild size="sm" className="home-hero-button home-hero-button-primary !h-auto !min-h-[44px] !px-5 !py-2.5 md:!px-6">
+              <Link to="/solicite-proposta" onClick={() => trackCtaClick({ ctaId: 'home_hero_proposal', ctaLabel: t('home.hero.ctaPrimary'), ctaContext: 'home_hero', ctaDestination: '/solicite-proposta' })}>
+                {t('home.hero.ctaPrimary')} <ArrowRight className="ml-2 w-5 h-5" />
+              </Link>
+            </Button>
+            <Button asChild size="sm" className="home-hero-button home-hero-button-secondary !h-auto !min-h-[44px] !px-5 !py-2.5 md:!px-6">
+              <Link to="/projetos" onClick={() => trackCtaClick({ ctaId: 'home_hero_projects', ctaLabel: t('home.hero.ctaSecondary'), ctaContext: 'home_hero', ctaDestination: '/projetos' })}>
+                {t('home.hero.ctaSecondary')}
+              </Link>
+            </Button>
           </motion.div>
           </div>
           </div>
         </div>
       </section>
 
-      {/* ========== BANNER DE RETORNO INTELIGENTE (Camada 3) ========== */}
-      {isReturning && userInteresse && personalized && (
-        <div className="bg-wg-black border-b border-white/10 py-3 px-4">
-          <div className="container-custom flex flex-wrap items-center justify-between gap-3">
-            <p className="text-white/70 text-sm font-light">
-              Continuando sua jornada de <span className="text-wg-orange font-normal">{
-                { obra: 'obra e reforma', marcenaria: 'marcenaria sob medida', design: 'experiência visual', investimento: 'análise de investimento' }[userInteresse]
-              }</span>
-            </p>
-            <Link
-              to={personalized.ctaPrimaryHref}
-              className="inline-flex items-center gap-1.5 rounded-full bg-wg-orange/90 px-4 py-1.5 text-xs text-white hover:bg-wg-orange transition-colors"
-            >
-              {personalized.ctaPrimary} <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
+      {/* Planning entry point, available to every visitor. */}
+      <div className="bg-wg-black border-b border-white/10 py-3 px-4">
+        <div className="container-custom flex flex-wrap items-center justify-between gap-3">
+          <p className="text-white text-sm font-light">{t('homeUi.iccri.strip')}</p>
+          <a href={EVF_URL} target="_blank" rel="noopener noreferrer"
+            onClick={() => trackCtaClick({ ctaId: 'home_evf_strip', ctaLabel: t('homeUi.iccri.stripCta'), ctaContext: 'home_evf_strip', ctaDestination: EVF_URL })}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-wg-orange px-5 py-2 text-sm text-white transition-colors hover:bg-[#c44718]">
+            {t('homeUi.iccri.stripCta')} <ArrowRight className="w-4 h-4" />
+          </a>
         </div>
-      )}
+      </div>
 
       {/* ========== MARCOS INSTITUCIONAIS VERIFICADOS ========== */}
       <section className="py-6 bg-wg-gray-light">
         <div className="container-custom">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+          <div className="grid grid-cols-3 gap-3 md:gap-8">
             {institutionalFacts.map((fact, index) => (
               <motion.div
                 key={fact.value}
@@ -347,81 +260,65 @@ const Home = () => {
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center">
               <div className="lg:col-span-8">
                 <span className="text-wg-orange font-bold text-[10px] tracking-[0.3em] uppercase mb-4 block">
-                  ICCRI 2026
+                  {t('homeUi.iccri.kicker')}
                 </span>
-                <h2 className="text-3xl md:text-4xl font-playfair italic text-wg-black mb-4 tracking-tight">
-                  Referência técnica para custo de reforma e decisão imobiliária
+                <h2 className="wg-heading-display text-2xl md:text-3xl font-light text-wg-black mb-4 tracking-tight">
+                  {t('homeUi.iccri.title')}
                 </h2>
                 <p className="text-[15px] md:text-base leading-relaxed text-[#4C4C4C] mb-5">
-                  O ICCRI conecta dados reais de obra com simulação de custo, EVF e AVM.
-                  Cliente final, corretor, imobiliária e banco usam a mesma base para decidir com previsibilidade.
+                  {t('homeUi.iccri.description')}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-[#334155]">
                   <p className="flex items-center gap-2">
                     <Calculator className="w-4 h-4 text-wg-orange" />
-                    Simulação de custo por m2
+                    {t('homeUi.iccri.cost')}
                   </p>
                   <p className="flex items-center gap-2">
                     <Building2 className="w-4 h-4 text-slate-700" />
-                    Uso profissional para mercado imobiliário
+                    {t('homeUi.iccri.business')}
                   </p>
                   <p className="flex items-center gap-2">
                     <TrendingUp className="w-4 h-4 text-emerald-600" />
-                    Base para viabilidade e valorização
+                    {t('homeUi.iccri.value')}
                   </p>
                 </div>
               </div>
 
               <div className="lg:col-span-4 space-y-3">
-                <Link
-                  to="/iccri"
-                  onClick={() => {
-                    trackCtaClick({
-                      ctaId: 'home_iccri_index',
-                      ctaLabel: 'Ver índice ICCRI',
-                      ctaContext: 'home_iccri_block',
-                      ctaDestination: '/iccri',
-                    });
-                  }}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-wg-orange px-4 py-3 text-sm text-white"
-                >
-                  Ver índice ICCRI
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  to="/iccri-para-imobiliarias"
-                  onClick={() => {
-                    trackCtaClick({
-                      ctaId: 'home_iccri_b2b',
-                      ctaLabel: 'ICCRI para parceiros',
-                      ctaContext: 'home_iccri_block',
-                      ctaDestination: '/iccri-para-imobiliarias',
-                    });
-                  }}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-wg-blue px-4 py-3 text-sm text-wg-blue"
-                >
-                  ICCRI para parceiros
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <a
-                  href={`${PRODUCT_URLS.obraeasy}/evf4`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => {
-                    trackCtaClick({
-                      ctaId: 'home_iccri_obraeasy',
-                      ctaLabel: 'Simular EVF no Obra Easy',
-                      ctaContext: 'home_iccri_block',
-                      ctaDestination: `${PRODUCT_URLS.obraeasy}/evf4`,
-                    });
-                  }}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#D0D7E2] bg-white px-4 py-3 text-sm text-[#1F2937]"
-                >
-                  Simular EVF no Obra Easy
-                  <ArrowRight className="w-4 h-4" />
+                <a href={EVF_URL} target="_blank" rel="noopener noreferrer"
+                  onClick={() => trackCtaClick({ ctaId: 'home_iccri_obraeasy', ctaLabel: t('homeUi.iccri.simulate'), ctaContext: 'home_iccri_block', ctaDestination: EVF_URL })}
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-wg-orange px-4 py-3 text-sm text-white hover:bg-[#c44718]">
+                  {t('homeUi.iccri.simulate')} <ArrowRight className="w-4 h-4 shrink-0" />
                 </a>
+                <Link to="/iccri"
+                  onClick={() => trackCtaClick({ ctaId: 'home_iccri_index', ctaLabel: t('homeUi.iccri.open'), ctaContext: 'home_iccri_block', ctaDestination: '/iccri' })}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 px-3 text-center text-sm text-wg-blue underline underline-offset-4">
+                  {t('homeUi.iccri.open')}
+                </Link>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Core services: clear routes before inspiration tools. */}
+      <section className="py-10 md:py-14 bg-white" aria-labelledby="home-specialties-title">
+        <div className="container-custom">
+          <h2 id="home-specialties-title" className="wg-heading-display text-2xl md:text-3xl text-wg-black text-center mb-7">{t('footer.units')}</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              { key: 'architecture', href: '/arquitetura', icon: Building2, description: 'architecturePage.hero.subtitle' },
+              { key: 'engineering', href: '/engenharia', icon: HardHat, description: 'units.engineering.subtitle' },
+              { key: 'carpentry', href: '/marcenaria', icon: Sofa, description: 'carpentryPage.hero.subtitle' },
+            ].map(({ key, href, icon: Icon, description }) => (
+              <Link key={key} to={href} onClick={() => trackCtaClick({ ctaId: 'home_service_' + key, ctaLabel: t('nav.' + key), ctaContext: 'home_specialties', ctaDestination: href })}
+                className="group flex flex-col rounded-xl border border-[#DCE3EE] p-5 md:p-6 hover:border-wg-orange focus-visible:outline focus-visible:outline-2 focus-visible:outline-wg-orange">
+                <Icon className="w-6 h-6 mb-4 text-wg-orange" aria-hidden="true" />
+                <h3 className="text-xl font-light text-wg-black mb-3">{t('nav.' + key)}</h3>
+                <p className="wg-text-body flex-1">{t(description)}</p>
+                <span className="flex justify-end mt-4 text-wg-orange" aria-hidden="true"><ArrowRight className="w-5 h-5" /></span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -436,9 +333,9 @@ const Home = () => {
             className="text-center mb-8"
           >
             <h2 className="wg-heading-display text-2xl md:text-3xl text-wg-black mb-2">
-              Estilos em Destaque
+              {t('homeUi.styles.title')}
             </h2>
-            <p className="wg-text-body">Encontre o estilo que combina com você</p>
+            <p className="wg-text-body">{t('homeUi.styles.subtitle')}</p>
           </motion.div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
@@ -457,7 +354,7 @@ const Home = () => {
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 30vw, 20vw"
                     width="400"
                     height="500"
-                    alt="Estilo Minimalismo"
+                    alt={t('homeUi.styles.cards.minimalismo.name')}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -468,8 +365,8 @@ const Home = () => {
                         <div key={color} className="w-4 h-4 rounded-full border border-white/50" style={{ backgroundColor: color }} />
                       ))}
                     </div>
-                    <h3 className="text-white font-light text-lg">Minimalismo</h3>
-                    <p className="text-white/70 text-xs line-clamp-2">Menos é mais. Linhas retas e elegância.</p>
+                    <h3 className="text-white font-light text-lg">{t('homeUi.styles.cards.minimalismo.name')}</h3>
+                    <p className="text-white/70 text-xs line-clamp-2">{t('homeUi.styles.cards.minimalismo.description')}</p>
                   </div>
                 </div>
               </Link>
@@ -490,7 +387,7 @@ const Home = () => {
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 30vw, 20vw"
                     width="400"
                     height="500"
-                    alt="Estilo Moderno"
+                    alt={t('homeUi.styles.cards.moderno.name')}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -501,8 +398,8 @@ const Home = () => {
                         <div key={color} className="w-4 h-4 rounded-full border border-white/50" style={{ backgroundColor: color }} />
                       ))}
                     </div>
-                    <h3 className="text-white font-light text-lg">Moderno</h3>
-                    <p className="text-white/70 text-xs line-clamp-2">Design contemporâneo e tecnologia.</p>
+                    <h3 className="text-white font-light text-lg">{t('homeUi.styles.cards.moderno.name')}</h3>
+                    <p className="text-white/70 text-xs line-clamp-2">{t('homeUi.styles.cards.moderno.description')}</p>
                   </div>
                 </div>
               </Link>
@@ -523,7 +420,7 @@ const Home = () => {
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 30vw, 20vw"
                     width="400"
                     height="500"
-                    alt="Estilo Industrial"
+                    alt={t('homeUi.styles.cards.industrial.name')}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -534,8 +431,8 @@ const Home = () => {
                         <div key={color} className="w-4 h-4 rounded-full border border-white/50" style={{ backgroundColor: color }} />
                       ))}
                     </div>
-                    <h3 className="text-white font-light text-lg">Industrial</h3>
-                    <p className="text-white/70 text-xs line-clamp-2">Estética urbana e estruturas expostas.</p>
+                    <h3 className="text-white font-light text-lg">{t('homeUi.styles.cards.industrial.name')}</h3>
+                    <p className="text-white/70 text-xs line-clamp-2">{t('homeUi.styles.cards.industrial.description')}</p>
                   </div>
                 </div>
               </Link>
@@ -556,7 +453,7 @@ const Home = () => {
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 30vw, 20vw"
                     width="400"
                     height="500"
-                    alt="Estilo Contemporâneo"
+                    alt={t('homeUi.styles.cards.contemporaneo.name')}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -567,8 +464,8 @@ const Home = () => {
                         <div key={color} className="w-4 h-4 rounded-full border border-white/50" style={{ backgroundColor: color }} />
                       ))}
                     </div>
-                    <h3 className="text-white font-light text-lg">Contemporâneo</h3>
-                    <p className="text-white/70 text-xs line-clamp-2">Flexível, eclético e sempre atual.</p>
+                    <h3 className="text-white font-light text-lg">{t('homeUi.styles.cards.contemporaneo.name')}</h3>
+                    <p className="text-white/70 text-xs line-clamp-2">{t('homeUi.styles.cards.contemporaneo.description')}</p>
                   </div>
                 </div>
               </Link>
@@ -589,7 +486,7 @@ const Home = () => {
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 30vw, 16vw"
                     width="400"
                     height="500"
-                    alt="Estilo Japandi"
+                    alt={t('homeUi.styles.cards.japandi.name')}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -600,8 +497,8 @@ const Home = () => {
                         <div key={color} className="w-4 h-4 rounded-full border border-white/50" style={{ backgroundColor: color }} />
                       ))}
                     </div>
-                    <h3 className="text-white font-light text-lg">Japandi</h3>
-                    <p className="text-white/70 text-xs line-clamp-2">Fusão zen japonesa e escandinava.</p>
+                    <h3 className="text-white font-light text-lg">{t('homeUi.styles.cards.japandi.name')}</h3>
+                    <p className="text-white/70 text-xs line-clamp-2">{t('homeUi.styles.cards.japandi.description')}</p>
                   </div>
                 </div>
               </Link>
@@ -622,7 +519,7 @@ const Home = () => {
                     sizes="(max-width: 640px) 50vw, (max-width: 1024px) 30vw, 16vw"
                     width="400"
                     height="500"
-                    alt="Estilo Clássico"
+                    alt={t('homeUi.styles.cards.classico.name')}
                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                     loading="lazy"
                   />
@@ -633,8 +530,8 @@ const Home = () => {
                         <div key={color} className="w-4 h-4 rounded-full border border-white/50" style={{ backgroundColor: color }} />
                       ))}
                     </div>
-                    <h3 className="text-white font-light text-lg">Clássico</h3>
-                    <p className="text-white/70 text-xs line-clamp-2">Elegância atemporal e detalhes sofisticados.</p>
+                    <h3 className="text-white font-light text-lg">{t('homeUi.styles.cards.classico.name')}</h3>
+                    <p className="text-white/70 text-xs line-clamp-2">{t('homeUi.styles.cards.classico.description')}</p>
                   </div>
                 </div>
               </Link>
@@ -654,7 +551,7 @@ const Home = () => {
               className="inline-flex items-center gap-2 text-orange-600 hover:text-wg-black font-bold transition-all hover:gap-3"
               style={{ marginBottom: 0, paddingBottom: 0 }}
             >
-              Ver todos os 30 estilos
+              {t('homeUi.styles.all')}
               <ArrowRight className="w-4 h-4" />
             </Link>
           </motion.div>
@@ -723,7 +620,7 @@ const Home = () => {
               <div className="p-6 md:p-8">
                 <div className="grid grid-cols-1 md:grid-cols-[72px_1fr] gap-6 md:gap-8">
                   <div className="md:h-full">
-                    <div className="grid grid-cols-4 md:grid-cols-1 md:grid-rows-4 gap-2 md:gap-0 h-full">
+                    <div className="grid grid-cols-3 md:grid-cols-1 md:grid-rows-3 gap-2 md:gap-0 h-full">
                       {logosNucleos.map((logo, index) => (
                         <div
                           key={logo.alt}
@@ -787,21 +684,21 @@ const Home = () => {
               transition={{ duration: 0.8 }}
             >
               <h2 className="wg-heading-display text-3xl md:text-4xl lg:text-5xl mb-6 leading-tight">
-                Crie seu <span className="text-wg-orange">Moodboard</span> e organize a direção estética do projeto
+                {t('homeUi.moodboard.before')} <span className="text-wg-orange">Moodboard</span> {t('homeUi.moodboard.after')}
               </h2>
 
               <p className="text-lg text-white/70 leading-relaxed mb-8 font-light">
-                Escolha estilos, paletas e referências para sair da inspiração solta e entrar em uma jornada mais clara de decisão visual, alinhamento e execução.
+                {t('homeUi.moodboard.description')}
               </p>
 
               <div className="flex flex-wrap gap-4 mb-8">
                 <div className="flex items-center gap-2 text-white/80">
                   <CheckCircle2 className="w-5 h-5 text-wg-orange" />
-                  <span className="text-sm">Descoberta guiada de estilo</span>
+                  <span className="text-sm">{t('homeUi.moodboard.benefit1')}</span>
                 </div>
                 <div className="flex items-center gap-2 text-white/80">
                   <CheckCircle2 className="w-5 h-5 text-wg-orange" />
-                  <span className="text-sm">Base para visualização e briefing</span>
+                  <span className="text-sm">{t('homeUi.moodboard.benefit2')}</span>
                 </div>
               </div>
 
@@ -809,7 +706,7 @@ const Home = () => {
                 <Button asChild className="bg-orange-600 hover:bg-orange-500 text-white font-bold h-14 px-10 rounded-full shadow-2xl shadow-orange-900/30 transition-all hover:scale-105">
                   <Link to="/moodboard">
                     <Palette className="w-5 h-5 mr-3" />
-                    Criar Meu Moodboard
+                    {t('homeUi.moodboard.primary')}
                     <ArrowRight className="ml-3 w-5 h-5" />
                   </Link>
                 </Button>
@@ -817,7 +714,7 @@ const Home = () => {
                   to="/solicite-proposta?service=Sistema%20de%20Experi%C3%AAncia%20Visual&context=moodboard"
                   className="inline-flex items-center justify-center px-10 h-14 bg-white/5 border border-white/10 rounded-full text-white text-sm font-bold backdrop-blur-2xl hover:bg-white/10 transition-all shadow-xl"
                 >
-                  Levar para projeto
+                  {t('homeUi.moodboard.secondary')}
                 </Link>
               </div>
             </motion.div>
@@ -1158,7 +1055,7 @@ const Home = () => {
       </section>
 
       {/* ========== GOOGLE REVIEWS ========== */}
-      <section ref={reviewsRef} aria-label="Avaliações Google">
+      <section ref={reviewsRef} aria-label={t('homeUi.googleReviews')}>
         {reviewsVisible ? (
           <Suspense fallback={<div className="h-[160px] bg-white" aria-hidden="true" />}>
             <GoogleReviewsBadge />
@@ -1168,16 +1065,7 @@ const Home = () => {
         )}
       </section>
 
-      {/* ========== SEÇÃO INSTAGRAM - GALERIA CUSTOM ========== */}
-      <section ref={instagramRef} aria-label="Galeria Instagram">
-        {instagramVisible ? (
-          <Suspense fallback={<div className="h-[400px] bg-white" aria-hidden="true" />}>
-            <InstagramGallery />
-          </Suspense>
-        ) : (
-          <div className="h-[400px] bg-white" aria-hidden="true" />
-        )}
-      </section>
+
 
       {/* ========== ENCERRAMENTO INSTITUCIONAL ========== */}
       <section className="relative overflow-hidden py-14 md:py-20 bg-wg-black text-white">
@@ -1222,4 +1110,3 @@ const Home = () => {
 };
 
 export default Home;
-

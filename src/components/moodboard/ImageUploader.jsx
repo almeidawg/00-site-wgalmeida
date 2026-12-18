@@ -208,7 +208,7 @@ const ImageUploader = ({ onImagesAdd, maxImages = 6, currentCount = 0 }) => {
         <button
           type="button"
           onClick={() => setShowUrlInput(!showUrlInput)}
-          className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-wg-orange transition-colors"
+          className="flex min-h-11 items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-wg-orange transition-colors"
         >
           <LinkIcon className="w-3.5 h-3.5" />
           Importar por URL externa
@@ -230,12 +230,12 @@ const ImageUploader = ({ onImagesAdd, maxImages = 6, currentCount = 0 }) => {
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               placeholder="https://exemplo.com/imagem.jpg"
-              className="flex-1 px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-400 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-800"
+              className="min-h-11 min-w-0 flex-1 px-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-400 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-800"
             />
             <button
               type="button"
               onClick={handleUrlAdd}
-              className="px-4 py-2 bg-wg-orange text-white rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-wg-orange/90 transition-colors"
+              className="min-h-11 min-w-11 shrink-0 px-4 py-2 bg-wg-orange text-white rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-wg-orange/90 transition-colors"
             >
               Add
             </button>

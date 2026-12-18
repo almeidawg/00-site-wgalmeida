@@ -9,6 +9,7 @@ import TurnstileWidget, { TURNSTILE_SITE_KEY } from '@/components/TurnstileWidge
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { COMPANY } from '@/data/company';
+import { formatContactPhone, isValidContactPhone } from '@/utils/contactPhone';
 import { getPublicPageImageSrc } from '@/data/publicPageImageCatalog';
 import { trackFormSubmit, trackWhatsappClick } from '@/lib/analytics'
 
@@ -36,16 +37,6 @@ const Contact = () => {
     website: '',
   })
 
-  // Formatar telefone (apenas nÃºmeros brasileiros)
-  const formatPhone = (value) => {
-    const numbers = value.replace(/\D/g, '')
-    const limitedNumbers = numbers.slice(0, 11)
-    if (limitedNumbers.length <= 10) {
-      return limitedNumbers.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3')
-    }
-    return limitedNumbers.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3')
-  }
-
   const isValidEmail = (email) => {
     const value = String(email || '').trim()
     const atIndex = value.indexOf('@')
@@ -62,6 +53,10 @@ const Contact = () => {
     try {
       if (!isValidEmail(formData.email)) {
         throw new Error(t('contactPage.form.validation.invalidEmail'))
+      }
+
+      if (formData.phone && !isValidContactPhone(formData.phone)) {
+        throw new Error(t('contactValidation.invalidPhone'))
       }
 
       if (TURNSTILE_SITE_KEY && !turnstileToken) {
@@ -431,10 +426,11 @@ const Contact = () => {
                         type="tel"
                         value={formData.phone}
                         onChange={(e) =>
-                          setFormData({ ...formData, phone: formatPhone(e.target.value) })
+                          setFormData({ ...formData, phone: formatContactPhone(e.target.value) })
                         }
-                        placeholder={t('contactPage.form.phonePlaceholder')}
-                        maxLength={15}
+                        placeholder="+55 11 99999-9999"
+                        autoComplete="tel"
+                        maxLength={24}
                         className="w-full rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
                         disabled={loading}
                       />

@@ -16,8 +16,8 @@ const QUERY_SYNONYMS = {
 /**
  * Motor de Descoberta de Produtos - Google Shopping via Domínios Autorizados
  */
-export const searchGoogleShopping = async (query) => {
-  const authorizedRetailers = [
+export const searchGoogleShopping = async (query, { forceLeroy = false } = {}) => {
+  const authorizedRetailers = forceLeroy ? ['leroymerlin.com.br'] : [
     'leroymerlin.com.br',
     'westwing.com.br',
     'telhanorte.com.br',
@@ -30,18 +30,24 @@ export const searchGoogleShopping = async (query) => {
   
   try {
     const results = await searchGoogleImages(shoppingQuery);
-    return results.map(item => ({
-      ...item,
-      source: 'shopping',
-      isProduct: true
-    }));
+    return results.flatMap(item => {
+      let domain = '';
+      try {
+        const raw = String(item.author || '');
+        domain = new URL(raw.includes('://') ? raw : 'https://' + raw).hostname.toLowerCase();
+      } catch { return []; }
+      const retailer = authorizedRetailers.find(host => domain === host || domain.endsWith('.' + host));
+      if (!retailer) return [];
+      return [{ ...item, source: retailer === 'leroymerlin.com.br' ? 'leroy' : 'shopping',
+        retailerDomain: retailer, isProduct: true, priceKind: 'unverified' }];
+    });
   } catch (err) {
     console.error('[RetailService] Falha na busca de produtos:', err);
     return [];
   }
 };
 
-export const fetchRetailProducts = async ({ query, style, category }) => {
+export const fetchRetailProducts = async ({ query, style, category, forceLeroy = false } = {}) => {
   // 1. Catálogo de Luxo WG (Curadoria Interna)
   const wgCuratedDB = [
     {
@@ -110,7 +116,13 @@ export const fetchRetailProducts = async ({ query, style, category }) => {
     }
   ];
 
-  let curated = [...wgCuratedDB];
+  const categoryTag = normalizeSearchText(category);
+  let curated = wgCuratedDB.filter(p =>
+    (!['finishes', 'decor'].includes(categoryTag) || p.tags.includes(categoryTag)) &&
+    (!forceLeroy || normalizeSearchText(p.source) === 'leroy merlin'));
+  const styleTerms = normalizeSearchText(style).split(/[^a-z0-9]+/).filter(word => word.length > 2);
+  const score = item => item.tags.filter(tag => styleTerms.includes(normalizeSearchText(tag))).length;
+  curated.sort((a, b) => score(b) - score(a));
   if (query) {
     const q = normalizeSearchText(query);
     const terms = QUERY_SYNONYMS[q] || [q.replace(/s$/, ''), q];
@@ -126,9 +138,11 @@ export const fetchRetailProducts = async ({ query, style, category }) => {
   // 2. Busca Real de Mercado
   // Evita acionar busca externa quando a curadoria interna ja cobre bem a consulta.
   const shouldQueryMarket = curated.length < 4;
-  const market = shouldQueryMarket ? await searchGoogleShopping(query || style || category) : [];
+  const categoryQuery = { finishes: 'acabamentos', decor: 'decoracao' }[categoryTag] || '';
+  const searchTerms = [query, style, categoryQuery].filter(Boolean).join(' ').trim();
+  const market = shouldQueryMarket && searchTerms ? await searchGoogleShopping(searchTerms, { forceLeroy }) : [];
 
-  return [...curated, ...market].map((item) => ({
+  return [...curated.map(item => ({ ...item, priceKind: 'reference' })), ...market].map((item) => ({
     ...item,
     url: item.url || item.thumb,
     thumb: item.thumb || item.url,

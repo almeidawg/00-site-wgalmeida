@@ -1,11 +1,23 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
-import App from '@/App';
+import App, { RouteCanonicalFallback } from '@/App';
 import '@/index.css';
 import '@/i18n'; // Internacionalizacao
 import AnalyticsEvents from '@/components/AnalyticsEvents';
+import WGConsentBanner from '@/components/WGConsentBanner';
+import ConnectedShareView from '@/pages/ConnectedShareView';
+const initialGrant = globalThis.__wgPrivateShareGrant;
+delete globalThis.__wgPrivateShareGrant;
+const moodboardInitialPath = /^\/moodboard(?:\/|$)/.test(window.location.pathname);
+if (/^\/moodboard\/share\/?$/.test(window.location.pathname)) {
+  for (const name of ['robots', 'googlebot']) {
+    let meta = document.querySelector('meta[name="' + name + '"]');
+    if (!meta) { meta = document.createElement('meta'); meta.name = name; document.head.appendChild(meta); }
+    meta.content = 'noindex, nofollow';
+  }
+}
 import { CartProvider } from '@/hooks/useCart';
 import { getBasePath, withBasePath } from '@/utils/assetPaths';
 
@@ -89,43 +101,7 @@ class AppErrorBoundary extends React.Component {
   }
 }
 
-// Web Vitals - Monitoramento de Performance
-const reportWebVitals = (onPerfEntry) => {
-  if (onPerfEntry && onPerfEntry instanceof Function) {
-    scheduleIdle(() => {
-      import('web-vitals').then((metrics) => {
-        ['onCLS', 'onFCP', 'onLCP', 'onTTFB', 'onINP', 'onFID'].forEach((fnName) => {
-          if (typeof metrics?.[fnName] === 'function') {
-            metrics[fnName](onPerfEntry);
-          }
-        });
-      });
-    }, 2200);
-  }
-};
-
-// Função para enviar métricas para o Analytics
-const sendToAnalytics = (metric) => {
-  const { name, delta, id, value } = metric;
-
-  // Envia para o dataLayer (GTM)
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: 'web_vitals',
-    event_category: 'Web Vitals',
-    event_label: id,
-    value: Math.round(name === 'CLS' ? value * 1000 : value),
-    metric_name: name,
-    metric_id: id,
-    metric_value: value,
-    metric_delta: delta,
-    non_interaction: true,
-  });
-
-  if (import.meta.env.DEV) {
-    console.log(`[Web Vitals] ${name}: ${value.toFixed(2)} (ID: ${id})`);
-  }
-};
+// Direct Web Vitals collection is held pending provider homologation.
 
 function DeferredClientEnhancements() {
   const [Enhancements, setEnhancements] = React.useState(null);
@@ -143,8 +119,7 @@ function DeferredClientEnhancements() {
   return <Enhancements />;
 }
 
-// Ativar monitoramento em todos os ambientes (envio condicional via GTM)
-reportWebVitals(sendToAnalytics);
+// No pre-consent Web Vitals collection.
 
 // Em caso de regressao de midia/cache, removemos SW ativamente ate reestabilizar producao.
 if ('serviceWorker' in navigator && (isLocalPreview || disableServiceWorkerTemporarily)) {
@@ -181,16 +156,38 @@ if ('serviceWorker' in navigator && import.meta.env.PROD && !isLocalPreview && !
 const rootElement = document.getElementById('root');
 const rootKey = '__wgAlmeidaReactRoot__';
 
+// Do not mount private Studio/share UI in a document started on a tracked public route.
+function MoodboardDocumentEntry({ children }) {
+  const location = useLocation();
+  const requiresFreshDocument = !moodboardInitialPath && /^\/moodboard(?:\/|$)/.test(location.pathname);
+  React.useLayoutEffect(() => {
+    if (requiresFreshDocument) window.location.replace(window.location.href);
+  }, [requiresFreshDocument]);
+  if (requiresFreshDocument) return null;
+  return children;
+}
+
+// The static canonical exists before hydration; adopt only this link, not base robots.
+const bootstrapCanonical = document.getElementById('dynamic-canonical');
+if (bootstrapCanonical?.matches('link[rel="canonical"]')) {
+  bootstrapCanonical.setAttribute('data-rh', 'true');
+}
+
+const router = createBrowserRouter([{path:'*',element:(
+  <MoodboardDocumentEntry>
+  <CartProvider>
+    <RouteCanonicalFallback />
+    {!moodboardInitialPath && <AnalyticsEvents />}
+    {typeof initialGrant === 'string' ? <ConnectedShareView grant={initialGrant}/> : <App />}
+    {!moodboardInitialPath && <DeferredClientEnhancements />}
+    {!moodboardInitialPath && <WGConsentBanner />}
+  </CartProvider>
+  </MoodboardDocumentEntry>
+)}], {basename:getBasePath() || undefined});
 const app = (
   <AppErrorBoundary>
     <HelmetProvider>
-      <BrowserRouter basename={getBasePath() || undefined}>
-        <CartProvider>
-          <AnalyticsEvents />
-          <App />
-          <DeferredClientEnhancements />
-        </CartProvider>
-      </BrowserRouter>
+      <RouterProvider router={router}/>
     </HelmetProvider>
   </AppErrorBoundary>
 );

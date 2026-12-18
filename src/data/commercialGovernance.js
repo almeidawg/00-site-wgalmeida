@@ -717,7 +717,31 @@ const mergeServiceEntry = (baseService = {}, snapshotService = {}) => {
 export const COMMERCIAL_SERVICE_REGISTRY = Object.entries(COMMERCIAL_SERVICE_REGISTRY_BASE).reduce(
   (accumulator, [serviceId, baseService]) => {
     const snapshotService = COMMERCIAL_GOVERNANCE_GENERATED?.services?.[serviceId] || {};
-    accumulator[serviceId] = mergeServiceEntry(baseService, snapshotService);
+    // GO A: preserve the source records, but never resolve their unapproved ICCRI prices
+    // into the public registry, HTML, article panel or numeric range consumers.
+    const merged = mergeServiceEntry(baseService, snapshotService);
+    if (serviceId === 'iccri-reforma-civil-sp') {
+      const hold = 'Em homologação (sem valor comercial publicado)';
+      accumulator[serviceId] = {
+        id: serviceId,
+        label: 'ICCRI — referência técnica em homologação',
+        nucleus: merged.nucleus,
+        status: 'pending_source',
+        measurementLabel: 'por m2',
+        sourceOfTruth: 'Base de custos, metodologia e preços em homologação',
+        sourceReference: '/iccri',
+        articleBindings: merged.articleBindings,
+        variationFactors: [],
+        observations: [hold],
+        materialReferences: {},
+        packages: Object.fromEntries(COMMERCIAL_PACKAGE_ORDER.map(key => [key, packageEntry({
+          rangeLabel: hold, summary: hold, idealFor: hold,
+          timelineBase: hold, timelineTypical: hold,
+        })])),
+      };
+    } else {
+      accumulator[serviceId] = merged;
+    }
     return accumulator;
   },
   {}

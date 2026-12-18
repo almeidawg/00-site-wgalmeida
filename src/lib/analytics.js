@@ -1,4 +1,5 @@
 import { track } from '@vercel/analytics'
+import { browserAnalyticsAllowed } from '@/lib/wgConsent'
 
 const canUseWindow = () => typeof window !== 'undefined'
 
@@ -10,37 +11,22 @@ export const isMentoriaPrelaunchTrackingBlocked = (hostname) =>
 export const isMentoriaPrelaunchRoute = (pathname) =>
   typeof pathname === 'string' && /^\/mentoria-construcao(?:\/|$)/.test(pathname)
 
-const shouldBlockMentoriaTracking = () =>
-  canUseWindow() && (
-    isMentoriaPrelaunchTrackingBlocked(window.location.hostname) ||
-    isMentoriaPrelaunchRoute(window.location.pathname)
-  )
-
-const limitValue = (value) => String(value ?? '').slice(0, 255)
-
-const vercelPayload = (payload = {}) => ({
-  context: limitValue(payload.cta_context || payload.context || payload.page_path || 'site'),
-  target: limitValue(payload.cta_id || payload.demo_id || payload.depth || payload.cta_destination || payload.target || ''),
-  action: limitValue(payload.action || payload.status || ''),
-  source: limitValue(payload.source || payload.form_id || ''),
-})
-
-export function pushDataLayerEvent(eventName, payload = {}) {
-  if (!canUseWindow() || shouldBlockMentoriaTracking()) return
-  window.dataLayer = window.dataLayer || []
-  window.dataLayer.push({
-    event: eventName,
-    ...payload,
-  })
+// Shared GTM container and Pinterest remain on hold until tag-level consent is homologated.
+// No events are queued for retrospective delivery.
+export function pushDataLayerEvent() {
+  // Intentionally inactive during provider reconciliation.
 }
 
+const MEASURED_EVENTS = new Set(['cta_click', 'whatsapp_click', 'form_submit', 'demo_interaction', 'scroll_depth', 'conversion_funnel'])
+const SAFE_STATUS = new Set(['success', 'error', 'unknown'])
+const SAFE_DEPTH = new Set(['25', '50', '75', '90'])
 export function trackEvent(eventName, payload = {}) {
-  if (shouldBlockMentoriaTracking()) return
-  pushDataLayerEvent(eventName, payload)
-
-  try {
-    track(eventName, vercelPayload(payload))
-  } catch {
+  if (!canUseWindow() || !MEASURED_EVENTS.has(eventName) || !browserAnalyticsAllowed()) return
+  const data = { page_path: window.location.pathname }
+  if (SAFE_STATUS.has(payload.status)) data.status = payload.status
+  if (SAFE_DEPTH.has(String(payload.depth))) data.depth = String(payload.depth)
+  // Never send arbitrary labels, destinations, contact details or query strings.
+  try { track(eventName, data) } catch {
     // Analytics nunca deve bloquear fluxo comercial.
   }
 }

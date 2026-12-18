@@ -78,9 +78,8 @@ const About = () => {
 
   const stats = [
     { number: '2011', label: t('aboutPage.stats.since'), icon: Clock },
-    { number: '4', label: t('aboutPage.stats.nuclei'), icon: Building },
+    { number: '3', label: t('aboutPage.stats.nuclei'), icon: Building },
     { number: 'Turnkey', label: t('aboutPage.stats.turnkey'), icon: CheckCircle },
-    { number: '2025', label: t('aboutPage.stats.buildtech'), icon: Target },
   ];
 
   return (
@@ -153,7 +152,7 @@ const About = () => {
 
         <div className="container-custom relative z-10">
           <motion.div
-            className="grid grid-cols-2 md:grid-cols-4 gap-8"
+            className="grid grid-cols-3 gap-3 md:gap-8"
             variants={staggerContainer}
             initial="initial"
             whileInView="whileInView"
@@ -424,4 +423,3 @@ const About = () => {
 };
 
 export default About;
-

@@ -16,7 +16,7 @@ O mercado imobiliario de Sao Paulo movimenta R$ 42 bilhoes por ano, e a maior pa
 
 Essa e a oportunidade que o Programa de Parceiros ObraEasy oferece: transformar a jornada pos-venda do seu cliente em uma nova fonte de receita recorrente, enquanto voce entrega mais valor e se diferencia da concorrencia.
 
-O ponto forte nao e apenas indicar uma obra. E ajudar o cliente a entender custo, prazo e caminho da execucao com mais clareza, usando EVF, ICCRI e acompanhamento digital como argumento comercial.
+O ponto forte nao e apenas indicar uma obra. E ajudar o cliente a entender custo, prazo e caminho da execucao com mais clareza, usando estudo de viabilidade e acompanhamento digital. As estimativas comerciais ICCRI estão em homologação.
 
 ---
 

@@ -5,6 +5,7 @@ import { ArrowRight, ArrowLeft, CheckCircle2, Building2, Ruler, Loader2, Clipboa
 import { useWGContext } from '@/providers/ContextProvider';
 import { useTranslation } from 'react-i18next';
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from '@/components/TurnstileWidget';
+import { formatContactPhone, isValidContactPhone, isValidEstimateArea } from '@/utils/contactPhone';
 
 const SERVICE_OPTIONS = [
   'Obra Turn Key (Completa)',
@@ -15,7 +16,8 @@ const SERVICE_OPTIONS = [
 ];
 
 const calculateEstimate = (metragem, servico) => {
-  const m2 = parseInt(metragem) || 0;
+  const m2 = Number(metragem);
+  if (!isValidEstimateArea(metragem)) return null;
   if (m2 < 10) return null;
 
   let min = 0;
@@ -36,18 +38,6 @@ const calculateEstimate = (metragem, servico) => {
 
   const format = (val) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(val);
   return `${format(min)} a ${format(max)}`;
-};
-
-const formatBrazilianPhone = (value = '') => {
-  const digits = value.replace(/\D/g, '').slice(0, 11);
-
-  if (digits.length <= 2) return digits;
-  if (digits.length <= 6) return `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-  if (digits.length <= 10) {
-    return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
-  }
-
-  return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
 };
 
 const OrcadorInteligente = ({
@@ -78,6 +68,7 @@ const OrcadorInteligente = ({
 
   const handleNext = () => {
     if (step === 3) {
+      if (!isValidEstimateArea(formData.metragem) || !formData.prazo) return;
       // Step 3 -> 4: breve pausa para apresentar a leitura tecnica.
       setIsCalculating(true);
       setEstimate(calculateEstimate(formData.metragem, formData.servico));
@@ -92,6 +83,10 @@ const OrcadorInteligente = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (loading) return;
+    if (step !== 4 || !isValidEstimateArea(formData.metragem) || !isValidContactPhone(formData.telefone)) {
+      setSubmitError('Revise a metragem e o telefone com DDD ou código internacional (+).');
+      return;
+    }
     if (TURNSTILE_SITE_KEY && !turnstileToken) {
       setSubmitError('Conclua a verificação anti-spam antes de enviar.');
       return;
@@ -171,7 +166,7 @@ const OrcadorInteligente = ({
           >
             <CheckCircle2 className="h-12 w-12 text-emerald-600" />
           </motion.div>
-          <h3 className="mb-4 text-3xl md:text-4xl font-light text-slate-900 tracking-tight">Oportunidade Destravada!</h3>
+          <h2 className="mb-4 text-3xl md:text-4xl font-light text-slate-900 tracking-tight">Oportunidade Destravada!</h2>
           <p className="mb-10 text-lg text-slate-500 max-w-lg mx-auto leading-relaxed font-light">
             Sua solicitação foi processada pelo nosso sistema. O seu diretor de projeto entrará em contato em breve para apresentar o planejamento técnico exato.
           </p>
@@ -210,8 +205,8 @@ const OrcadorInteligente = ({
           {step === 1 && (
             <motion.div key="step1" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
               <div className="text-center">
-                <h3 className="text-3xl font-light text-slate-900 tracking-tight mb-2">Qual o perfil do ativo?</h3>
-                <p className="text-slate-500 font-light">Selecione a categoria para adequarmos as normativas técnicas.</p>
+                <h2 className="text-3xl font-light text-slate-900 tracking-tight mb-2">Qual é o tipo de imóvel?</h2>
+                <p className="text-slate-500 font-light">Escolha a opção que melhor descreve seu imóvel.</p>
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {['Apartamento de Alto Padrão', 'Casa em Condomínio', 'Comercial / Corporativo', 'Outro Formato'].map((tipo) => (
@@ -251,8 +246,8 @@ const OrcadorInteligente = ({
           {step === 2 && (
             <motion.div key="step2" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
               <div className="text-center">
-                <h3 className="text-3xl font-light text-slate-900 tracking-tight mb-2">Qual escopo técnico?</h3>
-                <p className="text-slate-500 font-light">Defina o nível de integração que você precisa da WG Almeida.</p>
+                <h2 className="text-3xl font-light text-slate-900 tracking-tight mb-2">De que serviço você precisa?</h2>
+                <p className="text-slate-500 font-light">Selecione o serviço para que nossa equipe entenda sua necessidade.</p>
               </div>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 {SERVICE_OPTIONS.map((srv) => (
@@ -284,16 +279,19 @@ const OrcadorInteligente = ({
           {step === 3 && (
             <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-8">
                <div className="text-center">
-                <h3 className="text-3xl font-light text-slate-900 tracking-tight mb-2">Dimensões e Cronograma</h3>
-                <p className="text-slate-500 font-light">Estes dados calibram nosso motor de precificação preditiva.</p>
+                <h2 className="text-3xl font-light text-slate-900 tracking-tight mb-2">Área e prazo desejado</h2>
+                <p className="text-slate-500 font-light">Informe a área aproximada e quando pretende realizar seu projeto.</p>
               </div>
               <div className="space-y-6 max-w-xl mx-auto">
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">Área de intervenção (m²)</label>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">Área aproximada (m²)</label>
                   <div className="relative group">
                     <Ruler className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400 group-focus-within:text-wg-orange transition-colors" />
                     <input
                       type="number"
+                      min="0.01"
+                      max="1000000"
+                      step="any"
                       required
                       value={formData.metragem}
                       onChange={(e) => setFormData({ ...formData, metragem: e.target.value })}
@@ -303,7 +301,7 @@ const OrcadorInteligente = ({
                   </div>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">Expectativa de entrega</label>
+                  <label className="mb-2 block text-sm font-medium text-slate-700">Prazo desejado</label>
                   <select
                     required
                     value={formData.prazo}
@@ -311,15 +309,15 @@ const OrcadorInteligente = ({
                     className="w-full appearance-none rounded-[1.5rem] border border-slate-200 bg-slate-50/50 px-5 py-4 text-slate-900 focus:bg-white focus:border-wg-orange focus:outline-none focus:ring-4 focus:ring-wg-orange/10 transition-all cursor-pointer"
                   >
                     <option value="">Selecione o cronograma desejado...</option>
-                    <option value="Urgente (1 a 3 meses)">Fast Track (1 a 3 meses)</option>
-                    <option value="Normal (3 a 6 meses)">Padrão WG (3 a 6 meses)</option>
-                    <option value="Planejamento (+ 6 meses)">Planejamento de Longo Prazo</option>
+                    <option value="Urgente (1 a 3 meses)">De 1 a 3 meses</option>
+                    <option value="Normal (3 a 6 meses)">De 3 a 6 meses</option>
+                    <option value="Planejamento (+ 6 meses)">Mais de 6 meses</option>
                   </select>
                 </div>
               </div>
               <div className="flex justify-between pt-8 max-w-xl mx-auto">
                 <button type="button" onClick={handlePrev} className="flex items-center gap-2 px-4 py-2 font-light text-slate-400 hover:text-slate-900 transition-colors"><ArrowLeft className="h-4 w-4" /> Voltar</button>
-                <button type="button" onClick={handleNext} disabled={!formData.metragem || !formData.prazo} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-slate-900 to-slate-800 px-8 py-3.5 text-sm font-medium text-white transition-all hover:shadow-xl hover:shadow-slate-900/20 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
+                <button type="button" onClick={handleNext} disabled={!isValidEstimateArea(formData.metragem) || !formData.prazo} className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-slate-900 to-slate-800 px-8 py-3.5 text-sm font-medium text-white transition-all hover:shadow-xl hover:shadow-slate-900/20 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50">
                   Gerar Estimativa <Calculator className="h-4 w-4 ml-1" />
                 </button>
               </div>
@@ -336,8 +334,8 @@ const OrcadorInteligente = ({
                      <div className="absolute inset-2 rounded-full border-l-2 border-slate-800 animate-spin-reverse"></div>
                      <Calculator className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-slate-400" />
                   </div>
-                  <h3 className="mt-8 text-xl font-light text-slate-900">Processando parâmetros...</h3>
-                  <p className="text-slate-500 text-sm mt-2">Buscando referências na base ICCRI 2026</p>
+                  <h2 className="mt-8 text-xl font-light text-slate-900">Preparando a estimativa...</h2>
+                  <p className="text-slate-500 text-sm mt-2">Analisando as informações do seu projeto</p>
                 </div>
               ) : (
                 <>
@@ -345,9 +343,9 @@ const OrcadorInteligente = ({
                     <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-100 text-emerald-600 text-xs font-bold uppercase tracking-wider mb-4">
                       <CheckCircle2 size={14} /> Análise Preliminar Concluída
                     </span>
-                    <h3 className="text-3xl font-light text-slate-900 tracking-tight mb-4">
-                      Seu projeto requer atenção especial.
-                    </h3>
+                    <h2 className="text-3xl font-light text-slate-900 tracking-tight mb-4">
+                      Confira o planejamento inicial do seu projeto.
+                    </h2>
                     
                     {estimate ? (
                       <div className="bg-gradient-to-br from-slate-900 to-slate-800 rounded-[2rem] p-8 max-w-xl mx-auto text-white shadow-2xl relative overflow-hidden">
@@ -355,18 +353,18 @@ const OrcadorInteligente = ({
                         <p className="text-white/60 text-sm uppercase tracking-widest mb-2 font-medium">Investimento Estimado (WG Padrão)</p>
                         <p className="text-3xl md:text-4xl font-light tracking-tight">{estimate}</p>
                         <p className="text-white/40 text-xs mt-4">
-                          *Apenas uma leitura preliminar. O valor exato depende do Book Técnico final.
+                          Estimativa preliminar. O orçamento depende da análise técnica do projeto.
                         </p>
                       </div>
                     ) : (
                        <p className="text-slate-500 font-light max-w-lg mx-auto">
-                        Para o serviço selecionado e dimensões, precisamos de uma análise humana criteriosa para evitar desvios no seu budget.
+                        Para esse serviço, nossa equipe precisa avaliar os detalhes antes de estimar o investimento.
                       </p>
                     )}
                   </div>
 
                   <div className="max-w-xl mx-auto bg-slate-50 border border-slate-100 rounded-[2rem] p-6 md:p-8">
-                     <p className="text-center font-medium text-slate-900 mb-6">Para onde devemos enviar a Proposta Técnica Exata e o Book de Apresentação?</p>
+                     <p className="text-center font-medium text-slate-900 mb-6">Como podemos entrar em contato para avaliar sua solicitação?</p>
                      
                     <div className="space-y-5">
                       <div>
@@ -392,9 +390,10 @@ const OrcadorInteligente = ({
                           type="tel"
                           required
                           value={formData.telefone}
-                          onChange={(e) => setFormData({ ...formData, telefone: formatBrazilianPhone(e.target.value) })}
+                          onChange={(e) => setFormData({ ...formData, telefone: formatContactPhone(e.target.value) })}
                           className="w-full rounded-[1.2rem] border border-slate-200 bg-white px-5 py-4 text-slate-900 caret-wg-orange placeholder:text-slate-400 focus:border-wg-orange focus:outline-none focus:ring-4 focus:ring-wg-orange/10 transition-all shadow-sm"
-                          placeholder="(11) 99999-9999"
+                          placeholder="+55 11 99999-9999"
+                          autoComplete="tel"
                           inputMode="tel"
                         />
                       </div>

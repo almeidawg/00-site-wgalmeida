@@ -1,7 +1,7 @@
 ---
 title: "Quanto Custa Reformar um Apartamento de 100 m² em 2026"
 slug: "quanto-custa-reforma-apartamento-100m2"
-excerpt: "Estimativa de custo para reforma de apartamento de 100m2 em 2026, com leitura por faixa, escopo e etapas operacionais baseadas no ICCRI da WG Almeida."
+excerpt: "Leitura de escopo e etapas operacionais para reforma de apartamento de 100m² pela base específica de reforma Turn Key da WG Almeida."
 image: "/images/banners/foto-obra-4.jpg"
 category: "engenharia"
 author: "Grupo WG Almeida"
@@ -14,7 +14,7 @@ tags: ["reforma 100m2", "quanto custa reformar", "iccri", "orcamento reforma", "
 
 Reformar um apartamento de 100m2 exige cruzar metragem com a regua oficial de escopo. Em vez de trabalhar com medias soltas, a WG Almeida publica esta leitura a partir da base central de reforma Turn Key em Sao Paulo.
 
-Essa referencia usa o ICCRI da WG Almeida como base tecnica. Mas o ponto importante e este: dois apartamentos com a mesma metragem podem ter investimentos muito diferentes quando mudam infraestrutura, cronograma, marcenaria, esquadrias e logistica de execucao.
+Estas referências pertencem à base própria de reforma Turn Key, não a uma estimativa ICCRI vigente. As faixas comerciais ICCRI estão em homologação. Mas o ponto importante e este: dois apartamentos com a mesma metragem podem ter investimentos muito diferentes quando mudam infraestrutura, cronograma, marcenaria, esquadrias e logistica de execucao.
 
 ---
 
@@ -106,7 +106,7 @@ Em varios cenarios, sim. O ganho potencial depende da qualidade da reforma e da 
 
 ### Como validar se o orcamento esta coerente?
 
-Cruze a proposta recebida com a faixa ICCRI e solicite detalhamento por categoria, etapa de obra, aprovacoes e itens sob medida.
+Solicite detalhamento por categoria, etapa de obra, aprovações e itens sob medida; não utilize uma faixa ICCRI sem homologação.
 
 ---
 

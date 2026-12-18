@@ -1,7 +1,7 @@
 ---
-title: "Custo de Reforma por m² em São Paulo em 2026: Faixas Reais por Padrão"
+title: "Custo de Reforma por m² em São Paulo em 2026: Critérios por Padrão"
 slug: "custo-reforma-m2-sao-paulo"
-excerpt: "Veja as faixas reais de custo de reforma por m² em São Paulo em 2026 e entenda como etapas, aprovações e produção paralela alteram o valor final."
+excerpt: "Entenda os fatores que alteram o custo de reforma por m² em São Paulo. As faixas comerciais ICCRI estão em homologação."
 image: "/images/banners/ENGENHARIA.webp"
 category: "engenharia"
 author: "Grupo WG Almeida"
@@ -12,15 +12,15 @@ tags: ["custo reforma m2", "reforma sao paulo", "iccri", "quanto custa reformar"
 
 # Custo de Reforma por m² em São Paulo em 2026
 
-Se voce quer uma resposta objetiva: em Sao Paulo, o custo de reforma em 2026 varia de **R$ 1.500 a R$ 8.000 por m2**, dependendo do padrao de acabamento, complexidade tecnica, escopo e forma de execucao da obra.
+O custo de reforma em São Paulo depende do padrão de acabamento, complexidade técnica, escopo e execução. Não há faixa monetária ICCRI publicada nesta etapa: dados, metodologia e preços estão em homologação.
 
-Essas faixas sao uteis como referencia inicial. Mas custo real nao nasce apenas do m2. Ele nasce da combinacao entre categorias, etapas, aprovacoes, medicao e producao.
+O custo real não nasce apenas do m². Ele nasce da combinacao entre categorias, etapas, aprovacoes, medicao e producao.
 
 O ICCRI da WG Almeida organiza exatamente essa leitura.
 
 ---
 
-## Faixas de Custo por Pacote (ICCRI 2026)
+## Padrões de escopo ICCRI em homologação
 
 | Pacote | Faixa por m2 |
 |--------|---------------|
@@ -29,7 +29,7 @@ O ICCRI da WG Almeida organiza exatamente essa leitura.
 | Superior | {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:superior}} |
 | Exclusivo | {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:exclusivo}} |
 
-Essas faixas sao referencia tecnica para validacao de orcamento. O valor final depende do projeto executivo, compatibilizacao, condicoes reais do imovel e do momento em que cada frente precisa ser acionada.
+A publicação dos valores comerciais está suspensa. Solicite avaliação técnica individual para validar o orçamento. O valor final depende do projeto executivo, compatibilizacao, condicoes reais do imovel e do momento em que cada frente precisa ser acionada.
 
 ---
 
@@ -69,11 +69,11 @@ Isso evita vender ao cliente a falsa ideia de que custo por m2 e um numero fecha
 
 ---
 
-## Calcule seu cenario em minutos
+## Solicite avaliação técnica
 
 Para obter uma estimativa aplicada ao seu caso:
 
-- [Calcule seu custo agora com EVF (ObraEasy)](https://obraeasy.wgalmeida.com.br/evf4)
+- [Fale com nossa equipe](/contato)
 - [Avaliacao AVM para corretores e imobiliarias](https://easyrealstate.wgalmeida.com.br/calculo)
 - [Indice ICCRI completo](/iccri)
 
@@ -83,7 +83,7 @@ Para obter uma estimativa aplicada ao seu caso:
 
 ### Posso fechar contrato apenas com essa tabela?
 
-Nao. A tabela e referencia. Contrato precisa de levantamento tecnico no local, memorial e cronograma fisico-financeiro.
+Não. Esta página não publica valores ICCRI vigentes. Contrato precisa de levantamento tecnico no local, memorial e cronograma fisico-financeiro.
 
 ### Valores muito abaixo da faixa sao confiaveis?
 
@@ -91,7 +91,7 @@ Precisam de auditoria de escopo. Em muitos casos, valor muito baixo indica omiss
 
 ### O ICCRI serve para cliente final e mercado profissional?
 
-Sim. Cliente final, corretor, imobiliaria, banco e construtora usam o ICCRI para tomada de decisao mais previsivel porque ele conecta referencia de custo com leitura operacional da obra.
+A metodologia se destina a esses públicos. O uso comercial das estimativas depende da homologação da base.
 
 ---
 
@@ -102,7 +102,7 @@ Sim. Cliente final, corretor, imobiliaria, banco e construtora usam o ICCRI para
 - [Quanto custa reformar apartamento de 100m2](/blog/quanto-custa-reforma-apartamento-100m2)
 - [Como calcular custo de obra](/blog/como-calcular-custo-de-obra)
 - [Custo de marcenaria planejada](/blog/custo-marcenaria-planejada)
-- [Simulador EVF ObraEasy](https://obraeasy.wgalmeida.com.br/evf4)
+- [Conhecer ObraEasy](/obraeasy)
 - [AVM EasyRealState](https://easyrealstate.wgalmeida.com.br/calculo)
 - [Servico de Arquitetura](/arquitetura)
 - [Servico de Engenharia](/engenharia)

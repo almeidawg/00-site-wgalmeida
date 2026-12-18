@@ -1,29 +1,20 @@
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Toaster } from '@/components/ui/toaster';
-import { isMentoriaPrelaunchTrackingBlocked, isMentoriaPrelaunchRoute } from '@/lib/analytics';
-
-const isLocalRuntime = () => {
-  if (typeof window === 'undefined') return true;
-  const { hostname, protocol } = window.location;
-  // Acessos por IP não devem carregar rastreadores da Vercel.
-  return protocol === 'file:' || hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1' || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(hostname);
-};
+import { browserAnalyticsAllowed, filterVercelEvent, subscribeConsent } from '@/lib/wgConsent';
 
 export default function DeferredClientEnhancements() {
-  const shouldLoadVercelInsights = !isLocalRuntime() &&
-    !isMentoriaPrelaunchTrackingBlocked(typeof window === 'undefined' ? '' : window.location.hostname) &&
-    !isMentoriaPrelaunchRoute(typeof window === 'undefined' ? '' : window.location.pathname);
-
+  const location = useLocation();
+  const [revision, setRevision] = useState(0);
+  useEffect(() => subscribeConsent(() => setRevision(value => value + 1)), []);
+  // The SDK filter checks each event, including after revocation/unmount.
+  const shouldLoadVercelInsights = browserAnalyticsAllowed();
+  // Speed Insights is held until pre-consent accumulated metrics are verified.
   return (
     <>
       <Toaster />
-      {shouldLoadVercelInsights && (
-        <>
-          <Analytics />
-          <SpeedInsights />
-        </>
-      )}
+      {shouldLoadVercelInsights && <Analytics beforeSend={filterVercelEvent} key={location.pathname + ':' + revision} />}
     </>
   );
 }

@@ -21,7 +21,7 @@ const openFinalStep = async () => {
   const name = await screen.findByPlaceholderText('Nome Completo', {}, { timeout: 3000 });
   fireEvent.change(name, { target: { value: 'Fixture WG' } });
   fireEvent.change(screen.getByPlaceholderText('Melhor E-mail'), { target: { value: 'fixture@example.invalid' } });
-  fireEvent.change(screen.getByPlaceholderText('(11) 99999-9999'), { target: { value: '11999999999' } });
+  fireEvent.change(screen.getByPlaceholderText('+55 11 99999-9999'), { target: { value: '11999999999' } });
   return view;
 };
 

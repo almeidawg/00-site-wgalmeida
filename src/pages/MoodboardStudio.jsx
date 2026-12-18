@@ -12,19 +12,22 @@ import useMoodboardExport from '@/hooks/useMoodboardExport';
 import Seo from '@/components/SEO';
 import { useState, useEffect } from 'react';
 import { ArrowRight, Layers, Loader2, ShieldCheck } from 'lucide-react';
-import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
+import { useConnectedWorkspace } from '@/hooks/useConnectedWorkspace';
+import ConnectedWorkspacePanel from '@/components/moodboard/ConnectedWorkspacePanel';
 
 const StudioContent = () => {
+  const { t, i18n } = useTranslation();
   const [activeTab, setActiveTab] = useState('styles');
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
-  const [mounted, setMounted] = useState(false);
+  const [manualShareUrl, setManualShareUrl] = useState('');
+  const [composeResult, setComposeResult] = useState(null);
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
+  const workspace = useMoodboard();
+  const connected = useConnectedWorkspace(workspace);
   const {
     colors,
     styles,
@@ -38,22 +41,28 @@ const StudioContent = () => {
     projectName,
     updateProjectName,
     saveMoodboard,
+    persistenceError,
     buildShareUrl,
     autoComposeMoodboard,
     isAutoComposing
-  } = useMoodboard();
+  } = workspace;
 
-  const { exportAsImage, isExporting } = useMoodboardExport();
+  const { exportAsImage, exportAsPDF, isExporting } = useMoodboardExport();
   const primaryStyleTitle = styles[0]?.title || styles[0]?.name || '';
 
-  const [lizInsight, setLizInsight] = useState("Seja bem-vindo ao Studio. Comece selecionando seus estilos favoritos para compormos sua visão.");
+  const [lizInsight, setLizInsight] = useState(() => t('moodboardCore.studio.welcome'));
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (workspace.connectedMode) return connected.save();
     setIsSaving(true);
     setSaveMessage('');
     try {
-      const savedAt = saveMoodboard();
-      setSaveMessage(`Salvo localmente às ${new Date(savedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
+      const result = await saveMoodboard();
+      if (result.ok) {
+        setSaveMessage(t('moodboardCore.studio.savedAt', { time: new Intl.DateTimeFormat(i18n.language || 'pt-BR', { hour: '2-digit', minute: '2-digit' }).format(new Date(result.updatedAt)) }));
+      } else {
+        setSaveMessage(t('moodboardCore.studio.saveFailed'));
+      }
     } finally {
       setIsSaving(false);
     }
@@ -61,35 +70,70 @@ const StudioContent = () => {
 
   const handleDownload = async () => {
     const ok = await exportAsImage('moodboard-canvas');
-    setSaveMessage(ok ? 'Imagem do moodboard gerada.' : 'Não foi possível gerar a imagem.');
+    setSaveMessage(ok ? t('moodboardCore.studio.imageExportSuccess') : t('moodboardCore.studio.imageExportError'));
+  };
+
+  const handlePdf = async () => {
+    const ok = await exportAsPDF('moodboard-canvas');
+    setSaveMessage(t('moodboardCore.studio.' + (ok ? 'pdfExportSuccess' : 'pdfExportError')));
   };
 
   const handleShare = async () => {
+    if (workspace.connectedMode) return connected.share();
+    setManualShareUrl('');
     const shareUrl = buildShareUrl();
     try {
-      await navigator.clipboard.writeText(shareUrl);
-      setSaveMessage('Link do moodboard copiado.');
+      const parsed = new URL(shareUrl, window.location.origin);
+      if (parsed.origin !== window.location.origin || !parsed.searchParams.get('v')) {
+        setSaveMessage(t('moodboardCore.studio.shareFailed'));
+        return;
+      }
     } catch {
-      setSaveMessage('Link gerado. Copie pela barra de endereço se necessário.');
+      setSaveMessage(t('moodboardCore.studio.shareFailed'));
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setSaveMessage(t('moodboardCore.studio.shareSuccess'));
+    } catch {
+      setManualShareUrl(shareUrl);
+      setSaveMessage(t('moodboardCore.studio.shareManual'));
     }
   };
 
-  const handleClear = () => {
-    if (confirm('Deseja limpar todo o seu trabalho atual no Studio?')) {
-      clearMoodboard();
+  const handleClear = async () => {
+    if (window.confirm(t('moodboardCore.studio.clearConfirm'))) {
+      const result = await clearMoodboard();
+      if(!result.ok)return;
+      setManualShareUrl('');
+      setComposeResult(null);
       setActiveTab('styles');
-      setSaveMessage('Workspace limpo.');
+      setSaveMessage(t('moodboardCore.studio.clearDone'));
     }
   };
 
+  const exportConflictDraft = () => {
+    if(workspace.connectedMode)return;
+    try{
+      const data={format:'wg-moodboard-local-draft-v1',projectName,colors,styles,customImages,selectedMaterials};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download='moodboard-rascunho-local.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch{setSaveMessage(t('moodboardCore.studio.saveFailed'));}
+  };
+  const resolveConflict = () => {
+    if(window.confirm(t('moodboardCore.studio.conflictConfirm'))&&workspace.reloadLatestLocal()){
+      setManualShareUrl('');setComposeResult(null);setSaveMessage('');
+    }
+  };
   const handleAutoCompose = async () => {
     if (styles.length === 0) {
-      alert('Selecione ao menos um estilo para que eu possa compor o projeto.');
+      window.alert(t('moodboardCore.studio.selectAtLeastOne'));
       return;
     }
     const styleEntry = styles[0];
-    await autoComposeMoodboard(styleEntry);
-    setLizInsight(`Analisei o catálogo e montei uma composição inicial baseada em ${styleEntry.name}. Injetei referências técnicas de acabamentos e decoração no seu Canvas.`);
+    setComposeResult(null);
+    const result = await autoComposeMoodboard(styleEntry);
+    if (result.status !== 'cancelled') setComposeResult(result);
   };
 
   useEffect(() => {
@@ -98,47 +142,70 @@ const StudioContent = () => {
     // 1. Lógica de Mensagens Dinâmicas da Liz (Modo Consultor Técnico)
     if (activeTab === 'styles') {
       if (styles.length === 0) {
-        setLizInsight("Comece selecionando a base da sua visão. Qual destes estilos mais ressoa com o projeto?");
+        setLizInsight(t('moodboardCore.studio.prompt'));
       } else {
         const names = styles.map(s => s.name || s.title).join(' & ');
-        setLizInsight(`Ótima escolha. O mix entre ${names} cria uma base sofisticada. Você pode compor manualmente ou gerar uma base técnica inicial.`);
+        setLizInsight(t('moodboardCore.studio.styleMix', { names }));
       }
     } else if (activeTab === 'colors') {
       if (colors.length > 0) {
-        setLizInsight(`Sincronizei ${colors.length} tons baseados no seu mix de estilos. Esta paleta garante o equilíbrio entre aconchego e técnica que buscamos.`);
+        setLizInsight(t('moodboardCore.studio.colorsHarmony', { count: colors.length }));
       }
     } else if (activeTab === 'finishes') {
-      const styleName = styles[0]?.name || styles[0]?.title || 'escolhido';
-      setLizInsight(`Para o estilo ${styleName}, priorizei no motor de busca revestimentos de grande formato e metais com acabamento brushed.`);
+      const styleName = styles[0]?.name || styles[0]?.title || '';
+      setLizInsight(t('moodboardCore.studio.finishesInsight', { style: styleName }));
     } else if (activeTab === 'decor') {
-      setLizInsight("A curadoria de decoração agora foca em texturas naturais e iluminação de cena para dar vida à composição.");
+      setLizInsight(t('moodboardCore.studio.decorInsight'));
     } else if (activeTab === 'assets') {
-      setLizInsight("Espaço para referências externas. Você pode vincular fotos de fornecedores ou do local da obra para fechar o dossiê.");
+      setLizInsight(t('moodboardCore.studio.assetsInsight'));
     }
-  }, [styles.length, activeTab, isAutoComposing]);
+  }, [styles.length, colors.length, activeTab, isAutoComposing, i18n.language, t]);
 
-  const canvasTarget = typeof document !== 'undefined' ? document.getElementById('main-canvas-container') : null;
 
   return (
     <>
-      <Seo title="Studio | Moodboard Imersivo" noindex />
+      <Seo title={t('moodboardCore.studio.seoTitle')} noindex />
       <MoodboardStudioLayout
+        canvas={<MoodboardCanvas
+          colors={colors}
+          styles={styles}
+          customImages={customImages}
+          onRemoveImage={removeCustomImage}
+          selectedMaterials={selectedMaterials}
+          studioMode={true}
+          onDownload={handleDownload}
+          onDownloadPdf={handlePdf}
+          onShare={handleShare}
+          isExporting={isExporting}
+        />}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={tab => { setComposeResult(null); setActiveTab(tab); }}
         projectName={projectName}
         onProjectNameChange={updateProjectName}
         onSave={handleSave}
-        isSaving={isSaving}
-        saveMessage={saveMessage}
+        isSaving={isSaving || connected.busy}
+        connectedBusy={connected.busy}
+        connectedPanel={connected.enabled ? <ConnectedWorkspacePanel connected={connected} dirty={workspace.isModified}/> : null}
+        saveMessage={workspace.connectedMode ? (workspace.isModified ? ((connected.status && !/^Salvo no projeto conectado|^Revisão .* salva|^Projeto conectado recuperado/.test(connected.status)) ? connected.status : 'Alterações conectadas não salvas.') : (connected.status || 'Projeto conectado · revisão '+connected.active?.revision)) : (persistenceError ? t('moodboardCore.studio.'+(persistenceError==='conflict'?'conflictTitle':'saveFailed')) : saveMessage)}
+        conflictPanel={!workspace.connectedMode&&persistenceError==='conflict' ? <section data-testid="local-draft-conflict" aria-label={t('moodboardCore.studio.conflictTitle')} className="w-full rounded-lg border border-wg-orange/50 p-2 text-xs text-slate-200">
+          <p role="alert" className="font-semibold">{t('moodboardCore.studio.conflictTitle')}</p>
+          <p className="mt-1">{t('moodboardCore.studio.conflictHelp')}</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={exportConflictDraft} className="min-h-11 rounded border border-white/30 px-3">{t('moodboardCore.studio.conflictExport')}</button>
+            <button type="button" onClick={resolveConflict} className="min-h-11 rounded border border-white/30 px-3">{t('moodboardCore.studio.conflictLoad')}</button>
+          </div>
+        </section>:null}
+        manualShareUrl={workspace.connectedMode ? '' : manualShareUrl}
+        onDismissShare={() => setManualShareUrl('')}
         onClear={handleClear}
-        lizInsight={lizInsight}
+        lizInsight={composeResult ? t('moodboardCore.studio.composeResults.' + composeResult.status, { count: composeResult.added }) : lizInsight}
       >
          <div className="space-y-8">
             {activeTab === 'styles' && (
               <div className="space-y-6">
                 <StyleGrid
                   selectedStyles={styles}
-                  onStylesChange={updateStyles}
+                  onStylesChange={next => { setComposeResult(null); updateStyles(next); }}
                 />
 
                 {styles.length > 0 && (
@@ -151,12 +218,12 @@ const StudioContent = () => {
                     {isAutoComposing ? (
                       <>
                         <Loader2 size={14} className="animate-spin" />
-                        Compondo Dossiê...
+                        {t('moodboardCore.studio.composing')}
                       </>
                     ) : (
                       <>
                         <Layers size={14} className="group-hover:rotate-12 transition-transform" />
-                        Compor Dossiê Técnico
+                        {t('moodboardCore.studio.compose')}
                       </>
                     )}
                   </button>
@@ -173,7 +240,7 @@ const StudioContent = () => {
 
             {activeTab === 'finishes' && (
               <div className="space-y-4">
-                <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">Escolha os Acabamentos</h3>
+                <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">{t('moodboardCore.studio.chooseFinishes')}</h3>
                 <MoodboardStepSearch
                   mode="finishes"
                   style={primaryStyleTitle}
@@ -184,7 +251,7 @@ const StudioContent = () => {
 
             {activeTab === 'decor' && (
               <div className="space-y-4">
-                <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">Elementos de Decoração</h3>
+                <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-4">{t('moodboardCore.studio.decorElements')}</h3>
                 <MoodboardStepSearch
                   mode="decor"
                   style={primaryStyleTitle}
@@ -208,7 +275,7 @@ const StudioContent = () => {
                   onClick={() => setActiveTab('colors')}
                   className="w-full py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 group"
                 >
-                  Próximo: Definir Paleta <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                  {t('moodboardCore.studio.nextPalette')} <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </button>
               )}
               {activeTab === 'colors' && colors.length > 0 && (
@@ -217,7 +284,7 @@ const StudioContent = () => {
                   onClick={() => setActiveTab('finishes')}
                   className="w-full py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 group"
                 >
-                  Próximo: Acabamentos <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                  {t('moodboardCore.studio.nextFinishes')} <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </button>
               )}
               {activeTab === 'finishes' && (
@@ -226,7 +293,7 @@ const StudioContent = () => {
                   onClick={() => setActiveTab('decor')}
                   className="w-full py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 group"
                 >
-                  Próximo: Decoração <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                  {t('moodboardCore.studio.nextDecor')} <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </button>
               )}
               {activeTab === 'decor' && (
@@ -235,49 +302,35 @@ const StudioContent = () => {
                   onClick={() => setActiveTab('assets')}
                   className="w-full py-4 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2 group"
                 >
-                  Próximo: Biblioteca <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                  {t('moodboardCore.studio.nextAssets')} <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </button>
               )}
 
-              {styles.length > 0 && (
+              {styles.length > 0 && !workspace.connectedMode && (
                 <button
                   type="button"
                   onClick={() => setIsLeadModalOpen(true)}
                   className="w-full py-4 bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/20 rounded-2xl text-emerald-300 text-[10px] font-bold uppercase tracking-[0.2em] transition-all flex items-center justify-center gap-2"
                 >
                   <ShieldCheck size={14} />
-                  Solicitar validação técnica
+                  {t('moodboardCore.studio.requestValidation')}
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={handleClear}
-                className="w-full py-3 text-slate-600 hover:text-red-400 text-[8px] font-bold uppercase tracking-[0.2em] transition-all"
+                className="w-full min-h-11 py-3 text-slate-300 hover:text-red-400 text-[8px] font-bold uppercase tracking-[0.2em] transition-all"
               >
-                Limpar Workspace
+                {t('moodboardCore.studio.clearWorkspace')}
               </button>
             </div>
          </div>
       </MoodboardStudioLayout>
 
-      {mounted && canvasTarget && createPortal(
-        <MoodboardCanvas
-          colors={colors}
-          styles={styles}
-          customImages={customImages}
-          onRemoveImage={removeCustomImage}
-          selectedMaterials={selectedMaterials}
-          studioMode={true}
-          onDownload={handleDownload}
-          onShare={handleShare}
-          isExporting={isExporting}
-        />,
-        canvasTarget
-      )}
 
       <MoodboardLeadModal
-        isOpen={isLeadModalOpen}
+        isOpen={isLeadModalOpen && !workspace.connectedMode}
         onClose={() => setIsLeadModalOpen(false)}
       />
     </>

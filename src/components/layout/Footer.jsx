@@ -6,6 +6,7 @@ import { COMPANY, PRODUCT_URLS } from '@/data/company';
 
 const Footer = () => {
   const { t } = useTranslation();
+  const isBuildTechHost = typeof window !== 'undefined' && window.location.hostname === new URL(PRODUCT_URLS.buildtech).hostname;
 
   return (
     <footer className="bg-wg-black text-white">
@@ -189,7 +190,8 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* Ferramentas Digitais */}
+        {isBuildTechHost && (
+
         <div className="border-t border-gray-800 mt-10 pt-8">
           <span className="font-suisse font-light text-sm mb-4 block text-center text-gray-400 uppercase tracking-widest" style={{ fontWeight: 300 }}>Ferramentas Digitais</span>
           <div className="flex flex-wrap justify-center gap-6">
@@ -205,6 +207,7 @@ const Footer = () => {
             </a>
           </div>
         </div>
+        )}
 
         <div
           className="border-t border-gray-800 pt-8 text-center font-suisse font-light"

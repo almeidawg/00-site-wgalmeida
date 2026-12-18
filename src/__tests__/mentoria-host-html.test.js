@@ -34,20 +34,43 @@ describe('HTML estatico do host da mentoria', () => {
 })
 
 describe('pre-carga dos chunks da landing', () => {
-  const files = ['index-a.js', 'MentoriaConstrucaoLanding-AbC123.js', 'MentoriaConstrucaoLanding-AbC123.css', 'MentoriaConstrucaoLanding-AbC123.js.br', 'SEO-Xy9.js', 'useNoindexBaseMeta-Q1.js']
-  it('gera modulepreload so para os 3 chunks JS, ignorando css e compactados', () => {
-    const tags = landingPreloadTags(files)
+  const landing = 'MentoriaConstrucaoLanding-AbC123.js'
+  const files = ['index-a.js', landing, 'MentoriaConstrucaoLanding-AbC123.css', 'MentoriaConstrucaoLanding-AbC123.js.br', 'SEO-Xy9.js', 'useNoindexBaseMeta-Q1.js']
+  const sources = {
+    [landing]: 'import "./SEO-Xy9.js"; import "./useNoindexBaseMeta-Q1.js"; import "./index-a.js";',
+    'SEO-Xy9.js': 'export const seo = true;',
+    'useNoindexBaseMeta-Q1.js': 'export const noindex = true;',
+    'index-a.js': 'export const app = true;',
+  }
+  const readAsset = (file) => sources[file]
+  const entryHtml = '<script type="module" src="/assets/index-a.js"></script>'
+  it('precarrega os imports reais, sem duplicar o entrypoint nem incluir css/compactados', () => {
+    const tags = landingPreloadTags(files, readAsset, entryHtml)
     expect(tags).toHaveLength(3)
     expect(tags.every((t) => t.startsWith('<link rel="modulepreload" crossorigin href="/assets/'))).toBe(true)
-    expect(tags.join('')).not.toMatch(/\.css|\.br/)
+    expect(tags.join('')).not.toMatch(/\.css|\.br|index-a\.js/)
   })
   it('entra no head logo apos a foto', () => {
-    const html = buildMentoriaHostHtml(indexHtml, landingPreloadTags(files))
-    expect(html.indexOf('rel="preload" as="image"')).toBeLessThan(html.indexOf('MentoriaConstrucaoLanding-AbC123.js'))
+    const html = buildMentoriaHostHtml(indexHtml, landingPreloadTags(files, readAsset, entryHtml))
+    expect(html.indexOf('rel="preload" as="image"')).toBeLessThan(html.indexOf(landing))
   })
-  it('falha alto se um chunk sumir ou duplicar', () => {
-    expect(() => landingPreloadTags(['index-a.js'])).toThrow(/esperado 1 arquivo/)
-    expect(() => landingPreloadTags([...files, 'SEO-Outro.js'])).toThrow(/esperado 1 arquivo/)
+  it('aceita SEO absorvido pelo entrypoint sem inventar um chunk separado', () => {
+    const merged = { ...sources, [landing]: 'import "./index-a.js"; import "./useNoindexBaseMeta-Q1.js";' }
+    const tags = landingPreloadTags(files.filter((f) => f !== 'SEO-Xy9.js'), (f) => merged[f], entryHtml)
+    expect(tags).toHaveLength(2)
+    expect(tags.join('')).not.toContain('SEO-')
+  })
+  it('falha alto se a landing ou qualquer import real sumir ou duplicar', () => {
+    expect(() => landingPreloadTags(['index-a.js'], readAsset)).toThrow(/esperado 1 arquivo/)
+    expect(() => landingPreloadTags([...files, landing], readAsset)).toThrow(/esperado 1 arquivo/)
+    expect(() => landingPreloadTags(files.filter((f) => f !== 'SEO-Xy9.js'), readAsset, entryHtml)).toThrow(/esperado 1 arquivo/)
+    expect(() => landingPreloadTags([...files, 'SEO-Xy9.js'], readAsset, entryHtml)).toThrow(/esperado 1 arquivo/)
+  })
+  it('valida imports transitivos e rejeita caminhos externos ou inseguros', () => {
+    const nested = { ...sources, 'SEO-Xy9.js': 'export * from "./missing.js";' }
+    expect(() => landingPreloadTags(files, (f) => nested[f], entryHtml)).toThrow(/missing\.js/)
+    const unsafe = { ...sources, [landing]: 'import "../outside.js";' }
+    expect(() => landingPreloadTags(files, (f) => unsafe[f], entryHtml)).toThrow(/import estático não local/)
   })
 })
 

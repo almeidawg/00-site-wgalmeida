@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from 'fs'
 import path from 'path'
+import { parse } from '@babel/parser'
 
 const rootDir = process.cwd()
 const srcDir = path.join(rootDir, 'src')
@@ -13,7 +14,26 @@ if (!fs.existsSync(srcDir)) {
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs'])
 const RESOLVE_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.json', '.css', '.scss', '.sass', '.less', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico']
 
-const IMPORT_RE = /(?:import\s+(?:[^'"`]+?\s+from\s+)?|export\s+[^'"`]*?from\s+|import\s*\(\s*)['"]([^'"`]+)['"]\s*\)?/g
+// Parse source syntax rather than matching import-like text inside fixtures or comments.
+function extractImports(content, filename) {
+  const extension = path.extname(filename);
+  const plugins = [];
+  if (extension === '.ts' || extension === '.tsx') plugins.push('typescript');
+  if (extension !== '.ts') plugins.push('jsx');
+  const ast = parse(content, { sourceType: 'unambiguous', plugins, createImportExpressions: true });
+  const imports = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(visit); return; }
+    if (['ImportDeclaration', 'ExportNamedDeclaration', 'ExportAllDeclaration', 'ImportExpression'].includes(node.type) && node.source?.type === 'StringLiteral') imports.push(node.source.value);
+    if (node.type === 'CallExpression' && node.callee?.type === 'Import' && node.arguments?.[0]?.type === 'StringLiteral') imports.push(node.arguments[0].value);
+    for (const [key, child] of Object.entries(node)) {
+      if (!['loc','start','end','leadingComments','trailingComments','innerComments','comments','tokens','extra'].includes(key)) visit(child);
+    }
+  }
+  visit(ast.program);
+  return imports;
+}
 
 function toPosix(p) {
   return p.replace(/\\/g, '/')
@@ -109,9 +129,13 @@ for (const file of files) {
   if (shouldSkipFile(rel)) continue
 
   const content = fs.readFileSync(file, 'utf8')
-  let m
-  while ((m = IMPORT_RE.exec(content)) !== null) {
-    const spec = m[1]
+  let specs;
+  try { specs = extractImports(content, file); }
+  catch (error) {
+    issues.push({ type: 'parse', file: rel, spec: String(error.message) });
+    continue;
+  }
+  for (const spec of specs) {
     const result = resolveImport(file, spec)
     if (!result || result.skip) continue
 
@@ -129,7 +153,9 @@ for (const file of files) {
 if (issues.length > 0) {
   console.error(`\nERRO: imports invalidos detectados (${issues.length})\n`)
   for (const issue of issues) {
-    if (issue.type === 'missing') {
+    if (issue.type === 'parse') {
+      console.error(`- [PARSE] ${issue.file} -> ${issue.spec}`)
+    } else if (issue.type === 'missing') {
       console.error(`- [MISSING] ${issue.file} -> ${issue.spec}`)
     } else {
       console.error(`- [CASE] ${issue.file} -> ${issue.spec} (resolvido: ${issue.resolved})`)

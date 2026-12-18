@@ -123,7 +123,7 @@ Mao de obra nao pode ser publicada como tabela universal fixa. O numero muda con
 - nivel de acabamento;
 - prazo comprimido ou cronograma saudavel.
 
-Por isso, a leitura publica mais segura precisa partir das frentes oficiais ja governadas:
+Por isso, consulte as bases específicas de cada serviço. A faixa comercial ICCRI de reforma civil está em homologação:
 
 - **reforma civil base em Sao Paulo:** {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:equilibrado}}
 - **reforma de apartamento Turn Key:** {{COMMERCIAL_RANGE:reforma-apartamento-turn-key-sp:equilibrado}}

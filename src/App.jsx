@@ -1,4 +1,6 @@
 import Header from '@/components/layout/Header'
+import { useTranslation } from 'react-i18next'
+import SEO from '@/components/SEO'
 import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import ProtectedRoute from '@/components/auth/ProtectedRoute'
@@ -6,6 +8,7 @@ import { AuthProvider } from '@/contexts/SupabaseAuthContext'
 import { Loader2 } from 'lucide-react'
 import { PRODUCT_URLS } from '@/data/company'
 import { canonicalForSiteHost, isMentoriaHost, isMentoriaLandingPath } from '@/lib/mentoriaDomain'
+import { Helmet } from 'react-helmet-async'
 import { ContextProvider } from '@/providers/ContextProvider'
 import { decorateProductUrl, ensureEcosystemContext } from '@/lib/ecosystemContext'
 
@@ -27,9 +30,15 @@ const Contact = lazy(() => import('@/pages/Contact'))
 const Store = lazy(() => import('@/pages/Store'))
 const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage'))
 const Success = lazy(() => import('@/pages/Success'))
-const Login = lazy(() => import('@/pages/Login'))
-const Register = lazy(() => import('@/pages/Register'))
-const Account = lazy(() => import('@/pages/Account'))
+const WGEASY_CLIENT_AREA_URL = `${PRODUCT_URLS.wgeasy}/login`
+
+// Login, cadastro e conta de cliente vivem no WGEasy (Auth canonico). O site nao mantem Auth proprio.
+const ExternalRedirect = ({ to }) => {
+  useEffect(() => {
+    window.location.replace(to)
+  }, [to])
+  return null
+}
 const Admin = lazy(() => import('@/pages/Admin'))
 const AdminBlogEditorial = lazy(() => import('@/pages/AdminBlogEditorial'))
 const AdminLeads = lazy(() => import('@/pages/AdminLeads'))
@@ -224,21 +233,16 @@ function DeferredFooter() {
 }
 
 function HomeWithIntro() {
+  // The institutional home is the default acquisition surface; the film is opt-in.
   const [showIntro, setShowIntro] = useState(() => {
     if (typeof window === 'undefined') return false
-    const forceIntro = new URLSearchParams(window.location.search).get('intro') === '1'
-    return forceIntro || !sessionStorage.getItem('wg-intro-completed')
+    return new URLSearchParams(window.location.search).get('intro') === '1'
   })
 
   if (showIntro) {
     return (
       <Suspense fallback={<LoadingFallback />}>
-        <PremiumCinematicIntro 
-          onComplete={() => {
-            setShowIntro(false)
-            sessionStorage.setItem('wg-intro-completed', 'true')
-          }} 
-        />
+        <PremiumCinematicIntro onComplete={() => setShowIntro(false)} />
       </Suspense>
     )
   }
@@ -246,13 +250,21 @@ function HomeWithIntro() {
   return <Home />
 }
 
+// Shared route canonical policy, mounted before page SEO by the root router.
+export function RouteCanonicalFallback() {
+  const { pathname } = useLocation()
+  return <Helmet><link rel="canonical" href={canonicalForSiteHost(window.location.hostname, pathname)} /></Helmet>
+}
+
 function App() {
+  const { t } = useTranslation()
   const location = useLocation()
   const buildTechHostname = new URL(PRODUCT_URLS.buildtech).hostname
   const isMentoriaDomain = typeof window !== 'undefined' && isMentoriaHost(window.location.hostname)
   const isBuildTechHost = typeof window !== 'undefined'
     && window.location.hostname === buildTechHostname
-  const shouldInitAuth = [
+  const hasAuthConfiguration = Boolean(import.meta.env.VITE_SUPABASE_URL?.trim() && import.meta.env.VITE_SUPABASE_ANON_KEY?.trim())
+  const shouldInitAuth = hasAuthConfiguration && [
     '/login',
     '/register',
     '/account',
@@ -261,19 +273,6 @@ function App() {
     '/visualizador-ambientes',
     '/moodboard/studio',
   ].some((path) => location.pathname.startsWith(path))
-
-  // Garante canonical sempre sem "www" em qualquer rota SPA
-  useEffect(() => {
-    const link = document.querySelector('link[rel="canonical"]')
-    if (link) {
-      const rawPath = location?.pathname || '/'
-      let normalizedPath = rawPath.replace(/\/{2,}/g, '/')
-      if (normalizedPath.length > 1 && normalizedPath.endsWith('/')) {
-        normalizedPath = normalizedPath.slice(0, -1)
-      }
-      link.setAttribute('href', canonicalForSiteHost(window.location.hostname, normalizedPath))
-    }
-  }, [location])
 
   // Sinaliza ao prerender que os metadados da rota atual ja foram aplicados.
   useEffect(() => {
@@ -414,7 +413,14 @@ function App() {
               <Route path="/moodboard/s/:shareId" element={<MoodboardShare />} />
               <Route path="/moodboard-generator" element={<Navigate to="/moodboard" replace />} />
               <Route path="/gerador-moodboard" element={<Navigate to="/moodboard" replace />} />
-              <Route path="/room-visualizer" element={<RoomVisualizer />} />
+              <Route path="/room-visualizer" element={hasAuthConfiguration ? <RoomVisualizer /> : (
+                <section className="container-custom min-h-[60vh] py-24 text-center">
+                  <SEO pathname="/room-visualizer" title={t('roomVisualizerUnavailable.heading')} noindex />
+                  <h1 className="mb-4 text-3xl font-light text-wg-black">{t('roomVisualizerUnavailable.heading')}</h1>
+                  <p role="status" className="mx-auto mb-6 max-w-lg text-wg-gray">{t('roomVisualizerUnavailable.description')}</p>
+                  <a className="wg-btn-pill-primary inline-flex" href="/moodboard">{t('roomVisualizerUnavailable.cta')}</a>
+                </section>
+              )} />
               <Route path="/tools" element={<Navigate to="/buildtech" replace />} />
               <Route
                 path="/tools/moodboard-generator"
@@ -471,16 +477,9 @@ function App() {
               <Route path="/aclimacao" element={<Aclimacao />} />
 
               {/* Auth Pages */}
-              <Route path="/login" element={<Login />} />
-              <Route path="/register" element={<Register />} />
-              <Route
-                path="/account"
-                element={
-                  <ProtectedRoute>
-                    <Account />
-                  </ProtectedRoute>
-                }
-              />
+              <Route path="/login" element={<ExternalRedirect to={WGEASY_CLIENT_AREA_URL} />} />
+              <Route path="/register" element={<ExternalRedirect to={WGEASY_CLIENT_AREA_URL} />} />
+              <Route path="/account" element={<ExternalRedirect to={WGEASY_CLIENT_AREA_URL} />} />
 
               {/* Protected Admin Routes */}
               <Route

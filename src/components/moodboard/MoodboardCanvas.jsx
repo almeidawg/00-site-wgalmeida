@@ -10,37 +10,15 @@ import {
   Trophy,
   Download,
   Share2,
-  ShoppingCart
+  ShoppingCart,
+  FileText
 } from 'lucide-react';
 import { getStyleImageUrl } from '@/data/styleImageManifest';
 import { MATERIAL_DATA } from '@/lib/moodboard-constants';
-import MoodboardContext from '@/contexts/MoodboardContext';
+import MoodboardContext, { estimateMoodboardBudget, parseReferencePrice } from '@/contexts/MoodboardContext';
+import { useTranslation } from 'react-i18next';
 
 const STYLE_FALLBACK_IMAGE = '/images/banners/MARCENARIA.webp';
-
-const calculateBudget = (items = []) =>
-  (items || []).reduce((sum, img) => {
-    if (!img?.price) return sum;
-    try {
-      const cleanPrice = String(img.price)
-        .replaceAll('R$', '')
-        .replaceAll('.', '')
-        .replace(',', '.')
-        .split('/')[0]
-        .trim();
-      const numericValue = Number.parseFloat(cleanPrice);
-      return Number.isNaN(numericValue) ? sum : sum + numericValue;
-    } catch {
-      return sum;
-    }
-  }, 0);
-
-const resolveBudgetTier = (totalBudget = 0) => {
-  if (totalBudget <= 0) return null;
-  if (totalBudget < 5000) return { label: 'Essential', color: '#10b981', desc: 'Soluções otimizadas de alto impacto visual.' };
-  if (totalBudget < 25000) return { label: 'Premium', color: '#3b82f6', desc: 'Materiais nobres e curadoria de design assinado.' };
-  return { label: 'Luxury', color: '#8b5e3c', desc: 'Exclusividade absoluta e acabamentos de alto padrão.' };
-};
 
 const MoodboardCanvas = ({
   onRemoveImage,
@@ -52,9 +30,11 @@ const MoodboardCanvas = ({
   budgetTier: budgetTierProp,
   projectName: projectNameProp = 'Dossiê WG Almeida',
   onDownload,
+  onDownloadPdf,
   onShare,
   isExporting = false,
 }) => {
+  const { t, i18n } = useTranslation();
   const canvasRef = useRef(null);
   const moodboardContext = useContext(MoodboardContext);
   const colors = moodboardContext?.colors || colorsProp;
@@ -62,8 +42,8 @@ const MoodboardCanvas = ({
   const customImages = moodboardContext?.customImages || customImagesProp;
   const selectedMaterials = moodboardContext?.selectedMaterials || selectedMaterialsProp;
   const projectName = moodboardContext?.projectName || projectNameProp;
-  const totalBudget = moodboardContext?.totalBudget ?? totalBudgetProp ?? calculateBudget(customImagesProp);
-  const budgetTier = moodboardContext?.budgetTier || budgetTierProp || resolveBudgetTier(totalBudget);
+  const budget = moodboardContext?.budget || estimateMoodboardBudget(customImagesProp);
+  const totalBudget = budget.total;
   const normalizedCustomImages = Array.isArray(customImages) ? customImages : [];
 
   const materials = useMemo(() =>
@@ -73,54 +53,34 @@ const MoodboardCanvas = ({
   const hasContent = (colors && colors.length > 0) || (styles && styles.length > 0) || normalizedCustomImages.length > 0 || (materials.length > 0);
 
   const formattedBudget = useMemo(() => {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(totalBudget);
-  }, [totalBudget]);
+    return new Intl.NumberFormat(i18n.language || 'pt-BR', { style: 'currency', currency: 'BRL' }).format(totalBudget);
+  }, [totalBudget, i18n.language]);
 
   return (
     <div
       ref={canvasRef}
       id="moodboard-canvas"
-      className="bg-[#050506] h-full w-full relative overflow-hidden flex flex-col pt-6"
+      className="bg-[#050506] min-h-full w-full min-w-0 relative flex flex-col pt-4"
     >
       {/* 1. INVESTMENT INTELLIGENCE HEADER */}
-      <div className="px-10 mb-8">
-        <div className="flex items-end justify-between border-b border-white/5 pb-6">
+      <div className="px-4 sm:px-6 mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
           <div className="space-y-1">
              <div className="flex items-center gap-2 mb-1">
                 <Target className="w-3 h-3 text-wg-orange" />
                 <span className="text-[9px] font-bold text-slate-500 uppercase tracking-[0.3em]">Dossiê Técnico de Projeto</span>
              </div>
-             <h1 className="text-3xl font-light text-white tracking-tight">{projectName}</h1>
+             <h1 className="text-xl sm:text-2xl font-light text-white tracking-tight break-words">{projectName}</h1>
           </div>
 
-          <div className="flex gap-4 items-center">
-            {totalBudget > 0 && budgetTier && (
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                className="flex items-center gap-4 bg-white/5 backdrop-blur-xl border border-white/10 p-4 rounded-2xl"
-              >
-                <div className="flex flex-col items-end">
-                   <span className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">Investimento Est.</span>
-                   <span className="text-lg font-medium text-white">{formattedBudget}</span>
-                </div>
-                <div className="h-8 w-px bg-white/10" />
-                <div className="flex items-center gap-3">
-                   <div
-                      className="w-10 h-10 rounded-full flex items-center justify-center shadow-lg"
-                      style={{ backgroundColor: `${budgetTier.color}20`, border: `1px solid ${budgetTier.color}40` }}
-                   >
-                      <Trophy className="w-4 h-4" style={{ color: budgetTier.color }} />
-                   </div>
-                   <div className="flex flex-col">
-                      <span className="text-[10px] font-bold text-white uppercase tracking-tighter">{budgetTier.label}</span>
-                      <span className="text-[8px] text-slate-500 max-w-[140px] leading-tight">{budgetTier.desc}</span>
-                   </div>
-                </div>
-              </motion.div>
-            )}
+          <div className="flex flex-wrap gap-2 items-center">
+            {(budget.included > 0 || budget.pending > 0) && <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-slate-200" data-testid="reference-budget">
+              <p>{t('moodboardCore.studio.referenceSubtotal')}: {formattedBudget}</p>
+              <p>{t('moodboardCore.studio.referenceBudgetNote', { pending: budget.pending, reference: budget.reference })}</p>
+            </div>}
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              {onDownloadPdf && <button type="button" aria-label={t('moodboardCore.studio.pdfDownload')} title={t('moodboardCore.studio.pdfDownload')} onClick={onDownloadPdf} disabled={isExporting} className="min-h-11 min-w-11 flex items-center justify-center rounded-full border border-white/10 bg-white/5 text-white hover:bg-wg-orange disabled:opacity-40"><FileText size={18}/></button>}
               <button type="button" aria-label="Baixar moodboard" title="Baixar moodboard" onClick={onDownload} disabled={!onDownload || isExporting} className="p-3 bg-white/5 hover:bg-wg-orange text-white rounded-full transition-all border border-white/10 disabled:opacity-40 disabled:pointer-events-none">
                 <Download size={18} />
               </button>
@@ -141,16 +101,16 @@ const MoodboardCanvas = ({
           </p>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto custom-scrollbar px-10 pb-20 space-y-12 relative z-10">
+        <div className="flex-1 px-4 sm:px-6 pb-8 space-y-8 relative z-10">
 
           {/* Progress Indicator */}
-          <div className="grid grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
              {[
                { id: 1, label: 'Estilos', active: styles.length > 0 },
                { id: 2, label: 'Paletas', active: colors.length > 0 },
-               { id: 3, label: 'Acabamentos', active: normalizedCustomImages.some((i) => i?.source === 'shopping' || String(i?.id || '').includes('auto')) },
-               { id: 4, label: 'Decoração', active: normalizedCustomImages.length > 4 },
-               { id: 5, label: 'Ativos', active: normalizedCustomImages.length > 8 }
+               { id: 3, label: 'Acabamentos', active: normalizedCustomImages.some(i => i.category === 'finishes') },
+               { id: 4, label: 'Decoração', active: normalizedCustomImages.some(i => i.category === 'decor') },
+               { id: 5, label: 'Ativos', active: normalizedCustomImages.some(i => i.source === 'upload' || ['upload', 'local', 'url'].includes(i.type)) }
              ].map((item) => (
                <div key={item.id} className="space-y-2">
                   <div className={`h-1 rounded-full transition-all duration-1000 ${item.active ? 'bg-wg-orange shadow-[0_0_10px_rgba(242,92,38,0.4)]' : 'bg-white/10'}`} />
@@ -253,15 +213,15 @@ const MoodboardCanvas = ({
                       </div>
                     )}
 
-                    <button
+                    {onRemoveImage && <button
                       type="button"
                       aria-label={`Remover ${img.name || img.title || 'referência'}`}
                       title="Remover referência"
                       onClick={() => onRemoveImage?.(img)}
-                      className="absolute top-1.5 right-1.5 w-6 h-6 bg-red-500/80 text-white rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all z-20"
+                      className="absolute top-1.5 right-1.5 w-11 h-11 bg-red-500/80 text-white rounded-full flex items-center justify-center opacity-100 transition-all z-20"
                     >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
+                      <Trash2 className="w-4 h-4" />
+                    </button>}
 
                     <div className="absolute bottom-0 left-0 right-0 p-2 bg-black/60 backdrop-blur-sm translate-y-full group-hover:translate-y-0 transition-transform">
                           <p className="text-[7px] text-white/90 truncate uppercase">{img.name || img.title || 'Referência'}</p>
@@ -269,6 +229,12 @@ const MoodboardCanvas = ({
                   </motion.div>
                 ))}
               </div>
+              {moodboardContext && normalizedCustomImages.some(img => parseReferencePrice(img.price)) && <div className="space-y-2" data-testid="budget-quantities">
+                {normalizedCustomImages.filter(img => parseReferencePrice(img.price)).map(img => { const price = parseReferencePrice(img.price); return <label key={img.id} className="flex flex-wrap items-center gap-2 text-xs text-slate-200">
+                  <span className="min-w-0 flex-1 break-words">{img.name || img.title} · {img.price} · {t('moodboardCore.studio.quantity')} ({price.unit})</span>
+                  <input type="number" min="0" max="100000" step={price.unit === 'un' ? 1 : '0.01'} value={img.quantity ?? ''} onChange={e => moodboardContext.updateImageQuantity(img.id,e.target.value)} className="h-11 w-24 rounded border border-white/20 bg-slate-950 px-2 text-white" />
+                </label>; })}
+              </div>}
             </section>
           )}
 

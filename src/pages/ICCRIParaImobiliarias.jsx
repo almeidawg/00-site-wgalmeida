@@ -1,4 +1,6 @@
 import ICCRILinksBlock from '@/components/ICCRILinksBlock'
+import { getICCRICommercialHoldCopy, ICCRI_COMMERCIAL_RELEASE_ENABLED } from '@/data/iccriPageI18n'
+import { useTranslation } from 'react-i18next'
 import SEO from '@/components/SEO'
 import { trackCtaClick } from '@/lib/analytics'
 import { motion } from '@/lib/motion-lite'
@@ -43,6 +45,24 @@ const schema = [
 ]
 
 export default function ICCRIParaImobiliarias() {
+  const { i18n } = useTranslation()
+  const hold = getICCRICommercialHoldCopy(i18n.resolvedLanguage || i18n.language)
+  if (!ICCRI_COMMERCIAL_RELEASE_ENABLED) {
+    return <>
+      <SEO pathname="/iccri-para-imobiliarias" title={hold.title} description={hold.message} url={PAGE_URL} />
+      <section className="wg-page-hero wg-page-hero--default hero-under-header bg-wg-black text-white">
+        <div className="container-custom py-14 md:py-20">
+          <h1 className="text-4xl md:text-5xl font-inter font-light mb-4">{hold.title}</h1>
+          <p className="max-w-4xl text-lg text-white/80">{hold.message}</p>
+          <Link to="/contato" className="mt-6 inline-flex rounded-lg bg-wg-orange px-4 py-2 text-white">{hold.contact}</Link>
+        </div>
+      </section>
+    </>
+  }
+  return <ICCRIParaImobiliariasCommercial />
+}
+
+function ICCRIParaImobiliariasCommercial() {
   return (
     <>
       <SEO

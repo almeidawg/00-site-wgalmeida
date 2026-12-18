@@ -1,7 +1,7 @@
 ---
 title: "Tabela de Preços de Reforma 2026 — ICCRI: índice de referência para obras em São Paulo"
 slug: "tabela-precos-reforma-2026-iccri"
-excerpt: "Leitura oficial do ICCRI 2026 para reforma em São Paulo, com faixas homologadas, lógica de uso e integração com EVF, AVM e base comercial WG Almeida."
+excerpt: "Conheça os critérios de custo de reforma do ICCRI em São Paulo. As faixas comerciais estão em homologação e não estão disponíveis para orçamento."
 image: "/images/banners/foto-obra-2.jpg"
 category: "engenharia"
 author: "Grupo WG Almeida"
@@ -18,16 +18,16 @@ O ICCRI existe para reduzir esse ruído. Ele nao e apenas uma tabela de preco. E
 
 ## Resposta direta
 
-Em Sao Paulo, a regua oficial de reforma civil da WG Almeida hoje trabalha com quatro faixas publicas:
+A metodologia de reforma civil da WG Almeida organiza quatro padrões de escopo. A publicação das faixas monetárias ICCRI está suspensa durante a homologação dos dados, metodologia e preços:
 
 - **Essencial:** {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:essencial}}
 - **Equilibrado:** {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:equilibrado}}
 - **Superior:** {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:superior}}
 - **Exclusivo:** {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:exclusivo}}
 
-Essas faixas servem para validar orcamento, discutir escopo e montar simulacao inicial com mais coerencia.
+Os padrões ajudam a discutir escopo. Nesta etapa não há valores ICCRI publicados para validar orçamento ou simular investimento.
 
-👉 **[Calcule seu custo agora](https://obraeasy.wgalmeida.com.br/evf4)** com base no ICCRI.
+**[Fale com nossa equipe](/contato)** para avaliação técnica individual.
 
 ## O que é o ICCRI
 
@@ -48,9 +48,9 @@ Na pratica, isso ajuda a responder perguntas melhores:
 - o que pode distorcer prazo e caixa?
 - o que esta sendo comparado de forma injusta entre uma proposta e outra?
 
-## Faixas oficiais ICCRI 2026
+## Padrões ICCRI em homologação
 
-| Faixa editorial | Custo homologado | Leitura operacional | Prazo tipico |
+| Faixa editorial | Situação comercial | Leitura operacional | Situação do prazo |
 |---|---|---|---|
 | Essencial | {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:essencial}} | {{COMMERCIAL_SUMMARY:iccri-reforma-civil-sp:essencial}} | {{COMMERCIAL_TIMELINE:iccri-reforma-civil-sp:essencial}} |
 | Equilibrado | {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:equilibrado}} | {{COMMERCIAL_SUMMARY:iccri-reforma-civil-sp:equilibrado}} | {{COMMERCIAL_TIMELINE:iccri-reforma-civil-sp:equilibrado}} |
@@ -105,7 +105,7 @@ Ou seja: o ICCRI organiza a conversa, mas nao elimina a leitura de contexto.
 
 Como leitura inicial:
 
-- **Essencial** tende a partir de uma faixa total coerente com `60 x {{COMMERCIAL_RANGE:iccri-reforma-civil-sp:essencial}}`, antes de somar marcenaria e complementos.
+- **Essencial:** avaliar escopo, quantitativos e complementos antes de estimar investimento; a faixa monetária permanece em homologação.
 - **Equilibrado** costuma ser a leitura mais comum quando entram melhores acabamentos, infraestrutura mais cuidada e alguma producao sob medida.
 - **Superior** passa a fazer sentido quando a obra mistura mais disciplinas, cronograma mais pressionado e acabamento premium.
 - **Exclusivo** entra quando a residencia pede curadoria completa, interfaces complexas e supply chain mais sofisticado.
@@ -116,7 +116,7 @@ Em metragens maiores, o erro mais comum e multiplicar um numero qualquer por m²
 
 O caminho mais seguro e:
 
-1. escolher a faixa oficial da reforma civil;
+1. definir o escopo da reforma civil e obter referência técnica homologada;
 2. aplicar a metragem util;
 3. somar frentes complementares pela base correta;
 4. validar prazo, condominio e pressao de obra.
@@ -136,7 +136,7 @@ O ICCRI ajuda justamente a reduzir esse desvio de leitura.
 
 ## Como usar o ICCRI no fluxo WG
 
-Esta tabela e referencia de mercado, nao substituto de orcamento executivo.
+Esta página descreve critérios de escopo. Não apresenta tabela comercial vigente nem substitui orçamento executivo.
 
 O uso correto passa por:
 
@@ -152,7 +152,7 @@ O [ObraEasy](/obraeasy) entra para transformar essa leitura em fluxo real de dec
 
 ### Cliente final
 
-- [Simular custo da obra com EVF](https://obraeasy.wgalmeida.com.br/evf4)
+- [Solicitar avaliação técnica](/contato)
 - [Conhecer a plataforma ObraEasy](/obraeasy)
 - [Solicitar proposta tecnica com levantamento](/solicite-proposta)
 
@@ -175,18 +175,18 @@ O [ObraEasy](/obraeasy) entra para transformar essa leitura em fluxo real de dec
 - [Quanto custa reformar apartamento de 100m2](/blog/quanto-custa-reforma-apartamento-100m2)
 - [Como calcular custo de obra](/blog/como-calcular-custo-de-obra)
 - [Custo de marcenaria planejada](/blog/custo-marcenaria-planejada)
-- [Simulador EVF ObraEasy](https://obraeasy.wgalmeida.com.br/evf4)
+- [Conhecer ObraEasy](/obraeasy)
 - [AVM EasyRealState](https://easyrealstate.wgalmeida.com.br/calculo)
 
 ## Perguntas frequentes
 
 ### Posso usar esses valores para fechar contrato?
 
-Nao diretamente. Eles servem para validar escopo e coerencia comercial. Contrato precisa nascer de levantamento, memorial, compatibilizacao e proposta formal.
+Não há valores comerciais ICCRI disponíveis nesta etapa. Contrato precisa nascer de levantamento, memorial, compatibilizacao e proposta formal.
 
 ### O ICCRI e atualizado com que frequência?
 
-A camada editorial/comercial e revisada conforme a politica operacional vigente e a manutencao da base interna homologada.
+A base, a metodologia e os valores estão em homologação. Não há previsão de liberação confirmada.
 
 ### Onde entra marcenaria?
 

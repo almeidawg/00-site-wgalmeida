@@ -17,7 +17,8 @@ const SOURCE_FILTERS = [
 const getSourceBadge = (source) => {
   if (!source) return { label: 'web', cls: 'bg-black/80 border-white/10 text-white/60' };
   const s = String(source).toLowerCase();
-  if (s.includes('leroy') || s === 'shopping') return { label: 'Leroy', cls: 'bg-green-500/90 border-green-400 text-white' };
+  if (s.includes('leroy')) return { label: 'Leroy', cls: 'bg-green-500/90 border-green-400 text-white' };
+  if (s === 'shopping') return { label: 'Shopping', cls: 'bg-black/80 border-white/10 text-white/80' };
   if (s === 'pinterest') return { label: 'Pinterest', cls: 'bg-red-500/90 border-red-400 text-white' };
   if (s === 'google') return { label: 'Google', cls: 'bg-blue-500/90 border-blue-400 text-white' };
   return { label: s, cls: 'bg-black/80 border-white/10 text-white/60' };
@@ -25,8 +26,7 @@ const getSourceBadge = (source) => {
 
 const isLeroyUrl = (img) =>
   String(img?.url || img?.thumb || '').includes('leroymerlin') ||
-  String(img?.source || '').includes('leroy') ||
-  img?.source === 'shopping';
+  String(img?.source || '').toLowerCase().includes('leroy');
 
 const getSearchPlaceholder = (activeSource, style) => {
   if (activeSource === 'leroy') return 'Buscar em Leroy Merlin...';
@@ -125,7 +125,7 @@ const MoodboardStepSearch = ({ mode, style, onAssetAdd }) => {
             key={f.id}
             onClick={() => handleSourceChange(f.id)}
             className={cn(
-              'px-2.5 py-1 rounded-lg text-[9px] font-bold border transition-all',
+              'min-h-11 px-2.5 py-2 rounded-lg text-[9px] font-bold border transition-all',
               activeSource === f.id
                 ? 'bg-wg-orange text-white border-wg-orange shadow-[0_0_10px_rgba(242,92,38,0.3)]'
                 : 'bg-white/5 text-slate-400 border-white/5 hover:border-white/20'
@@ -146,7 +146,7 @@ const MoodboardStepSearch = ({ mode, style, onAssetAdd }) => {
             value={query}
             onFocus={() => setIsFocused(true)}
             onChange={(e) => setQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-2xl text-[11px] text-slate-200 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-700"
+            className="min-h-11 w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-2xl text-[11px] text-slate-200 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-700"
           />
         </form>
 
@@ -171,7 +171,7 @@ const MoodboardStepSearch = ({ mode, style, onAssetAdd }) => {
                     <button type="button"
                       key={term}
                       onClick={() => handleSuggestionClick(term)}
-                      className="px-2.5 py-1.5 bg-white/5 hover:bg-wg-orange hover:text-white rounded-lg text-[9px] text-slate-400 transition-all border border-white/5 font-medium"
+                      className="min-h-11 px-2.5 py-2 bg-white/5 hover:bg-wg-orange hover:text-white rounded-lg text-[9px] text-slate-400 transition-all border border-white/5 font-medium"
                     >
                       {term}
                     </button>
@@ -183,7 +183,7 @@ const MoodboardStepSearch = ({ mode, style, onAssetAdd }) => {
         </AnimatePresence>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 overflow-y-auto max-h-[500px] custom-scrollbar pr-1 pb-10">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-4">
         {isLoading ? (
           <div className="col-span-3 py-20 flex flex-col items-center gap-3 text-slate-600">
             <Loader2 className="w-5 h-5 animate-spin text-wg-orange" />
@@ -224,10 +224,13 @@ const MoodboardStepSearch = ({ mode, style, onAssetAdd }) => {
                     thumb: img.thumb || img.url,
                     name: img.title || 'Referência',
                     price: img.price,
+                    priceKind: img.priceKind,
                     type: 'external',
                     source: img.source,
+                    category: mode,
                   })}
-                  className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-all"
+                  aria-label={img.title || 'Adicionar referência'}
+                  className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-all"
                 >
                   <div className="w-8 h-8 bg-wg-orange rounded-full flex items-center justify-center text-white shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
                     <Plus size={16} />
@@ -256,9 +259,9 @@ const MoodboardStepSearch = ({ mode, style, onAssetAdd }) => {
             );
           })
         ) : (
-          <div className="col-span-3 py-20 text-center text-slate-800">
+          <div className="col-span-3 py-20 text-center text-slate-300">
             <ImageIcon className="w-8 h-8 mx-auto mb-2 opacity-10" />
-            <p className="text-[9px] font-bold uppercase tracking-widest opacity-30">Nenhum resultado encontrado</p>
+            <p className="text-[9px] font-bold uppercase tracking-widest opacity-100">Nenhum resultado encontrado</p>
           </div>
         )}
       </div>

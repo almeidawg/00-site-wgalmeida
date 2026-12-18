@@ -3,7 +3,9 @@
 
 import { requireAdmin } from './_adminAuth.js';
 
-const SUPABASE_URL = process.env.VITE_SUPABASE_URL;
+import { CANONICAL_SUPABASE_ORIGIN } from './_supabaseCanonical.js';
+
+const SUPABASE_URL = CANONICAL_SUPABASE_ORIGIN;
 const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const supabaseHeaders = () => ({

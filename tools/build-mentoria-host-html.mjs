@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { parse } from '@babel/parser'
 
 export const MENTORIA_ORIGIN = 'https://mentoria.wgalmeida.com.br'
 export const MENTORIA_OG_IMAGE = `${MENTORIA_ORIGIN}/og-mentoria-1200x630.jpg`
@@ -17,20 +18,39 @@ const replaceTag = (html, pattern, replacement) => {
   return html.replace(pattern, replacement)
 }
 
-// Chunks que a landing pede em uma segunda onda (depois do bundle de entrada executar).
-// Pre-carregar no HTML tira essa cascata do caminho do LCP.
-const LANDING_CHUNKS = [
-  { re: /^MentoriaConstrucaoLanding-[\w-]+\.js$/, tag: (f) => `<link rel="modulepreload" crossorigin href="/assets/${f}" />` },
-  { re: /^SEO-[\w-]+\.js$/, tag: (f) => `<link rel="modulepreload" crossorigin href="/assets/${f}" />` },
-  { re: /^useNoindexBaseMeta-[\w-]+\.js$/, tag: (f) => `<link rel="modulepreload" crossorigin href="/assets/${f}" />` },
-]
+// O grafo ESM emitido pelo bundler é a fonte de verdade: módulos como SEO
+// podem ser absorvidos pelo entrypoint em vez de produzir chunks próprios.
+const LANDING_CHUNK = /^MentoriaConstrucaoLanding-[\w-]+\.js$/
+const LOCAL_JS_IMPORT = /^\.\/([\w-]+\.js)$/
 
-export function landingPreloadTags(assetFiles) {
-  return LANDING_CHUNKS.map(({ re, tag }) => {
-    const found = assetFiles.filter((f) => re.test(f))
-    if (found.length !== 1) throw new Error(`mentoria-host-html: esperado 1 arquivo para ${re}, achei ${found.length}`)
-    return tag(found[0])
-  })
+export function landingPreloadTags(assetFiles, readAsset, indexHtml = '') {
+  const landing = assetFiles.filter((file) => LANDING_CHUNK.test(file))
+  if (landing.length !== 1) throw new Error('mentoria-host-html: esperado 1 arquivo da landing, achei ' + landing.length)
+  if (typeof readAsset !== 'function') throw new Error('mentoria-host-html: leitor de chunks obrigatório')
+
+  const existing = new Set([...String(indexHtml).matchAll(/\b(?:href|src)=["']\/assets\/([\w-]+\.js)["']/g)].map((match) => match[1]))
+  const visited = new Set()
+  const tags = []
+
+  function visit(file) {
+    if (visited.has(file)) return
+    const count = assetFiles.filter((asset) => asset === file).length
+    if (count !== 1) throw new Error('mentoria-host-html: esperado 1 arquivo para ' + file + ', achei ' + count)
+    visited.add(file)
+    // O entrypoint e os modulepreloads existentes já são tratados pelo HTML/Vite.
+    if (existing.has(file)) return
+    tags.push('<link rel="modulepreload" crossorigin href="/assets/' + file + '" />')
+    const program = parse(readAsset(file), { sourceType: 'module' }).program
+    for (const node of program.body) {
+      if (!['ImportDeclaration', 'ExportNamedDeclaration', 'ExportAllDeclaration'].includes(node.type) || !node.source) continue
+      const match = LOCAL_JS_IMPORT.exec(node.source.value)
+      if (!match) throw new Error('mentoria-host-html: import estático não local ou inválido em ' + file)
+      visit(match[1])
+    }
+  }
+
+  visit(landing[0])
+  return tags
 }
 
 export function buildMentoriaHostHtml(indexHtml, preloadTags = []) {
@@ -69,7 +89,10 @@ if (isMain) {
   if (!distName) throw new Error('mentoria-host-html: pasta de saida deve ser dist ou dist-local')
   const distDir = path.join(rootDir, distName)
   const indexPath = path.join(distDir, 'index.html')
-  fs.writeFileSync(path.join(distDir, 'mentoria.html'), buildMentoriaHostHtml(fs.readFileSync(indexPath, 'utf8'), landingPreloadTags(fs.readdirSync(path.join(distDir, 'assets')))))
+  const indexHtml = fs.readFileSync(indexPath, 'utf8')
+  const assetsDir = path.join(distDir, 'assets')
+  const preloadTags = landingPreloadTags(fs.readdirSync(assetsDir), (file) => fs.readFileSync(path.join(assetsDir, file), 'utf8'), indexHtml)
+  fs.writeFileSync(path.join(distDir, 'mentoria.html'), buildMentoriaHostHtml(indexHtml, preloadTags))
   await buildMentoriaOgJpg(rootDir, distDir)
   console.log('[mentoria-host-html] dist/mentoria.html e og-mentoria-1200x630.jpg gerados')
 }
