@@ -61,8 +61,8 @@ export default function LizAssistant() {
           }}
           className={`w-14 h-14 rounded-full shadow-[0_10px_40px_rgba(0,0,0,0.2)] flex items-center justify-center transition-colors border ${
             isOpen 
-              ? 'bg-slate-900 border-slate-700 text-white' 
-              : 'bg-gradient-to-tr from-slate-900 to-slate-800 border-slate-700 text-white'
+              ? 'bg-wg-orange border-wg-orange text-white' 
+              : 'bg-wg-orange border-wg-orange text-white hover:brightness-110'
           }`}
           aria-label="Falar com a Liz"
         >

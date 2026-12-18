@@ -6,8 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { normalizeUnsplashImageUrl } from '@/lib/unsplash';
 
 // Configuração do Cloudinary
-const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'demo';
-const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'moodboard_unsigned';
+const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME || 'dwukfmgrd';
+const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET || 'wg_unsigned';
 
 // 3 Paletas de cores predefinidas
 const COLOR_PALETTES = [
@@ -60,6 +60,9 @@ const DEMO_IMAGES = [
   thumbnail: normalizeUnsplashImageUrl(image.thumbnail, { width: 96, height: 72, quality: 45 }),
 }));
 
+const RECOLOR_MAX_ATTEMPTS = 15;
+const RECOLOR_RETRY_MS = 2000;
+
 // Gera URL com transformação Cloudinary
 const generateTransformUrl = (publicId, color, cloudName) => {
   if (!publicId) return null;
@@ -81,6 +84,7 @@ const HomeColorTransformer = () => {
   const [isDragging, setIsDragging] = useState(false);
   const [transformedUrl, setTransformedUrl] = useState(DEMO_IMAGES[0].externalUrl);
   const [isActivated, setIsActivated] = useState(false);
+  const [recolorReady, setRecolorReady] = useState(false);
 
   const containerRef = useRef(null);
 // ... (uploadImage remains the same)
@@ -108,9 +112,7 @@ const HomeColorTransformer = () => {
           // Mantem a imagem original otimizada do Unsplash no comparador
           url: image.externalUrl,
         });
-        // Gerar URL transformada
-        const url = generateTransformUrl(data.public_id, selectedPalette.mainColor, CLOUDINARY_CLOUD_NAME);
-        setTransformedUrl(url);
+        // A URL transformada e resolvida pelo efeito abaixo, que espera o Cloudinary terminar de processar
       } else {
         // Modo demo se falhar
         setImageData({
@@ -134,11 +136,34 @@ const HomeColorTransformer = () => {
   };
 
   // Atualizar transformação quando mudar paleta
+  // O Cloudinary responde 423 enquanto processa a recoloração (alguns segundos): espera ficar pronta antes de exibir
   useEffect(() => {
-    if (imageData?.publicId) {
-      const url = generateTransformUrl(imageData.publicId, selectedPalette.mainColor, CLOUDINARY_CLOUD_NAME);
-      setTransformedUrl(url);
-    }
+    setRecolorReady(false);
+    if (!imageData?.publicId) return undefined;
+    const url = generateTransformUrl(imageData.publicId, selectedPalette.mainColor, CLOUDINARY_CLOUD_NAME);
+    let cancelled = false;
+    let timer = null;
+    let attempts = 0;
+    const tryLoad = () => {
+      const probe = new Image();
+      probe.onload = () => {
+        if (cancelled) return;
+        setTransformedUrl(url);
+        setRecolorReady(true);
+      };
+      probe.onerror = () => {
+        if (cancelled) return;
+        attempts += 1;
+        if (attempts < RECOLOR_MAX_ATTEMPTS) timer = setTimeout(tryLoad, RECOLOR_RETRY_MS);
+      };
+      const retrySuffix = attempts ? `?retry=${attempts}` : '';
+      probe.src = url + retrySuffix;
+    };
+    tryLoad();
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
   }, [selectedPalette, imageData?.publicId]);
 
   // Selecionar nova imagem
@@ -152,7 +177,7 @@ const HomeColorTransformer = () => {
       });
       setTransformedUrl(image.externalUrl);
       if (isActivated) {
-        uploadImage(image);
+        void uploadImage(image);
       }
     }
   };
@@ -161,7 +186,7 @@ const HomeColorTransformer = () => {
     if (!isActivated) {
       setIsActivated(true);
       if (!imageData?.publicId) {
-        uploadImage(selectedImage);
+        void uploadImage(selectedImage);
       }
     }
   };
@@ -206,6 +231,19 @@ const HomeColorTransformer = () => {
       <div
         ref={containerRef}
         className="relative rounded-2xl overflow-hidden shadow-2xl cursor-ew-resize select-none aspect-video bg-gray-800"
+        role="slider"
+        tabIndex={0}
+        aria-label={t('home.colorTransformer.labels.transformedAlt')}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(sliderPosition)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowLeft') setSliderPosition((v) => Math.max(0, v - 5));
+          else if (event.key === 'ArrowRight') setSliderPosition((v) => Math.min(100, v + 5));
+          else if (event.key === 'Enter' || event.key === ' ') handleActivate();
+          else return;
+          event.preventDefault();
+        }}
         onMouseDown={() => {
           handleActivate();
           setIsDragging(true);
@@ -227,6 +265,16 @@ const HomeColorTransformer = () => {
               alt={t('home.colorTransformer.labels.transformedAlt')}
               className="absolute inset-0 w-full h-full object-cover"
             />
+
+            {/* Sem recoloração do Cloudinary, a paleta vira uma prévia por tonalidade para o comparador reagir ao arrastar */}
+            {!recolorReady && (
+              <div
+                aria-hidden="true"
+                data-palette-preview={selectedPalette.id}
+                className="pointer-events-none absolute inset-0"
+                style={{ backgroundColor: selectedPalette.mainColor, mixBlendMode: 'color', opacity: 0.55 }}
+              />
+            )}
 
             {/* Imagem Original (esquerda, cortada) */}
             <div
@@ -267,9 +315,9 @@ const HomeColorTransformer = () => {
             <div>
               <p className="text-xs text-white/70 mb-1">{t('home.colorTransformer.labels.palette')}: {t(selectedPalette.nameKey)}</p>
               <div className="flex gap-1.5">
-                {selectedPalette.colors.map((color, idx) => (
+                {selectedPalette.colors.map((color) => (
                   <div
-                    key={idx}
+                    key={color}
                     className="w-6 h-6 rounded-full border-2 border-white/50 shadow-lg"
                     style={{ backgroundColor: color }}
                   />
@@ -300,9 +348,9 @@ const HomeColorTransformer = () => {
             title={t(palette.nameKey)}
           >
             <div className="flex gap-1">
-              {palette.colors.slice(0, 3).map((color, idx) => (
+              {palette.colors.slice(0, 3).map((color) => (
                 <div
-                  key={idx}
+                  key={color}
                   className="w-4 h-4 rounded-full border border-white/30"
                   style={{ backgroundColor: color }}
                 />
