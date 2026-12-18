@@ -1,16 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadEnv } from "vite";
-
-// O SEO_CONFIG depende de VITE_ROOM_VISUALIZER_ENABLED (src/data/featureFlags.js). Este script
-// roda em Node, fora do Vite, entao carrega o mesmo .env do modo (production por padrao) antes
-// de importar o SEO_CONFIG. Modo fixo em "production", o mesmo de "vite build" sem --mode, para
-// cliente e SEO nunca divergirem. Variaveis ja definidas no shell prevalecem.
-for (const [key, value] of Object.entries(loadEnv("production", process.cwd(), "VITE_"))) {
-  if (process.env[key] === undefined) process.env[key] = value;
-}
-const { SEO_CONFIG, getSEOConfig } = await import("./src/data/seoConfig.js");
+import { SEO_CONFIG, getSEOConfig } from "./src/data/seoConfig.js";
 import { getCloudinaryBlogImage } from "./src/data/blogImageManifest.js";
 import { getBlogImageUrl } from "./src/data/blogImageManifest.js";
 import { getCloudinaryStyleImage } from "./src/data/styleImageManifest.js";

@@ -40,8 +40,8 @@ Rotas carregadas em `src/App.jsx`:
 - `/moodboard`
 - `/moodboard-generator`
 - `/gerador-moodboard` -> redirect
-- `/room-visualizer` -> redirect temporario (HTTP 307, `permanent: false` na Vercel) para `/moodboard` enquanto o login externo nao cria sessao no site; religar com `VITE_ROOM_VISUALIZER_ENABLED=true` e remover os redirects do `vercel.json` (ver `src/data/featureFlags.js`)
-- `/visualizador-ambientes` -> redirect temporario para `/moodboard`
+- `/room-visualizer` -> redirect temporario (HTTP 307, `permanent: false` na Vercel) para `/moodboard` enquanto o login externo nao cria sessao no site. Para religar: `ROOM_VISUALIZER_ENABLED = true` em `src/data/featureFlags.js`, remover os redirects de `/room-visualizer` e `/tools/room-visualizer` do `vercel.json` e restaurar o 301 de `/visualizador-ambientes` para `/room-visualizer` (o teste `roomVisualizerHidden` obriga a coerencia)
+- `/visualizador-ambientes` -> redirect temporario (307) para `/moodboard`; ao religar volta a 301 para `/room-visualizer`
 
 Landings comerciais:
 

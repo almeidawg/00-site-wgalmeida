@@ -1,133 +1,118 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadEnv } from 'vite';
+import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ROOM_VISUALIZER_ENABLED, stripHiddenToolLinks } from '../data/featureFlags.js';
+import { SEO_CONFIG } from '../data/seoConfig.js';
+import { SCHEMAS } from '../data/schemaConfig.js';
 
 const read = (p) => readFileSync(join(process.cwd(), p), 'utf8');
+const graph = SCHEMAS.knowledgeGraph['@graph'];
+const orgHasPart = graph.find((n) => n['@type'] === 'Organization').hasPart.map((p) => p['@id']);
+const mentionsRoom = (ids) => ids.some((id) => String(id).includes('room-visualizer'));
 
-// Cada caso define o ambiente de forma explicita e reimporta os modulos, para nao
-// depender da configuracao de quem roda a suite (VITE_ROOM_VISUALIZER_ENABLED).
-const load = async (value) => {
-  vi.resetModules();
-  if (value === undefined) {
-    vi.stubEnv('VITE_ROOM_VISUALIZER_ENABLED', '');
-  } else {
-    vi.stubEnv('VITE_ROOM_VISUALIZER_ENABLED', value);
-  }
-  const flags = await import('../data/featureFlags.js');
-  const seo = await import('../data/seoConfig.js');
-  const schema = await import('../data/schemaConfig.js');
-  return { flags, seo, schema };
-};
-
-const graphIds = (schema) => schema.SCHEMAS.knowledgeGraph['@graph'].map((n) => n['@id']);
-const hasPartOfOrg = (schema) =>
-  schema.SCHEMAS.knowledgeGraph['@graph'].find((n) => n['@type'] === 'Organization').hasPart.map((p) => p['@id']);
-
-afterEach(() => {
-  vi.unstubAllEnvs();
-  vi.resetModules();
-});
-
-describe('visualizador de ambientes oculto (chave desligada)', () => {
-  it.each([undefined, '', 'false', '0'])('valor %s mantem a chave desligada', async (v) => {
-    const { flags } = await load(v);
-    expect(flags.ROOM_VISUALIZER_ENABLED).toBe(false);
+describe('visualizador de ambientes oculto', () => {
+  it('a chave esta fixa e desligada (sem leitura de ambiente)', () => {
+    expect(ROOM_VISUALIZER_ENABLED).toBe(false);
+    expect(read('src/data/featureFlags.js')).not.toMatch(/import\.meta\.env|process\.env/);
   });
 
-  it('SEO_CONFIG nao tem a rota, entao sitemap e HTML gerados saem sem ela', async () => {
-    const { seo } = await load(undefined);
-    expect(Object.keys(seo.SEO_CONFIG)).not.toContain('/room-visualizer');
-    expect(Object.keys(seo.SEO_CONFIG)).toContain('/moodboard-generator');
+  it('SEO_CONFIG nao tem a rota, entao sitemap e HTML gerados saem sem ela', () => {
+    expect(Object.keys(SEO_CONFIG)).not.toContain('/room-visualizer');
+    expect(Object.keys(SEO_CONFIG)).toContain('/moodboard-generator');
   });
 
-  it('JSON-LD nao anuncia o aplicativo nem o hasPart da organizacao', async () => {
-    const { schema } = await load(undefined);
-    expect(graphIds(schema).some((id) => String(id).includes('room-visualizer'))).toBe(false);
-    expect(hasPartOfOrg(schema).some((id) => String(id).includes('room-visualizer'))).toBe(false);
-    expect(schema.SCHEMAS.organization.hasPart.some((p) => p['@id'].includes('room-visualizer'))).toBe(false);
-  });
-
-  it('artigos em Markdown perdem as linhas que apontam para o visualizador', async () => {
-    const { flags } = await load(undefined);
-    const md = [
-      '- [Moodboard](/moodboard)',
-      '- [Tool: Room Visualizer](/room-visualizer)',
-      '- [Room Visualizer](/tools/room-visualizer)',
-      '- [Outro](/contato)',
-    ].join('\n');
-    const out = flags.stripHiddenToolLinks(md);
-    expect(out).toContain('/moodboard');
-    expect(out).toContain('/contato');
-    expect(out).not.toContain('room-visualizer');
-  });
-
-  it('link inline preserva a frase e os demais links do paragrafo', async () => {
-    const { flags } = await load(undefined);
-    const md = 'Use o [Moodboard](/moodboard) e o [Room Visualizer](/room-visualizer) para alinhar o briefing.';
-    expect(flags.stripHiddenToolLinks(md)).toBe('Use o [Moodboard](/moodboard) e o Room Visualizer para alinhar o briefing.');
-  });
-
-  it('o gerador de SEO carrega o .env do modo antes de importar o SEO_CONFIG', () => {
-    const src = read('build-seo-routes.mjs');
-    const loadAt = src.indexOf('loadEnv(');
-    const importAt = src.indexOf('await import("./src/data/seoConfig.js")');
-    expect(loadAt).toBeGreaterThan(-1);
-    expect(importAt).toBeGreaterThan(loadAt);
-  });
-
-  it('link para o alias em portugues tambem sai dos artigos', async () => {
-    const { flags } = await load(undefined);
-    const md = '- [Abrir visualizador](/visualizador-ambientes)\nVeja o [visualizador](/visualizador-ambientes/) e o [Moodboard](/moodboard).';
-    expect(flags.stripHiddenToolLinks(md)).toBe('Veja o visualizador e o [Moodboard](/moodboard).');
+  it('JSON-LD nao anuncia o aplicativo nem o hasPart da organizacao', () => {
+    expect(mentionsRoom(graph.map((n) => n['@id']))).toBe(false);
+    expect(mentionsRoom(orgHasPart)).toBe(false);
+    expect(mentionsRoom(SCHEMAS.organization.hasPart.map((p) => p['@id']))).toBe(false);
   });
 
   it('o sitemap de origem nao lista a rota', () => {
     expect(read('public/sitemap.xml')).not.toContain('/room-visualizer');
   });
 
-  it('a rota redireciona para /moodboard quando desligada', () => {
+  it('a rota redireciona para /moodboard', () => {
     expect(read('src/App.jsx')).toMatch(
       /path="\/room-visualizer"\s+element=\{!ROOM_VISUALIZER_ENABLED \? <Navigate to="\/moodboard" replace \/>/,
     );
   });
-});
 
-describe('visualizador de ambientes religado (chave ligada)', () => {
-  it('true liga a chave, a rota volta ao SEO_CONFIG e ao JSON-LD', async () => {
-    const { flags, seo, schema } = await load('true');
-    expect(flags.ROOM_VISUALIZER_ENABLED).toBe(true);
-    expect(Object.keys(seo.SEO_CONFIG)).toContain('/room-visualizer');
-    expect(graphIds(schema).some((id) => String(id).includes('room-visualizer'))).toBe(true);
-    expect(hasPartOfOrg(schema).some((id) => String(id).includes('room-visualizer'))).toBe(true);
-  });
-
-  it('mantem os links dos artigos quando ligada', async () => {
-    const { flags } = await load('true');
-    const md = '- [Tool: Room Visualizer](/room-visualizer)';
-    expect(flags.stripHiddenToolLinks(md)).toBe(md);
+  it('links visiveis so aparecem sob a chave', () => {
+    for (const f of [
+      'src/components/layout/Footer.jsx',
+      'src/components/ICCRILinksBlock.jsx',
+      'src/components/moodboard/MoodboardExport.jsx',
+      'src/pages/FAQ.jsx',
+      'src/pages/ICCRI.jsx',
+      'src/pages/BuildTech.jsx',
+    ]) {
+      expect(read(f), f).toContain('ROOM_VISUALIZER_ENABLED');
+    }
   });
 });
 
-describe('configuracao de deploy coerente com a chave efetiva do build', () => {
-  // A chave efetiva e a que o build usa: variavel do shell ou .env.production (modo production).
-  const effective = () => {
-    const env = loadEnv('production', process.cwd(), 'VITE_');
-    return String(env.VITE_ROOM_VISUALIZER_ENABLED ?? '').trim().toLowerCase() === 'true';
-  };
-  const SOURCES = ['/room-visualizer', '/tools/room-visualizer', '/visualizador-ambientes'];
+describe('filtro dos links do visualizador em artigos', () => {
+  it('remove o item avulso e preserva os demais', () => {
+    const md = [
+      '- [Moodboard](/moodboard)',
+      '- [Tool: Room Visualizer](/room-visualizer)',
+      '- [Room Visualizer](/tools/room-visualizer)',
+      '- [Abrir visualizador](/visualizador-ambientes)',
+      '- [Outro](/contato)',
+    ].join('\n');
+    expect(stripHiddenToolLinks(md)).toBe('- [Moodboard](/moodboard)\n- [Outro](/contato)');
+  });
 
-  it('chave desligada exige os 3 redirects temporarios (HTTP 307) para /moodboard; ligada exige nenhum', () => {
-    const redirects = JSON.parse(read('vercel.json')).redirects;
-    for (const source of SOURCES) {
-      const r = redirects.find((x) => x.source === source);
-      if (effective()) {
-        expect(r, `${source} nao pode redirecionar com o visualizador ligado`).toBeUndefined();
-      } else {
-        expect(r, source).toBeTruthy();
-        expect(r.destination, source).toBe('/moodboard');
-        expect(r.permanent, source).toBe(false);
-      }
+  it('link inline preserva a frase e os demais links', () => {
+    const md = 'Use o [Moodboard](/moodboard) e o [Room Visualizer](/room-visualizer) para alinhar o briefing.';
+    expect(stripHiddenToolLinks(md)).toBe('Use o [Moodboard](/moodboard) e o Room Visualizer para alinhar o briefing.');
+  });
+
+  it.each([
+    '/room-visualizer?utm_source=blog',
+    '/room-visualizer/',
+    '/room-visualizer#topo',
+    '/Room-Visualizer',
+    'https://wgalmeida.com.br/room-visualizer',
+    'https://www.wgalmeida.com.br/tools/room-visualizer?x=1',
+    '/visualizador-ambientes/',
+  ])('casa por pathname: %s', (destination) => {
+    expect(stripHiddenToolLinks(`- [Abrir](${destination})\nVeja [aqui](${destination}) agora.`)).toBe('Veja aqui agora.');
+  });
+
+  it.each([
+    'https://outrosite.com/room-visualizer',
+    'https://wgalmeida.com.br/room-visualizer-guia',
+    '/blog/room-visualizer',
+    'mailto:contato@wgalmeida.com.br',
+  ])('nao toca em destino diferente: %s', (destination) => {
+    const md = `- [Abrir](${destination})`;
+    expect(stripHiddenToolLinks(md)).toBe(md);
+  });
+
+  it('aceita titulo opcional no link', () => {
+    expect(stripHiddenToolLinks('Veja [o app](/room-visualizer "Visualizador") hoje.')).toBe('Veja o app hoje.');
+  });
+});
+
+describe('vercel.json coerente com a chave', () => {
+  const redirects = JSON.parse(read('vercel.json')).redirects;
+  const find = (source) => redirects.find((r) => r.source === source);
+
+  it('desligada: 3 redirects temporarios (HTTP 307) para /moodboard; ligada: nenhum para /moodboard e o alias volta a 301', () => {
+    if (ROOM_VISUALIZER_ENABLED) {
+      expect(find('/room-visualizer')).toBeUndefined();
+      expect(find('/tools/room-visualizer')).toBeUndefined();
+      const alias = find('/visualizador-ambientes');
+      expect(alias?.destination).toBe('/room-visualizer');
+      expect(alias?.permanent).toBe(true);
+      return;
+    }
+    for (const source of ['/room-visualizer', '/tools/room-visualizer', '/visualizador-ambientes']) {
+      const r = find(source);
+      expect(r, source).toBeTruthy();
+      expect(r.destination, source).toBe('/moodboard');
+      expect(r.permanent, source).toBe(false);
     }
   });
 });
