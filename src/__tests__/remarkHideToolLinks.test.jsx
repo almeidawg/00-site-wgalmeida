@@ -11,7 +11,7 @@ const render = (md, enabled = false) =>
   renderToStaticMarkup(
     <ReactMarkdown remarkPlugins={[remarkGfm, [remarkHideToolLinks, { enabled }]]}>{md}</ReactMarkdown>,
   );
-const hidesVisualizer = (html) => !/room-visualizer|visualizador-ambientes/i.test(html);
+const hidesVisualizer = (html) => !/room(-|%2d)visualizer|visualizador-ambientes/i.test(html);
 
 const DESTINATIONS = [
   '/room-visualizer',
@@ -24,6 +24,8 @@ const DESTINATIONS = [
   'https://wgalmeida.com.br/room-visualizer',
   'https://www.wgalmeida.com.br/tools/room-visualizer?x=1',
   '/visualizador-ambientes/',
+  '/room%2Dvisualizer',
+  '/room-visualizer/index.html',
 ];
 
 describe('filtro de links do visualizador na renderizacao (desligado)', () => {

@@ -50,6 +50,12 @@ describe('destinos tratados como visualizador (independe do estado)', () => {
     '/Room-Visualizer/',
     'https://wgalmeida.com.br/room-visualizer#topo',
     'https://www.wgalmeida.com.br/tools/room-visualizer',
+    '/room%2Dvisualizer',
+    '/%72oom-visualizer',
+    '/room-visualizer;x=1',
+    '/room-visualizer/index.html',
+    '/tools/room-visualizer/index.html?x=1#y',
+    ' /room-visualizer ',
   ])('casa: %s', (destination) => {
     expect(isHiddenVisualizerDestination(destination)).toBe(true);
   });
@@ -59,6 +65,9 @@ describe('destinos tratados como visualizador (independe do estado)', () => {
     'https://wgalmeida.com.br/room-visualizer-guia',
     'https://wgalmeida.com.br.evil.com/room-visualizer',
     '/blog/room-visualizer',
+    '/room-visualizer-guia/index.html',
+    '/%zz-room-visualizer',
+    'javascript:alert(1)',
     'mailto:contato@wgalmeida.com.br',
     '',
   ])('nao casa: %s', (destination) => {
