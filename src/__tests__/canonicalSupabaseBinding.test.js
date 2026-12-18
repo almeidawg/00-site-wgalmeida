@@ -26,10 +26,15 @@ describe('vinculo Supabase canonico nas APIs do site', () => {
     expect(mod.CANONICAL_SUPABASE_ORIGIN).toBe('https://xkvuhixxpfonfcwrvknm.supabase.co');
   });
 
-  it('as APIs que falam com o Supabase usam a constante canonica', () => {
+  it('as APIs que falam com o Supabase importam e usam a constante canonica em codigo real', () => {
+    const stripComments = (src) =>
+      src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
     for (const f of ['leads.js', 'campaigns.js', '_adminAuth.js']) {
-      const src = readFileSync(join(apiDir, f), 'utf8');
-      expect(src, f).toMatch(/CANONICAL_SUPABASE_ORIGIN/);
+      const code = stripComments(readFileSync(join(apiDir, f), 'utf8'));
+      expect(code, f).toMatch(
+        /import\s*\{[^}]*\bCANONICAL_SUPABASE_ORIGIN\b[^}]*\}\s*from\s*['"]\.\/_supabaseCanonical\.js['"]/,
+      );
+      expect(code, f).toMatch(/\bSUPABASE_URL\s*=\s*CANONICAL_SUPABASE_ORIGIN\b/);
     }
   });
 });
