@@ -156,7 +156,8 @@ const HomeColorTransformer = () => {
         attempts += 1;
         if (attempts < RECOLOR_MAX_ATTEMPTS) timer = setTimeout(tryLoad, RECOLOR_RETRY_MS);
       };
-      probe.src = `${url}${attempts ? `?retry=${attempts}` : ''}`;
+      const retrySuffix = attempts ? `?retry=${attempts}` : '';
+      probe.src = url + retrySuffix;
     };
     tryLoad();
     return () => {

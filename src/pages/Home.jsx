@@ -194,7 +194,7 @@ const Home = () => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 1.35 }}
-            className="absolute inset-x-0 bottom-[3.25rem] flex flex-row flex-nowrap items-center justify-center gap-3 px-4 sm:gap-8"
+            className="absolute inset-x-0 bottom-[3.25rem] [@media(max-height:720px)]:relative [@media(max-height:720px)]:inset-x-auto [@media(max-height:720px)]:bottom-auto [@media(max-height:720px)]:mt-6 flex flex-row flex-nowrap items-center justify-center gap-3 px-4 sm:gap-8"
           >
             <Button asChild size="sm" className="home-hero-button home-hero-button-primary !h-auto !min-h-[44px] !px-5 !py-2.5 md:!px-6">
               <Link to="/solicite-proposta" onClick={() => trackCtaClick({ ctaId: 'home_hero_proposal', ctaLabel: t('home.hero.ctaPrimary'), ctaContext: 'home_hero', ctaDestination: '/solicite-proposta' })}>
