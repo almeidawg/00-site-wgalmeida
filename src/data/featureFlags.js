@@ -2,7 +2,7 @@
 // que nao cria sessao no site. Fica oculto ate a migracao do login (decisao do owner,
 // 18/12/2026, opcao B). Para religar: VITE_ROOM_VISUALIZER_ENABLED=true no build E remover
 // do vercel.json os redirects 302 de /room-visualizer, /tools/room-visualizer e
-// /visualizador-ambientes (o teste roomVisualizerHidden falha se ficarem inconsistentes).
+// /visualizador-ambientes (o teste roomVisualizerHidden falha se ficarem inconsistentes com a chave).
 // Le import.meta.env (Vite/navegador) e process.env (scripts de build em Node, que
 // geram sitemap e rotas SEO a partir do mesmo SEO_CONFIG).
 const readFlag = () => {
@@ -13,7 +13,7 @@ const readFlag = () => {
 
 export const ROOM_VISUALIZER_ENABLED = readFlag();
 
-const VISUALIZER_HREF = '(?:\\/tools)?\\/room-visualizer\\/?';
+const VISUALIZER_HREF = '(?:\\/tools\\/room-visualizer|\\/room-visualizer|\\/visualizador-ambientes)\\/?';
 const STANDALONE_LINK = new RegExp(`^\\s*(?:[-*+]|\\d+\\.)?\\s*\\[[^\\]]*\\]\\(${VISUALIZER_HREF}\\)\\s*$`);
 const INLINE_LINK = new RegExp(`\\[([^\\]]*)\\]\\(${VISUALIZER_HREF}\\)`, 'g');
 

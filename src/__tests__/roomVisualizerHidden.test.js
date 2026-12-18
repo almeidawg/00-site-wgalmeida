@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { loadEnv } from 'vite';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -67,22 +68,18 @@ describe('visualizador de ambientes oculto (chave desligada)', () => {
     expect(flags.stripHiddenToolLinks(md)).toBe('Use o [Moodboard](/moodboard) e o Room Visualizer para alinhar o briefing.');
   });
 
-  it('vercel.json redireciona (302) a rota e os aliases para /moodboard', () => {
-    const redirects = JSON.parse(read('vercel.json')).redirects;
-    for (const source of ['/room-visualizer', '/tools/room-visualizer', '/visualizador-ambientes']) {
-      const r = redirects.find((x) => x.source === source);
-      expect(r, source).toBeTruthy();
-      expect(r.destination, source).toBe('/moodboard');
-      expect(r.permanent, source).toBe(false);
-    }
-  });
-
   it('o gerador de SEO carrega o .env do modo antes de importar o SEO_CONFIG', () => {
     const src = read('build-seo-routes.mjs');
     const loadAt = src.indexOf('loadEnv(');
     const importAt = src.indexOf('await import("./src/data/seoConfig.js")');
     expect(loadAt).toBeGreaterThan(-1);
     expect(importAt).toBeGreaterThan(loadAt);
+  });
+
+  it('link para o alias em portugues tambem sai dos artigos', async () => {
+    const { flags } = await load(undefined);
+    const md = '- [Abrir visualizador](/visualizador-ambientes)\nVeja o [visualizador](/visualizador-ambientes/) e o [Moodboard](/moodboard).';
+    expect(flags.stripHiddenToolLinks(md)).toBe('Veja o visualizador e o [Moodboard](/moodboard).');
   });
 
   it('o sitemap de origem nao lista a rota', () => {
@@ -109,5 +106,28 @@ describe('visualizador de ambientes religado (chave ligada)', () => {
     const { flags } = await load('true');
     const md = '- [Tool: Room Visualizer](/room-visualizer)';
     expect(flags.stripHiddenToolLinks(md)).toBe(md);
+  });
+});
+
+describe('configuracao de deploy coerente com a chave efetiva do build', () => {
+  // A chave efetiva e a que o build usa: variavel do shell ou .env.production (modo production).
+  const effective = () => {
+    const env = loadEnv('production', process.cwd(), 'VITE_');
+    return String(env.VITE_ROOM_VISUALIZER_ENABLED ?? '').trim().toLowerCase() === 'true';
+  };
+  const SOURCES = ['/room-visualizer', '/tools/room-visualizer', '/visualizador-ambientes'];
+
+  it('chave desligada exige os 3 redirects temporarios (HTTP 307) para /moodboard; ligada exige nenhum', () => {
+    const redirects = JSON.parse(read('vercel.json')).redirects;
+    for (const source of SOURCES) {
+      const r = redirects.find((x) => x.source === source);
+      if (effective()) {
+        expect(r, `${source} nao pode redirecionar com o visualizador ligado`).toBeUndefined();
+      } else {
+        expect(r, source).toBeTruthy();
+        expect(r.destination, source).toBe('/moodboard');
+        expect(r.permanent, source).toBe(false);
+      }
+    }
   });
 });
