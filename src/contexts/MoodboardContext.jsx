@@ -5,18 +5,23 @@ const MoodboardContext = createContext(null);
 
 const STORAGE_KEY = 'wg-moodboard-v3'; // Versão incrementada para nova estrutura de preços
 export const MAX_MOODBOARD_IMAGES = 12;
+export const GUEST_ITEM_LIMIT = 10;
+export const isStoreItem = item => item?.type === 'external';
 export const mergeMoodboardImages = (existing, incoming) => {
   const images = [...existing];
   const seen = new Set(existing.map(item => item.url || item.thumb).filter(Boolean));
-  let added = 0, duplicate = 0, skipped = 0;
+  let storeCount = existing.filter(isStoreItem).length;
+  let added = 0, duplicate = 0, skipped = 0, limited = 0;
   for (const item of incoming) {
     const url = item?.url || item?.thumb;
     if (!url) { skipped++; continue; }
     if (seen.has(url)) { duplicate++; continue; }
     if (images.length >= MAX_MOODBOARD_IMAGES) { skipped++; continue; }
+    if (isStoreItem(item) && storeCount >= GUEST_ITEM_LIMIT) { limited++; skipped++; continue; }
     images.push({ ...item, url }); seen.add(url); added++;
+    if (isStoreItem(item)) storeCount++;
   }
-  return { images, added, duplicate, skipped };
+  return { images, added, duplicate, skipped, limited };
 };
 
 export const MAX_SHARE_URL_LENGTH = 7500;
@@ -109,6 +114,11 @@ export const stripImageForStorage = (image = {}) => {
     id: image.id,
     name: image.name || image.title || 'Referência',
     price: image.price,
+    priceKind: image.priceKind,
+    quantity: image.quantity,
+    priceDate: image.priceDate,
+    productUrl: /^https?:\/\//i.test(String(image.productUrl || '')) ? image.productUrl : undefined,
+    description: String(image.description || '').slice(0, 200) || undefined,
     source: image.source,
     type: image.type,
     category: image.category,
