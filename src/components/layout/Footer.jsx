@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mail, Phone, MapPin, Instagram, Facebook, Linkedin, KeyRound, Pin, Home, Building2, HardHat, Cpu } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { COMPANY, PRODUCT_URLS } from '@/data/company';
+import { ROOM_VISUALIZER_ENABLED } from '@/data/featureFlags';
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -81,9 +82,11 @@ const Footer = () => {
               <Link to="/moodboard-generator" className="flex min-h-11 items-center text-gray-400 hover:text-wg-orange transition-colors text-sm font-light" style={{ fontWeight: 300 }}>
                 {t('nav.moodboardGenerator')}
               </Link>
-              <Link to="/room-visualizer" className="flex min-h-11 items-center text-gray-400 hover:text-wg-orange transition-colors text-sm font-light" style={{ fontWeight: 300 }}>
-                {t('nav.roomVisualizer')}
-              </Link>
+              {ROOM_VISUALIZER_ENABLED && (
+                <Link to="/room-visualizer" className="flex min-h-11 items-center text-gray-400 hover:text-wg-orange transition-colors text-sm font-light" style={{ fontWeight: 300 }}>
+                  {t('nav.roomVisualizer')}
+                </Link>
+              )}
               <Link to="/revista-estilos" className="flex min-h-11 items-center text-gray-400 hover:text-wg-orange transition-colors text-sm font-light" style={{ fontWeight: 300 }}>
                 {t('nav.styleGuide')}
               </Link>

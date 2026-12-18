@@ -5,6 +5,7 @@ import { motion } from '@/lib/motion-lite';
 import ResponsiveWebpImage from '@/components/ResponsiveWebpImage';
 import './faq.css';
 import { getPublicPageImageSrc } from '@/data/publicPageImageCatalog';
+import { ROOM_VISUALIZER_ENABLED } from '@/data/featureFlags';
 
 const FAQ_CLUSTERS = [
   {
@@ -129,7 +130,7 @@ const FAQ_CLUSTERS = [
         intent: 'moodboard design interiores',
         links: [
           { href: '/moodboard', label: 'Abrir moodboard' },
-          { href: '/room-visualizer', label: 'Abrir visualizador de ambientes' },
+          ...(ROOM_VISUALIZER_ENABLED ? [{ href: '/room-visualizer', label: 'Abrir visualizador de ambientes' }] : []),
         ],
       },
       {
