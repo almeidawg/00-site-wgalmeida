@@ -268,7 +268,7 @@ const Contact = () => {
                     >
                       {COMPANY.phone}
                     </a>
-                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-wg-gray/65">
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-wg-gray/85">
                       {t('contactPage.info.phoneSupport')}
                     </p>
                   </div>
@@ -294,7 +294,7 @@ const Contact = () => {
                     >
                       {COMPANY.email}
                     </a>
-                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-wg-gray/65">
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-wg-gray/85">
                       {t('contactPage.info.emailSupport')}
                     </p>
                   </div>
@@ -315,7 +315,7 @@ const Contact = () => {
                       {t('contactPage.info.addressLabel')}
                     </p>
                     <p className="text-[15px] leading-relaxed text-wg-gray">{t('contactPage.info.addressValue')}</p>
-                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-wg-gray/65">
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-wg-gray/85">
                       {t('contactPage.info.addressSupport')}
                     </p>
                   </div>
@@ -336,7 +336,7 @@ const Contact = () => {
                       {t('contactPage.info.hoursLabel')}
                     </p>
                     <p className="text-[15px] leading-relaxed text-wg-gray">{t('contactPage.info.hoursValue')}</p>
-                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-wg-gray/65">
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-wg-gray/85">
                       {t('contactPage.info.hoursSupport')}
                     </p>
                   </div>
@@ -361,7 +361,7 @@ const Contact = () => {
                 className="mx-auto flex w-full max-w-[34rem] flex-col rounded-[24px] border border-[#eadfce] bg-[#fffdfa] p-5 shadow-[0_16px_42px_rgba(46,34,20,0.08)] md:p-6"
               >
                 <div className="mb-5">
-                  <span className="mb-2 block text-xs uppercase tracking-[0.2em] text-wg-orange/85">
+                  <span className="mb-2 block text-xs uppercase tracking-[0.2em] text-wg-orange-dark">
                     {t('contactPage.form.introKicker')}
                   </span>
                   <h3 className="text-[1.45rem] font-inter font-light tracking-tight text-wg-black">
@@ -383,7 +383,7 @@ const Contact = () => {
 
                   <div className="grid gap-3.5 md:grid-cols-2">
                     <div>
-                      <label htmlFor="contact-name" className="mb-2 block text-sm font-light text-wg-black/88">
+                      <label htmlFor="contact-name" className="mb-2 block text-sm font-light text-wg-black">
                         {t('contactPage.form.name')}
                       </label>
                       <input
@@ -393,13 +393,13 @@ const Contact = () => {
                         required
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
+                        className="w-full rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] text-wg-black outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
                         disabled={loading}
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="contact-email" className="mb-2 block text-sm font-light text-wg-black/88">
+                      <label htmlFor="contact-email" className="mb-2 block text-sm font-light text-wg-black">
                         {t('contactPage.form.email')}
                       </label>
                       <input
@@ -409,7 +409,7 @@ const Contact = () => {
                         required
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
+                        className="w-full rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] text-wg-black outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
                         disabled={loading}
                       />
                     </div>
@@ -417,7 +417,7 @@ const Contact = () => {
 
                   <div className="grid gap-3.5 md:grid-cols-2">
                     <div>
-                      <label htmlFor="contact-phone" className="mb-2 block text-sm font-light text-wg-black/88">
+                      <label htmlFor="contact-phone" className="mb-2 block text-sm font-light text-wg-black">
                         {t('contactPage.form.phone')}
                       </label>
                       <input
@@ -431,13 +431,13 @@ const Contact = () => {
                         placeholder="+55 11 99999-9999"
                         autoComplete="tel"
                         maxLength={24}
-                        className="w-full rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
+                        className="w-full rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] text-wg-black outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
                         disabled={loading}
                       />
                     </div>
 
                     <div>
-                      <label htmlFor="contact-subject" className="mb-2 block text-sm font-light text-wg-black/88">
+                      <label htmlFor="contact-subject" className="mb-2 block text-sm font-light text-wg-black">
                         {t('contactPage.form.subject')}
                       </label>
                       <input
@@ -446,14 +446,14 @@ const Contact = () => {
                         type="text"
                         value={formData.subject}
                         onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                        className="w-full rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
+                        className="w-full rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] text-wg-black outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
                         disabled={loading}
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label htmlFor="contact-message" className="mb-2 block text-sm font-light text-wg-black/88">
+                    <label htmlFor="contact-message" className="mb-2 block text-sm font-light text-wg-black">
                       {t('contactPage.form.message')}
                     </label>
                     <textarea
@@ -463,7 +463,7 @@ const Contact = () => {
                       rows={4}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="min-h-[132px] w-full resize-none rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
+                      className="min-h-[132px] w-full resize-none rounded-xl border border-[#dfd7cc] bg-white px-3.5 py-2.5 text-[14px] text-wg-black outline-none transition-all focus:border-wg-orange focus:ring-2 focus:ring-wg-orange/20"
                       disabled={loading}
                     />
                   </div>
