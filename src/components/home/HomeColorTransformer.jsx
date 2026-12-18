@@ -177,7 +177,7 @@ const HomeColorTransformer = () => {
       });
       setTransformedUrl(image.externalUrl);
       if (isActivated) {
-        uploadImage(image);
+        void uploadImage(image);
       }
     }
   };
@@ -186,7 +186,7 @@ const HomeColorTransformer = () => {
     if (!isActivated) {
       setIsActivated(true);
       if (!imageData?.publicId) {
-        uploadImage(selectedImage);
+        void uploadImage(selectedImage);
       }
     }
   };
