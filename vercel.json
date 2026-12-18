@@ -181,7 +181,22 @@
     },
     {
       "source": "/gerador-moodboard",
-      "destination": "/moodboard-generator",
+      "destination": "/moodboard",
+      "permanent": true
+    },
+    {
+      "source": "/moodboard-generator",
+      "destination": "/moodboard",
+      "permanent": true
+    },
+    {
+      "source": "/tools/moodboard-generator",
+      "destination": "/moodboard",
+      "permanent": true
+    },
+    {
+      "source": "/estilos",
+      "destination": "/revista-estilos",
       "permanent": true
     },
     {
