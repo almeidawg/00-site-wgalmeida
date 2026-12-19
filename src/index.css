@@ -1218,3 +1218,23 @@
 /* Moodboard: modo dia. Inverte o tema escuro e preserva fotos e video. */
 html.wg-day { filter: invert(1) hue-rotate(180deg); background: #0a0a0b; }
 html.wg-day img, html.wg-day video, html.wg-day canvas, html.wg-day iframe, html.wg-day [data-keep-color] { filter: invert(1) hue-rotate(180deg); }
+
+/* Seletor de telefone com DDI no cadastro do Moodboard */
+.wg-phone { display: flex; align-items: center; gap: 8px; --PhoneInputCountrySelectArrow-color: #cbd5e1; --PhoneInputCountryFlag-borderColor: transparent; }
+.wg-phone .PhoneInputCountry { min-height: 44px; padding: 0 10px; border: 1px solid rgb(255 255 255 / 0.1); border-radius: 12px; background: #020617; margin: 0; }
+.wg-phone .PhoneInputCountrySelect option { color: #0f172a; }
+
+/* Modo dia: textos brancos sobre laranja voltam a ser brancos (padrao de marca) */
+html.wg-day .bg-wg-orange,
+html.wg-day [class*="from-wg-orange"] { filter: invert(1) hue-rotate(180deg); }
+
+/* Modo dia: bandeiras (SVG) mantem as cores reais */
+html.wg-day .PhoneInputCountryIcon svg,
+html.wg-day .PhoneInputCountryIcon img { filter: invert(1) hue-rotate(180deg); }
+
+/* Modo dia: superficies azuladas (slate) viram cinza neutro antes da inversao */
+html.wg-day .bg-slate-900 { background-color: #171717; }
+html.wg-day .bg-slate-950 { background-color: #0a0a0a; }
+html.wg-day .bg-slate-900\/50 { background-color: rgb(23 23 23 / 0.5); }
+html.wg-day .bg-slate-950\/90 { background-color: rgb(10 10 10 / 0.9); }
+html.wg-day .bg-\[\#0a0a0b\] { background-color: #0a0a0a; }

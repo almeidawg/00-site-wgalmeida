@@ -1,5 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { X, Loader2 } from 'lucide-react';
+import PhoneInput, { isValidPhoneNumber } from 'react-phone-number-input';
+import flags from 'react-phone-number-input/flags';
+import labelsPt from 'react-phone-number-input/locale/pt.json';
+import 'react-phone-number-input/style.css';
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from '@/components/TurnstileWidget';
 
 export const LEAD_STORAGE_KEY = 'wg-moodboard-lead-v1';
@@ -22,7 +26,15 @@ export default function MoodboardLeadGate({ isOpen, initialProfile = '', project
   const [token, setToken] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [country, setCountry] = useState('BR');
   const expire = useCallback(() => setToken(''), []);
+
+  // Pais inicial pelo IP (cabecalho da Vercel). Sem resposta, fica Brasil.
+  useEffect(() => {
+    let alive = true;
+    fetch('/api/health?geo=1').then(r => (r.ok ? r.json() : null)).then(d => { if (alive && d?.country) setCountry(d.country); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   useEffect(() => { if (isOpen) { setProfile(initialProfile); setError(''); } }, [isOpen, initialProfile]);
   if (!isOpen) return null;
@@ -31,6 +43,7 @@ export default function MoodboardLeadGate({ isOpen, initialProfile = '', project
     event.preventDefault();
     setError('');
     if (!profile) { setError('Escolha como você vai usar o dossiê.'); return; }
+    if (!form.phone || !isValidPhoneNumber(form.phone)) { setError('Informe um WhatsApp válido com DDI e DDD.'); return; }
     if (TURNSTILE_SITE_KEY && !token) { setError('Conclua a verificação anti-spam.'); return; }
     setLoading(true);
     try {
@@ -85,9 +98,10 @@ export default function MoodboardLeadGate({ isOpen, initialProfile = '', project
         <label className="block space-y-1 text-xs text-slate-300">E-mail
           <input required type="email" autoComplete="email" maxLength={180} value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} className={field} />
         </label>
-        <label className="block space-y-1 text-xs text-slate-300">WhatsApp (opcional)
-          <input type="tel" autoComplete="tel" maxLength={40} value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} className={field} />
-        </label>
+        <div className="space-y-1 text-xs text-slate-300">
+          <label htmlFor="lead-whatsapp">WhatsApp (DDI + DDD + número)</label>
+          <PhoneInput id="lead-whatsapp" international withCountryCallingCode flags={flags} labels={labelsPt} defaultCountry={country} value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v || '' }))} placeholder="+55 11 99999-9999" className="wg-phone" numberInputProps={{ required: true, autoComplete: 'tel', maxLength: 24, className: field }} countrySelectProps={{ 'aria-label': 'País (DDI)' }} />
+        </div>
         <TurnstileWidget onVerify={setToken} onExpire={expire} disabled={loading} label="Verificação anti-spam" />
         {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
         <p className="text-[11px] text-slate-400">Usamos seus dados apenas para entregar o dossiê e contato sobre o projeto.</p>
