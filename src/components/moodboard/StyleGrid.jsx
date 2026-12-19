@@ -85,14 +85,11 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3, lizInsight }
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
-        <p className="whitespace-nowrap text-[11px] text-slate-400 font-normal">
-          {selectedStyles.length}/{maxStyles} Selecionados
-        </p>
-        <div className="col-span-3 row-start-2 flex min-w-0 items-center gap-2 md:col-span-1 md:col-start-2 md:row-start-1" aria-label="Orientação da Liz">
-          {lizInsight && <><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-wg-orange text-[10px] font-medium text-white">Liz</span><p role="status" className="min-w-0 text-xs leading-snug text-slate-300">{lizInsight}</p></>}
+      <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2" aria-label="Orientação da Liz">
+          {lizInsight && <><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-wg-orange text-[9px] font-medium text-white">Liz</span><p role="status" className="min-w-0 text-[11px] leading-snug text-slate-300">{lizInsight}</p></>}
         </div>
-        <div className="col-start-3 row-start-1 flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <button
             type="button"
             aria-label="Visualizar estilos em grade"
@@ -118,7 +115,8 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3, lizInsight }
         </div>
       </div>
 
-      <div ref={comboRef} className="relative">
+      <div ref={comboRef} className="relative flex items-center gap-2">
+      <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500 w-3.5 h-3.5" />
         <input
           type="text"
@@ -141,6 +139,10 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3, lizInsight }
           }}
           className="w-full pl-9 pr-4 min-h-[44px] py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-400"
         />
+      </div>
+        <p className="shrink-0 whitespace-nowrap text-[11px] font-normal text-slate-400">
+          {selectedStyles.length}/{maxStyles} Selecionados
+        </p>
 
         {isListOpen && (
           <ul
