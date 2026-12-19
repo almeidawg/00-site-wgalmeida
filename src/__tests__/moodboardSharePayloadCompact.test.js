@@ -40,10 +40,14 @@ describe('ofertas da WG Store vao so pelo id', () => {
 
 import { vi } from 'vitest';
 describe('link persistente curto', () => {
+  const mockClient = (client) => {
+    vi.resetModules();
+    vi.doMock('@/lib/customSupabaseClient', () => ({ supabase: {} }));
+    vi.doMock('@/services/moodboardShareClient', () => ({ getShareClient: () => client }));
+  };
   it('grava ofertas so por id e itens https, e devolve /moodboard/s/<codigo>', async () => {
     const insert = vi.fn().mockResolvedValue({ error: null });
-    vi.resetModules();
-    vi.doMock('@/lib/customSupabaseClient', () => ({ supabase: { from: () => ({ insert }) } }));
+    mockClient({ from: () => ({ insert }) });
     const { saveMoodboardShare } = await import('@/services/moodboardShareService');
     const id = '0e8a1c3b-5d2f-4a6e-9b7c-100000000001';
     const { shareUrl, shareId } = await saveMoodboardShare({ projectName: 'Casa', clientName: 'Ana', colors: ['#aabbcc'], styles: ['boho'], offerIds: [id], items: [{ u: 'https://x.com/a.jpg', t: 'Peça' }, { u: 'data:image/png;base64,AAA', t: 'local' }] });
@@ -53,9 +57,36 @@ describe('link persistente curto', () => {
     expect(row.images).toEqual([{ o: id }, { u: 'https://x.com/a.jpg', t: 'Peça' }]);
   });
   it('propaga o erro quando a tabela nao existe (quem chama usa o link por parametro)', async () => {
-    vi.resetModules();
-    vi.doMock('@/lib/customSupabaseClient', () => ({ supabase: { from: () => ({ insert: async () => ({ error: { code: 'PGRST205' } }) }) } }));
+    mockClient({ from: () => ({ insert: async () => ({ error: { code: 'PGRST205' } }) }) });
     const { saveMoodboardShare } = await import('@/services/moodboardShareService');
     await expect(saveMoodboardShare({ projectName: 'x', colors: [], styles: [] })).rejects.toBeTruthy();
+  });
+  it('propaga o erro quando a loja publica nao esta configurada', async () => {
+    vi.resetModules();
+    vi.doMock('@/lib/customSupabaseClient', () => ({ supabase: {} }));
+    vi.doUnmock('@/services/moodboardShareClient');
+    vi.doMock('@/api/publicCommerceOffers', () => ({ publicStoreConfig: () => null }));
+    const { saveMoodboardShare } = await import('@/services/moodboardShareService');
+    await expect(saveMoodboardShare({ projectName: 'x', colors: [], styles: [] })).rejects.toThrow('MOODBOARD_SHARE_NOT_CONFIGURED');
+  });
+  it('le por codigo pela funcao get_moodboard_share, sem listar a tabela', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: [{ share_id: 'abcdefghij', project_name: 'Casa', images: [] }], error: null });
+    const from = vi.fn();
+    mockClient({ rpc, from });
+    const { getMoodboardShare } = await import('@/services/moodboardShareService');
+    const row = await getMoodboardShare('abcdefghij');
+    expect(row.project_name).toBe('Casa');
+    expect(rpc).toHaveBeenCalledWith('get_moodboard_share', { p_share_id: 'abcdefghij' });
+    expect(from).not.toHaveBeenCalled();
+  });
+  it('codigo inexistente vira erro (a pagina mostra o estado de erro)', async () => {
+    mockClient({ rpc: vi.fn().mockResolvedValue({ data: [], error: null }) });
+    const { getMoodboardShare } = await import('@/services/moodboardShareService');
+    await expect(getMoodboardShare('abcdefghij')).rejects.toThrow('MOODBOARD_SHARE_NOT_FOUND');
+  });
+  it('contagem de visualizacao nunca derruba a pagina', async () => {
+    mockClient({ rpc: vi.fn().mockImplementation(() => Promise.reject(new Error('rede'))) });
+    const { incrementViews } = await import('@/services/moodboardShareService');
+    await expect(incrementViews('abcdefghij')).resolves.toBeUndefined();
   });
 });

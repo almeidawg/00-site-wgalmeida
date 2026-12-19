@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/customSupabaseClient';
+import { getShareClient } from './moodboardShareClient';
 
 const generateShareId = () => {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
@@ -23,7 +24,7 @@ export async function saveMoodboardShare({ projectName, clientName, colors, styl
     ...offerIds.slice(0, 12).map(o => ({ o })),
     ...items.slice(0, 12).filter(img => typeof img.u === 'string' && /^https:\/\//.test(img.u)).map(img => ({ u: img.u, t: String(img.t || '').slice(0, 120), ...(img.k ? { k: img.k } : {}), ...(img.c ? { c: img.c } : {}) })),
   ];
-  const { error } = await supabase.from('moodboard_shares').insert({
+  const { error } = await getShareClient().from('moodboard_shares').insert({
     share_id: shareId,
     project_name: String(projectName || 'Meu Novo Refúgio').slice(0, 120),
     client_name: String(clientName || 'Visitante').slice(0, 120),
@@ -36,25 +37,19 @@ export async function saveMoodboardShare({ projectName, clientName, colors, styl
 }
 
 export async function getMoodboardShare(shareId) {
-  const { data, error } = await supabase
-    .from('moodboard_shares')
-    .select('*')
-    .eq('share_id', shareId)
-    .single();
-
+  const { data, error } = await getShareClient().rpc('get_moodboard_share', { p_share_id: shareId });
   if (error) throw error;
-  return data;
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw new Error('MOODBOARD_SHARE_NOT_FOUND');
+  return row;
 }
 
 export async function incrementViews(shareId) {
-  await supabase.rpc('increment_moodboard_views', { p_share_id: shareId }).catch(() => {
-    // Fallback: update direto
-    supabase
-      .from('moodboard_shares')
-      .update({ views: supabase.raw('views + 1') })
-      .eq('share_id', shareId)
-      .catch(() => {});
-  });
+  try {
+    await getShareClient().rpc('increment_moodboard_views', { p_share_id: shareId });
+  } catch {
+    // contagem de visualizacao e opcional
+  }
 }
 
 export async function toggleLike(shareId) {
