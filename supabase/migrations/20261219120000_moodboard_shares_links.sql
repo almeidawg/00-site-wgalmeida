@@ -36,6 +36,8 @@ drop policy if exists moodboard_shares_select on public.moodboard_shares;
 create or replace function public.moodboard_shares_rate_guard()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
+  -- Serializa as criacoes: cada insercao espera a anterior confirmar, entao a contagem abaixo e exata.
+  perform pg_advisory_xact_lock(hashtext('moodboard_shares_rate_guard'));
   if (select count(*) from public.moodboard_shares where created_at > now() - interval '1 minute') >= 120 then
     raise exception 'moodboard_shares_rate_limited' using errcode = 'P0001';
   end if;

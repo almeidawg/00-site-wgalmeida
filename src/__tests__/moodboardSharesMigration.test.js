@@ -24,6 +24,8 @@ describe('migracao moodboard_shares (banco canonico)', () => {
   });
   it('tem disjuntor global de criacao e nao toca em outras tabelas', () => {
     expect(code).toContain('moodboard_shares_rate_limited');
+    // sem o lock, insercoes concorrentes passariam juntas pela mesma contagem
+    expect(code).toMatch(/pg_advisory_xact_lock[\s\S]*select count\(\*\) from public\.moodboard_shares/);
     const touched = [...code.matchAll(/(?:alter table|drop table|insert into|update|delete from)\s+(?:if exists\s+)?public\.(\w+)/g)].map((m) => m[1]);
     expect(new Set(touched)).toEqual(new Set(['moodboard_shares']));
   });
