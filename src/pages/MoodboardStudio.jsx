@@ -15,7 +15,6 @@ import Seo from '@/components/SEO';
 import { useState, useEffect, useRef } from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
 import { createMoodboardConnectApi } from '@/services/moodboardConnectApi';
-import { MAX_DRAFT_FILE } from '@/utils/moodboardSharePayload';
 import { styleCatalog } from '@/utils/styleCatalog';
 import { MATERIAL_DATA } from '@/lib/moodboard-constants';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
@@ -26,8 +25,6 @@ const StudioContent = () => {
   const [saveMessage, setSaveMessage] = useState('');
   const [shareLink, setShareLink] = useState('');
   const [shareOpen,setShareOpen] = useState(false);
-  const [shareMode,setShareMode] = useState('');
-  const draftFileInput=useRef(null);
 
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
@@ -54,8 +51,6 @@ const StudioContent = () => {
     clearMoodboard,
     saveMoodboard,
     buildShareUrl,
-    exportDraftFile,
-    importDraftFile,
     isAutoComposing,
     storageStatus,
     undo, redo
@@ -99,7 +94,7 @@ const StudioContent = () => {
     setSaveMessage(ok ? 'Janela de impressão aberta. Escolha Salvar como PDF.' : 'Não foi possível abrir a impressão. Verifique os pop-ups e imagens externas.');
   };
 
-  const handleShare = () => { setShareLink('');setShareMode('');setShareOpen(true); };
+  const handleShare = () => { setShareLink('');setShareOpen(true); };
   const handlePublicSnapshot = async () => {
     const shareUrl = buildShareUrl();
     if (!shareUrl || shareUrl.endsWith('/moodboard/share')) { setSaveMessage('Não foi possível gerar o link público: há fotos locais, peças pessoais ou referências extensas. Exporte PNG/PDF e envie apenas a quem autorizar.'); return; }
@@ -110,27 +105,6 @@ const StudioContent = () => {
     } catch {
       setSaveMessage('Link gerado. Copie pelo campo de compartilhamento abaixo.');
     }
-  };
-
-  const handleExportDraft = () => {
-    try {
-      const content=exportDraftFile();
-      const url=URL.createObjectURL(new Blob([content],{type:'application/json;charset=utf-8'}));
-      const link=document.createElement('a');link.href=url;link.download='projeto-wg-moodboard.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      setSaveMessage('Arquivo editável preparado para download. Envie somente a destinatários autorizados.');
-    } catch(err){setSaveMessage(err.message||'Não foi possível exportar o projeto.');}
-  };
-  const handleImportDraft = async event => {
-    const file=event.target.files?.[0];event.target.value='';
-    if(!file)return;
-    try {
-      if(file.size>MAX_DRAFT_FILE)throw Error('Arquivo excede o limite do Studio.');
-      const content=await file.text();
-      if(!confirm('Abrir esta cópia substitui a composição atual. Você poderá desfazer a alteração nesta sessão. Continuar?'))return;
-      const name=importDraftFile(content);
-      setShareOpen(false);setShareLink('');setShareMode('');setActiveTab('styles');
-      setSaveMessage('Cópia de '+name+' aberta para edição local. Confirme o salvamento.');
-    } catch(err){setSaveMessage(err.message||'Não foi possível abrir o projeto.');}
   };
 
   const handleClear = () => {
@@ -168,7 +142,6 @@ const StudioContent = () => {
   return (
     <>
       <Seo title="Studio | Moodboard Imersivo" noindex />
-      <input ref={draftFileInput} type="file" accept=".json,application/json" aria-label="Abrir arquivo de projeto editável" className="hidden" onChange={handleImportDraft}/>
       <MoodboardStudioLayout
         activeTab={activeTab}
         onTabChange={setActiveTab}
@@ -195,14 +168,10 @@ const StudioContent = () => {
         storageStatus={storageStatus}
         shareLink={shareLink}
         shareOpen={shareOpen}
-        shareMode={shareMode}
-        onShareMode={mode=>{setShareMode(mode);setShareLink('');setSaveMessage('');}}
         onPublicSnapshot={requireLead(handlePublicSnapshot)}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onExportDraft={handleExportDraft}
-        onImportDraft={()=>draftFileInput.current?.click()}
-        onCloseShare={() => {setShareOpen(false);setShareMode('');setShareLink('');}}
+        onCloseShare={() => {setShareOpen(false);setShareLink('');}}
         onClear={handleClear}
         lizInsight={lizInsight}
       >
@@ -316,7 +285,7 @@ const StudioContent = () => {
 
       <MoodboardLeadGate
         isOpen={gateOpen}
-        initialProfile={shareMode}
+        
         projectName={projectName}
         onClose={() => { pendingAction.current = null; setGateOpen(false); }}
         onDone={() => { setGateOpen(false); const run = pendingAction.current; pendingAction.current = null; if (run) run(); }}

@@ -243,20 +243,13 @@ describe('Moodboard functional audit fixes', () => {
     act(()=>result.current.undo());
     expect(result.current.customImages[0].inventory).toBeUndefined();
   });
-  it('presents three sharing modes and never claims a private invitation is active', () => {
-    const onShareMode=vi.fn(), onPublicSnapshot=vi.fn();
-    const props={activeTab:'styles',onTabChange:vi.fn(),renderCanvas:()=>null,shareOpen:true,onShareMode,onPublicSnapshot,onCloseShare:vi.fn()};
-    const {rerender}=render(<MoodboardStudioLayout {...props} shareMode="architect"/>);
-    expect(screen.getByRole('button',{name:/Sou arquiteto/})).toBeInTheDocument();
-    expect(screen.getByRole('button',{name:/Sou cliente/})).toBeInTheDocument();
-    expect(screen.getByRole('button',{name:/Família e amigos/})).toBeInTheDocument();
-    expect(screen.getByText(/Ainda não é possível convidar/)).toBeInTheDocument();
-    expect(screen.queryByRole('button',{name:'Gerar link de apresentação'})).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button',{name:/Família e amigos/}));
-    expect(onShareMode).toHaveBeenCalledWith('family');
-    rerender(<MoodboardStudioLayout {...props} shareMode="family"/>);
-    expect(screen.getByText(/somente leitura e sem revogação/)).toBeInTheDocument();
-    expect(onPublicSnapshot).not.toHaveBeenCalled();
+  it('offers only the read-only public link, with no invitation or file-exchange CTAs', () => {
+    const onPublicSnapshot=vi.fn();
+    render(<MoodboardStudioLayout activeTab="styles" onTabChange={vi.fn()} renderCanvas={()=>null} shareOpen onPublicSnapshot={onPublicSnapshot} onCloseShare={vi.fn()}/>);
+    expect(screen.getByText(/somente leitura/)).toBeInTheDocument();
+    expect(screen.queryByText(/Ainda não é possível convidar/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:/Baixar arquivo editável|Abrir arquivo recebido/})).not.toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:/Sou arquiteto|Sou cliente/})).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button',{name:'Gerar link de apresentação'}));
     expect(onPublicSnapshot).toHaveBeenCalledTimes(1);
   });

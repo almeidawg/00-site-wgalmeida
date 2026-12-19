@@ -9,17 +9,14 @@ import {
   LayoutGrid,
   Database,
   X,
-  Hammer,
-  Users,
-  User,
-  Heart
+  Hammer
 } from 'lucide-react';
 import BrandStar from '@/components/BrandStar';
 import DayNightToggle from '@/components/moodboard/DayNightToggle';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
-const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, activeTab, onTabChange, saveMessage, storageStatus, shareLink, shareOpen, shareMode, onShareMode, onPublicSnapshot, onExportDraft, onImportDraft, onCloseShare, onClear, lizInsight }) => {
+const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, activeTab, onTabChange, saveMessage, storageStatus, shareLink, shareOpen, onPublicSnapshot, onCloseShare, onClear, lizInsight }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { t } = useTranslation();
@@ -44,17 +41,29 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
     tabRefs.current[list[next].id]?.focus();
   };
 
+  // Modo foco: esconde o painel e, quando o navegador permite, entra em tela cheia.
+  // Sem a API (ex.: iPhone), o painel recolhido ja entrega a visao ampla do projeto.
   useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const syncFullscreen = () => {
+      // Esc fora da tela cheia encerra o modo foco.
+      if (!document.fullscreenElement) setIsFullscreen(current => { if (current) setSidebarOpen(true); return false; });
+    };
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => document.removeEventListener('fullscreenchange', syncFullscreen);
   }, []);
 
   const toggleFullscreen = async () => {
+    if (isFullscreen) {
+      setIsFullscreen(false);
+      setSidebarOpen(true);
+      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* ja saiu */ }
+      return;
+    }
+    setIsFullscreen(true);
+    setSidebarOpen(false);
     try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-    } catch { setIsFullscreen(false); }
+      if (document.fullscreenEnabled && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    } catch { /* segue em modo foco sem tela cheia do navegador */ }
   };
 
   const tabs = [
@@ -135,16 +144,11 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
 
         {shareOpen && <section aria-label="Compartilhar dossiê" className="relative z-30 shrink-0 max-h-[52vh] overflow-auto border-b border-white/10 bg-slate-950 p-3 space-y-2">
           <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-light text-white">Compartilhar dossiê</h2><button type="button" onClick={onCloseShare} aria-label="Fechar compartilhamento" className="min-h-[44px] min-w-[44px] flex items-center justify-center"><X size={16}/></button></div>
-          <div className="grid gap-2">
-            {[
-              ['architect',User,'Sou arquiteto','Compartilhar com meu cliente'],
-              ['client',Users,'Sou cliente','Compartilhar com meu arquiteto(a)'],
-              ['family',Heart,'Família e amigos','Compartilhar uma apresentação']
-            ].map(([id,Icon,label,desc])=><button key={id} type="button" aria-pressed={shareMode===id} onClick={()=>onShareMode(id)} className={cn('flex min-h-[44px] items-center gap-3 rounded-lg border p-2 text-left focus-visible:ring-2 focus-visible:ring-wg-orange',shareMode===id?'border-wg-orange bg-wg-orange/10':'border-white/10 hover:bg-white/5')}><Icon size={18} className="shrink-0 text-wg-orange"/><span><span className="block text-sm">{label}</span><span className="block text-xs text-slate-400">{desc}</span></span></button>)}
+          <div className="space-y-2">
+            <p className="text-xs text-slate-300">Qualquer pessoa com o link vê o dossiê, somente leitura. Não inclua dados pessoais ou fotos privadas.</p>
+            <button type="button" onClick={onPublicSnapshot} className="min-h-[44px] rounded-lg bg-wg-orange px-3 text-sm text-white">Gerar link de apresentação</button>
           </div>
-          {['architect','client'].includes(shareMode)&&<div className="space-y-2"><p role="status" className="text-xs text-slate-300">Ainda não é possível convidar um participante. Convites e colaboração online dependem da homologação do WGEasy. Até lá, troque uma cópia editável do projeto, sem sincronização automática.</p><p className="text-xs text-slate-400">O arquivo contém as referências e fotos do projeto, não é criptografado e não pode ser revogado. Envie somente a quem autorizar.</p><div className="flex flex-wrap gap-2"><button type="button" onClick={onExportDraft} disabled={!onExportDraft} className="min-h-[44px] rounded-lg bg-wg-orange px-3 text-sm text-white disabled:opacity-40">Baixar arquivo editável</button><button type="button" onClick={onImportDraft} disabled={!onImportDraft} className="min-h-[44px] rounded-lg border border-white/10 px-3 text-sm disabled:opacity-40">Abrir arquivo recebido</button></div></div>}
-          {shareMode==='family'&&<div className="space-y-2"><p className="text-xs text-slate-300">A apresentação por link é pública para quem o receber, somente leitura e sem revogação. Reações e comentários ainda não estão habilitados. Não inclua dados pessoais ou fotos privadas.</p><button type="button" onClick={onPublicSnapshot} className="min-h-[44px] rounded-lg bg-wg-orange px-3 text-sm text-white">Gerar link de apresentação</button></div>}
-          {shareLink && shareMode==='family'&&<label className="block space-y-1 text-xs text-slate-300">Link público de referências<input aria-label="Link do moodboard" readOnly value={shareLink} onFocus={event=>event.target.select()} className="w-full min-h-[44px] rounded-lg bg-slate-900 border border-slate-700 px-3 text-xs text-white"/></label>}
+          {shareLink&&<label className="block space-y-1 text-xs text-slate-300">Link público de referências<input aria-label="Link do moodboard" readOnly value={shareLink} onFocus={event=>event.target.select()} className="w-full min-h-[44px] rounded-lg bg-slate-900 border border-slate-700 px-3 text-xs text-white"/></label>}
         </section>}
 
         {/* Canvas de Edição - Área Central Otimizada */}

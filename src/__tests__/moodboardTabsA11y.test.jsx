@@ -40,3 +40,16 @@ describe('abas do Studio (teclado)', () => {
     expect(onTabChange).toHaveBeenLastCalledWith('styles');
   });
 });
+
+describe('modo foco (tela cheia)', () => {
+  it('esconde o painel ao entrar e restaura ao sair, mesmo sem API de tela cheia', async () => {
+    setup();
+    const enter = screen.getByRole('button', { name: /Entrar em tela cheia|Enter fullscreen|fullscreen/i });
+    expect(enter.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(enter);
+    const exit = await screen.findByRole('button', { name: /Sair da tela cheia|Exit fullscreen|fullscreen/i });
+    expect(exit.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(exit);
+    expect((await screen.findAllByRole('tab')).length).toBe(5);
+  });
+});
