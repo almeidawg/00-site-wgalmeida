@@ -108,4 +108,3 @@ export function decodeDraftFile(text,knownStyles,knownMaterials) {
   if(payload?.format!=='wg-moodboard-draft'||payload.version!==1)throw Error('Formato ou versão de projeto incompatível.');
   return validateDraftBoard(payload.board,knownStyles,knownMaterials);
 }
-

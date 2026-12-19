@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from '@/lib/motion-lite';
 import {
   Layers,
@@ -23,6 +23,26 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { t } = useTranslation();
+  const mainRef = useRef(null);
+  const tabRefs = useRef({});
+
+  // Em telas estreitas o painel cobre o canvas: o que fica atras nao pode receber foco.
+  useEffect(() => {
+    const media = window.matchMedia?.('(max-width: 1023px)');
+    const apply = () => { if (mainRef.current) mainRef.current.inert = Boolean(media?.matches && sidebarOpen); };
+    apply();
+    media?.addEventListener?.('change', apply);
+    return () => media?.removeEventListener?.('change', apply);
+  }, [sidebarOpen]);
+
+  const onTabKeyDown = (event, index, list) => {
+    const last = list.length - 1;
+    const next = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    onTabChange(list[next].id);
+    tabRefs.current[list[next].id]?.focus();
+  };
 
   useEffect(() => {
     const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -40,8 +60,8 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
   const tabs = [
     { id: 'styles', label: t('moodboardPage.studio.tabs.styles'), icon: LayoutGrid },
     { id: 'colors', label: t('moodboardPage.studio.tabs.colors'), icon: Palette },
-    { id: 'finishes', label: 'Acabamentos', icon: Hammer },
-    { id: 'decor', label: 'Decoração', icon: Layers },
+    { id: 'finishes', label: t('moodboardCore.layout.finishesTab'), icon: Hammer },
+    { id: 'decor', label: t('moodboardCore.layout.decorTab'), icon: Layers },
     { id: 'assets', label: t('moodboardPage.studio.tabs.assets'), icon: Database },
   ];
 
@@ -61,7 +81,7 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
                 <span className="text-xs text-slate-400 mt-1">{t('moodboardPage.studio.subtitle')}</span>
               </div>
             </div>
-            <button type="button" aria-label="Recolher painel de ferramentas" title="Recolher painel" onClick={() => setSidebarOpen(false)} className="text-slate-600 hover:text-white transition-colors flex min-w-[44px] min-h-[44px] items-center justify-center -mt-1">
+            <button type="button" aria-label={t('moodboardCore.layout.collapseTools')} title="Recolher painel" onClick={() => setSidebarOpen(false)} className="text-slate-600 hover:text-white transition-colors flex min-w-[44px] min-h-[44px] items-center justify-center -mt-1">
               <ChevronLeft size={18} />
             </button>
           </div>
@@ -69,13 +89,19 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
         </div>
 
         {/* Tabs de Navegação da Sidebar */}
-        <div className="flex flex-wrap gap-1 border-b border-white/5 p-2 bg-black/20 shrink-0">
-          {tabs.map((tab) => (
+        <div role="tablist" aria-label={t('moodboardCore.layout.openTools')} className="flex flex-wrap gap-1 border-b border-white/5 p-2 bg-black/20 shrink-0">
+          {tabs.map((tab, index) => (
             <button
               type="button"
+              role="tab"
+              id={'studio-tab-' + tab.id}
               key={tab.id}
+              ref={node => { tabRefs.current[tab.id] = node; }}
               onClick={() => onTabChange(tab.id)}
-              aria-pressed={activeTab === tab.id}
+              onKeyDown={event => onTabKeyDown(event, index, tabs)}
+              aria-selected={activeTab === tab.id}
+              aria-controls="studio-tools-content"
+              tabIndex={activeTab === tab.id ? 0 : -1}
               className={cn(
                 "min-w-[84px] flex-[1_1_84px] flex flex-col items-center gap-1.5 py-3 rounded-xl transition-all relative group",
                 activeTab === tab.id ? "text-wg-orange" : "text-slate-500 hover:text-slate-300"
@@ -91,7 +117,7 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
         </div>
 
         {/* Conteúdo Dinâmico da Sidebar */}
-        <div className="flex-1 overflow-y-auto custom-scrollbar px-4 py-3 sm:px-5 bg-black/5">
+        <div id="studio-tools-content" role="tabpanel" aria-labelledby={'studio-tab-' + activeTab} className="flex-1 overflow-y-auto custom-scrollbar px-4 py-3 sm:px-5 bg-black/5">
           {activeTab !== 'styles' && lizInsight && <div className="mb-3 flex min-w-0 items-center gap-2 text-xs leading-relaxed text-slate-300"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-wg-orange text-[10px] font-medium text-white">Liz</span><p role="status" className="min-w-0">{lizInsight}</p></div>}
           {children}
         </div>
@@ -104,7 +130,7 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
       </motion.aside>
 
       {/* Main Studio Area */}
-      <main className="flex-1 min-w-0 relative flex flex-col bg-[#050506]">
+      <main ref={mainRef} className="flex-1 min-w-0 relative flex flex-col bg-[#050506]">
         {(saveMessage || (storageStatus && !['idle','saved'].includes(storageStatus))) && <p role="status" aria-live="polite" className="relative z-30 shrink-0 border-b border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-200">{storageStatus && !['idle','saved'].includes(storageStatus) ? 'Armazenamento local indisponível. Exporte o trabalho antes de fechar.' : saveMessage}</p>}
 
         {shareOpen && <section aria-label="Compartilhar dossiê" className="relative z-30 shrink-0 max-h-[52vh] overflow-auto border-b border-white/10 bg-slate-950 p-3 space-y-2">
@@ -125,7 +151,7 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
         <div className="flex-1 relative overflow-hidden flex flex-col items-center p-0 lg:p-2">
            {/* Grid Background Decorativo */}
            <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
-           
+
            {/* O Studio real renderiza o canvas aqui - Agora alinhado ao topo */}
            <div id="studio-canvas-root" className="w-full h-full max-w-[1400px] relative z-10 shadow-[0_20px_60px_rgba(0,0,0,0.4)] rounded-[16px]">
               <div id="main-canvas-container" className="w-full h-full">{renderCanvas?.({ sidebarOpen, onOpenSidebar: () => setSidebarOpen(true) })}</div>
@@ -133,10 +159,10 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
 
            {/* Toolbar Flutuante Inferior */}
            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1.5 bg-slate-950/95 rounded-xl border border-white/10 shadow-lg z-20 lg:z-40">
-              <button type="button" onClick={onClear} aria-label="Limpar composição" className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white" title={t('moodboardPage.studio.tooltips.clear')}><Trash2 size={20}/></button>
+              <button type="button" onClick={onClear} aria-label={t('moodboardCore.layout.clearAria')} className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white" title={t('moodboardPage.studio.tooltips.clear')}><Trash2 size={20}/></button>
               <div className="w-[1px] h-8 bg-white/10 mx-2" />
               {onToggleTheme && <DayNightToggle theme={theme} onToggle={onToggleTheme} className="mr-1 border-0 bg-transparent" />}
-              <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Sair da tela cheia' : 'Entrar em tela cheia'} aria-pressed={isFullscreen} className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-wg-orange/10 text-wg-orange rounded-lg border border-wg-orange/20" title={t('moodboardPage.studio.tooltips.fullscreen')}><Maximize2 size={20}/></button>
+              <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('moodboardCore.layout.fullscreenOff') : t('moodboardCore.layout.fullscreenOn')} aria-pressed={isFullscreen} className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-wg-orange/10 text-wg-orange rounded-lg border border-wg-orange/20" title={t('moodboardPage.studio.tooltips.fullscreen')}><Maximize2 size={20}/></button>
            </div>
         </div>
       </main>
