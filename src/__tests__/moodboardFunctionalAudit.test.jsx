@@ -163,7 +163,7 @@ describe('Moodboard functional audit fixes', () => {
   });
   it('round-trips Portuguese text and safe reference URLs without leaking credentials', () => {
     const raw = {p:'Refúgio São Paulo',n:'Visitante',c:['#AABBCC'],s:['boho'],i:[{u:'https://images.unsplash.com/photo-123?w=600',t:'Referência'}]};
-    expect(decodeSharePayload(encodeSharePayload(raw))).toEqual(raw);
+    expect(decodeSharePayload(encodeSharePayload(raw))).toEqual({...raw,o:[]});
     expect(safeShareImage('https://user:pass@example.com/a.png')).toBeNull();
     expect(safeShareImage('https://example.com/a.png?token=synthetic')).toBeNull();
     expect(safeShareImage('https://127.0.0.1/a.png')).toBeNull();
@@ -246,15 +246,17 @@ describe('Moodboard functional audit fixes', () => {
     act(()=>result.current.undo());
     expect(result.current.customImages[0].inventory).toBeUndefined();
   });
-  it('offers only the read-only public link, with no invitation or file-exchange CTAs', () => {
-    const onPublicSnapshot=vi.fn();
-    render(<MoodboardStudioLayout activeTab="styles" onTabChange={vi.fn()} renderCanvas={()=>null} shareOpen onPublicSnapshot={onPublicSnapshot} onCloseShare={vi.fn()}/>);
-    expect(screen.getByText(/somente leitura/)).toBeInTheDocument();
+  it('offers only copy link and WhatsApp, never showing the link, with no invitation or file-exchange CTAs', () => {
+    const onShareCopy=vi.fn(), onShareWhatsApp=vi.fn();
+    render(<MoodboardStudioLayout activeTab="styles" onTabChange={vi.fn()} renderCanvas={()=>null} shareOpen onShareCopy={onShareCopy} onShareWhatsApp={onShareWhatsApp} onCloseShare={vi.fn()}/>);
+    expect(screen.queryByLabelText('Link do moodboard')).not.toBeInTheDocument();
     expect(screen.queryByText(/Ainda não é possível convidar/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button',{name:/Baixar arquivo editável|Abrir arquivo recebido/})).not.toBeInTheDocument();
     expect(screen.queryByRole('button',{name:/Sou arquiteto|Sou cliente/})).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button',{name:'Gerar link de apresentação'}));
-    expect(onPublicSnapshot).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button',{name:/Copiar link/}));
+    fireEvent.click(screen.getByRole('button',{name:/WhatsApp/}));
+    expect(onShareCopy).toHaveBeenCalledTimes(1);
+    expect(onShareWhatsApp).toHaveBeenCalledTimes(1);
   });
   it('counts units, filters by room and searches accent-insensitively', () => {
     const items=[{id:'a',name:'Sofá',inventory:normalizeInventory({nome:'Sofá',ambiente:'Sala',origem:'cliente_tem',quantidade:2})},{id:'b',name:'Cadeira',inventory:normalizeInventory({nome:'Cadeira',ambiente:'Cozinha',origem:'comprar',quantidade:4})}];

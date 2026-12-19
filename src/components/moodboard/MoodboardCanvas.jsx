@@ -39,7 +39,7 @@ const MoodboardCanvas = ({
   selectedMaterials: selectedMaterialsProp = [],
   totalBudget: totalBudgetProp,
   budgetTier: budgetTierProp,
-  projectName: projectNameProp = 'Dossiê WG Almeida',
+  projectName: projectNameProp = 'Moodboard WG Almeida',
   onDownload,
   onExportPDF,
   onShare,
@@ -95,9 +95,9 @@ const MoodboardCanvas = ({
       <header className="shrink-0 px-3 sm:px-5 mb-4">
         <div className="border-b border-white/10 pb-3 space-y-2">
           <div className="flex min-w-0 items-center gap-2">
-            {studioMode && !sidebarOpen && <button type="button" onClick={onOpenSidebar} className={actionClass} aria-label="Voltar para a edição" title="Voltar para a edição"><ArrowLeft size={16}/><span className="text-xs">Voltar</span></button>}
+            {studioMode && !sidebarOpen && <button type="button" onClick={onOpenSidebar} className="flex min-h-[44px] min-w-[56px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg text-slate-200 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white" aria-label="Voltar para a edição" title="Voltar para a edição"><ArrowLeft size={18}/><span className="text-[10px] leading-none">Voltar</span></button>}
             <div className="min-w-0 flex-1">
-              <p className="text-xs text-slate-400">Dossiê Técnico de Projeto</p>
+              <p className="text-xs text-slate-400">Moodboard do Projeto</p>
               {editingName ? (
                 <form onSubmit={event => { event.preventDefault(); finishNameEdit(true); }} className="flex min-w-0 items-center gap-1" data-export-control>
                   <input ref={nameInput} aria-label="Nome do projeto" maxLength={120} value={draftName} onChange={event => setDraftName(event.target.value)}
@@ -141,7 +141,7 @@ const MoodboardCanvas = ({
         <div className="flex-1 overflow-y-auto custom-scrollbar px-3 sm:px-5 pb-20 space-y-8 relative z-10">
 
           {/* Progress Indicator */}
-          <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+          <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
              {[
                { id: 1, label: 'Estilos', active: styles.length > 0 },
                { id: 2, label: 'Paletas', active: colors.length > 0 },
@@ -151,7 +151,7 @@ const MoodboardCanvas = ({
              ].map((item) => (
                <div key={item.id} className="space-y-2">
                   <div className={`h-1 rounded-full transition-all duration-1000 ${item.active ? 'bg-wg-orange shadow-[0_0_10px_rgba(242,92,38,0.4)]' : 'bg-white/10'}`} />
-                  <span className={`text-[10px] font-normal ${item.active ? 'text-white' : 'text-slate-600'}`}>0{item.id}. {item.label}</span>
+                  <span className={`block truncate pb-1 leading-normal text-[9px] sm:text-[10px] font-normal ${item.active ? 'text-white' : 'text-slate-600'}`}><span className="hidden sm:inline">0{item.id}. </span>{item.label}</span>
                </div>
              ))}
           </div>
@@ -249,7 +249,7 @@ const MoodboardCanvas = ({
                     )}
 
                     {!isPresentable(img) && (
-                      <span className="absolute bottom-2 left-2 px-1.5 py-0.5 bg-wg-orange rounded text-[8px] font-semibold text-white z-10">Memorial técnico</span>
+                      <span className="absolute top-7 left-2 px-1.5 py-0.5 bg-wg-orange rounded text-[8px] font-semibold text-white z-10">Memorial técnico</span>
                     )}
 
                     {studioMode && onRemoveImage && (

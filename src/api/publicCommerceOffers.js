@@ -148,10 +148,12 @@ async function boundedPublicJson(response, signal) {
   }
 }
 
-export async function loadPublicOffers({ env = envDefault(), fetcher = globalThis.fetch, id, timeoutMs = 8000 } = {}) {
+export async function loadPublicOffers({ env = envDefault(), fetcher = globalThis.fetch, id, ids, timeoutMs = 8000 } = {}) {
   const config = publicStoreConfig(env);
   if (!config) return [];
   if (id !== undefined && (typeof id !== 'string' || !UUID.test(id))) return [];
+  const idList = ids === undefined ? undefined : (Array.isArray(ids) ? [...new Set(ids.map(v => typeof v === 'string' ? v.toLowerCase() : ''))] : []);
+  if (idList && (idList.length === 0 || idList.length > 24 || idList.some(v => !UUID.test(v)))) return [];
   const targetId = id === undefined ? undefined : id.toLowerCase();
   const url = new URL('/rest/v1/wg_store_public_offers', config.origin);
   url.searchParams.set('select', FIELDS);
@@ -160,8 +162,9 @@ export async function loadPublicOffers({ env = envDefault(), fetcher = globalThi
   url.searchParams.set('order', 'title.asc');
   url.searchParams.set('currency', 'eq.BRL');
   url.searchParams.set('countries', 'cs.{BR}');
-  url.searchParams.set('limit', id ? '2' : String(PAGE));
+  url.searchParams.set('limit', idList ? String(idList.length) : id ? '2' : String(PAGE));
   if (targetId) url.searchParams.set('id', 'eq.' + targetId);
+  if (idList) url.searchParams.set('id', 'in.(' + idList.join(',') + ')');
   const headers = { apikey: config.key, Accept: 'application/json' };
   if (config.keyType === 'anon') headers.Authorization = 'Bearer ' + config.key;
   const controller = new AbortController();
@@ -179,16 +182,17 @@ export async function loadPublicOffers({ env = envDefault(), fetcher = globalThi
         const response = await fetcher(url.href, { method: 'GET', headers, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: controller.signal });
         if (!current() || !response?.ok) { discardBody(response); throw new Error(); }
         const rows = await boundedPublicJson(response, controller.signal);
-        if (!current() || !Array.isArray(rows) || rows.length > (id ? 1 : PAGE)) throw new Error();
+        if (!current() || !Array.isArray(rows) || rows.length > (idList ? idList.length : id ? 1 : PAGE)) throw new Error();
         return rows;
       };
       let rows = await fetchPage(0);
       // Sem id: pagina ate acabar (ate MAX_PAGES), para nao esconder ofertas validas.
-      for (let page = 1; !id && rows.length === page * PAGE && page < MAX_PAGES; page++) {
+      for (let page = 1; !id && !idList && rows.length === page * PAGE && page < MAX_PAGES; page++) {
         rows = rows.concat(await fetchPage(page * PAGE));
       }
       const offers = rows.map(row => normalizePublicOffer(row, config)).filter(Boolean);
       if (!current() || new Set(offers.map(row => row.id)).size !== offers.length) throw new Error();
+      if (idList) return offers.filter(row => idList.includes(row.id));
       return targetId ? offers.filter(row => row.id === targetId) : offers;
     };
     return await Promise.race([operation(), expired]);

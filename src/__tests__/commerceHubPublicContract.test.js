@@ -75,6 +75,18 @@ describe('Commerce Hub — public affiliate contract', () => {
     assert.deepEqual(await loadPublicOffers({ env:{}, fetcher }), []);
     assert.deepEqual(await loadPublicOffers({ env, fetcher, id:'invalid' }), []);
   });
+  it('loads a list of ids with one filtered GET and rejects bad or oversized lists', async () => {
+    let query;
+    const fetcher = async url => { query = new URL(url).searchParams; return jsonResponse([row]); };
+    const offers = await loadPublicOffers({ env, fetcher, ids:[id] });
+    assert.equal(query.get('id'), 'in.(' + id + ')');
+    assert.equal(query.get('limit'), '1');
+    assert.deepEqual(offers.map(o => o.id), [id]);
+    const never = () => { throw new Error('unexpected request'); };
+    assert.deepEqual(await loadPublicOffers({ env, fetcher:never, ids:[] }), []);
+    assert.deepEqual(await loadPublicOffers({ env, fetcher:never, ids:['x'] }), []);
+    assert.deepEqual(await loadPublicOffers({ env, fetcher:never, ids:Array.from({length:25},(_,i)=>'aaaaaaaa-bbbb-4444-8888-'+String(100000000000+i)) }), []);
+  });
   it('makes only one allowlisted public GET with no credentials or redirect', async () => {
     let calls = 0;
     const fetcher = async (url, options) => {

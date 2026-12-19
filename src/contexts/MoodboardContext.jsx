@@ -266,9 +266,11 @@ export const MoodboardProvider = ({ children }) => {
   const shareExcludedCount = customImages.length - shareableImages.length;
 
   const buildShareUrl = useCallback(({ clientName, maxLength = Infinity } = {}) => {
+    // Oferta da WG Store vai so pelo id (link curto); o resto leva imagem e nome.
+    const isOffer = img => img.kind === 'wg-store-offer' && typeof img.offerId === 'string';
     const toItem = img => ({u:img.url || img.thumb || '',t:img.name || img.title || '',k:img.kind === 'wg-store-offer' ? img.catalogMode : undefined,c:img.kind === 'wg-store-offer' ? img.category : undefined});
     for (let count = shareableImages.length; count >= 0; count--) {
-      const payload = encodeSharePayload({ p:projectName, n:clientName || 'Visitante', c:colors, s:styles.map(s => s.slug || s.id), i:shareableImages.slice(0, count).map(toItem) });
+      const payload = encodeSharePayload({ p:projectName, n:clientName || 'Visitante', c:colors, s:styles.map(s => s.slug || s.id), o:shareableImages.slice(0, count).filter(isOffer).map(img => img.offerId), i:shareableImages.slice(0, count).filter(img => !isOffer(img)).map(toItem) });
       const url = payload ? window.location.origin + '/moodboard/share?v=' + encodeURIComponent(payload) : null;
       if (url && url.length <= maxLength) return url;
     }

@@ -1,6 +1,11 @@
 // URL-only snapshots are public, not authenticated storage. Reject embedded/local
 // images and oversized links instead of silently omitting project content.
 export const MAX_SHARE_PAYLOAD = 12000;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// Ofertas da WG Store vao so pelo id (16 bytes = 22 caracteres): titulo e imagem vem da vitrine publica.
+const packId = id => { const hex = id.replace(/-/g, ''); let bin = ''; for (let i = 0; i < 32; i += 2) bin += String.fromCharCode(parseInt(hex.slice(i, i + 2), 16)); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unpackId = chunk => { const b64 = chunk.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(b64 + '=='); const hex = Array.from(bin, ch => ch.charCodeAt(0).toString(16).padStart(2, '0')).join(''); return hex.slice(0,8)+'-'+hex.slice(8,12)+'-'+hex.slice(12,16)+'-'+hex.slice(16,20)+'-'+hex.slice(20,32); };
+const unpackIds = packed => typeof packed === 'string' && packed.length % 22 === 0 ? (packed.match(/.{22}/g) || []).map(c => { try { return unpackId(c); } catch { return ''; } }).filter(id => UUID_RE.test(id)) : [];
 const safeText = (value, limit = 120) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
 export const safeShareImage = value => {
   if (typeof value !== 'string' || value.length > 2048) return null;
@@ -20,6 +25,7 @@ export function sanitizeShareData(raw) {
     n:safeText(raw.n) || 'Visitante',
     c:(Array.isArray(raw.c) ? raw.c : []).filter(value => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)).slice(0,10),
     s:(Array.isArray(raw.s) ? raw.s : []).filter(value => typeof value === 'string' && /^[a-z0-9-]{1,80}$/.test(value)).slice(0,3),
+    o:(Array.isArray(raw.o) ? raw.o : unpackIds(raw.o)).filter(id => typeof id === 'string' && UUID_RE.test(id)).map(id => id.toLowerCase()).slice(0,12),
     i:(Array.isArray(raw.i) ? raw.i : []).slice(0,12).flatMap(item => {
       const u = safeShareImage(item?.u);
       const k = item?.k === 'finishes' || item?.k === 'decor' ? item.k : undefined;
@@ -49,7 +55,8 @@ export function encodeSharePayload(raw) {
   const clean = sanitizeShareData(raw);
   if (!clean || (Array.isArray(raw.i) && clean.i.length !== raw.i.length)) return null;
   try {
-    const payload = toBase64Url(JSON.stringify(clean));
+    const { o, ...rest } = clean;
+    const payload = toBase64Url(JSON.stringify(o.length ? { ...rest, o: o.map(packId).join('') } : rest));
     return payload.length <= MAX_SHARE_PAYLOAD ? payload : null;
   } catch { return null; }
 }

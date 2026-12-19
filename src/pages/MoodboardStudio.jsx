@@ -24,7 +24,6 @@ const StudioContent = () => {
   const [activeTab, setActiveTab] = useState('styles');
   const [isSaving, setIsSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState('');
-  const [shareLink, setShareLink] = useState('');
   const [shareOpen,setShareOpen] = useState(false);
 
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
@@ -96,17 +95,30 @@ const StudioContent = () => {
     setSaveMessage(ok ? 'Janela de impressão aberta. Escolha Salvar como PDF.' : 'Não foi possível abrir a impressão. Verifique os pop-ups e imagens externas.');
   };
 
-  const handleShare = () => { setShareLink('');setShareOpen(true); };
-  const handlePublicSnapshot = async () => {
+  const handleShare = () => { setShareOpen(true); };
+  // O link nunca aparece na tela: a pessoa so escolhe copiar ou mandar no WhatsApp.
+  const makeShareUrl = () => {
     const shareUrl = buildShareUrl();
-    if (!shareUrl || shareUrl.endsWith('/moodboard/share')) { setSaveMessage('Não foi possível gerar o link público. Exporte PNG ou PDF.'); return; }
-    setShareLink(shareUrl);
+    if (!shareUrl || shareUrl.endsWith('/moodboard/share')) { setSaveMessage('Não foi possível gerar o link. Exporte PNG ou PDF.'); return null; }
+    return shareUrl;
+  };
+  const excludedNote = () => shareExcludedCount > 0 ? ' ' + shareExcludedCount + ' foto(s) própria(s) ficam fora do link.' : '';
+  const handleShareCopy = async () => {
+    const shareUrl = makeShareUrl();
+    if (!shareUrl) return;
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setSaveMessage(shareExcludedCount>0 ? 'Link copiado. '+shareExcludedCount+' foto(s) própria(s) ficam fora do link público.' : 'Link do moodboard copiado.');
+      setSaveMessage('Link do moodboard copiado.' + excludedNote());
     } catch {
-      setSaveMessage('Link gerado. Copie pelo campo de compartilhamento abaixo.');
+      setSaveMessage('Não foi possível copiar automaticamente. Use o botão WhatsApp.');
     }
+  };
+  const handleShareWhatsApp = () => {
+    const shareUrl = makeShareUrl();
+    if (!shareUrl) return;
+    const text = 'Veja o moodboard "' + (projectName || 'do meu projeto') + '" que montei no Moodboard Studio da WG Almeida: ' + shareUrl;
+    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+    setSaveMessage('WhatsApp aberto com o link do moodboard.' + excludedNote());
   };
 
   const handleClear = () => {
@@ -168,12 +180,12 @@ const StudioContent = () => {
         )}
         saveMessage={saveMessage}
         storageStatus={storageStatus}
-        shareLink={shareLink}
         shareOpen={shareOpen}
-        onPublicSnapshot={requireLead(handlePublicSnapshot)}
+        onShareCopy={requireLead(handleShareCopy)}
+        onShareWhatsApp={requireLead(handleShareWhatsApp)}
         theme={theme}
         onToggleTheme={toggleTheme}
-        onCloseShare={() => {setShareOpen(false);setShareLink('');}}
+        onCloseShare={() => setShareOpen(false)}
         onClear={handleClear}
         lizInsight={lizInsight}
       >

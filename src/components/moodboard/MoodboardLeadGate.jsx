@@ -6,9 +6,9 @@ import TurnstileWidget, { TURNSTILE_SITE_KEY } from '@/components/TurnstileWidge
 
 export const LEAD_STORAGE_KEY = 'wg-moodboard-lead-v1';
 export const PROFILES = [
-  ['architect', 'Sou arquiteto(a) ou profissional do ramo', 'Compartilhar com meu cliente'],
-  ['client', 'Sou cliente', 'Compartilhar com meu arquiteto(a)'],
-  ['family', 'Família e amigos', 'Compartilhar uma apresentação'],
+  ['architect', 'Sou Arquiteto(a) ou Profissional', 'Vou compartilhar com meu cliente'],
+  ['client', 'Sou Cliente', 'Vou compartilhar com meu Arquiteto(a) ou Profissional'],
+  ['family', 'Sou Cliente', 'Vou compartilhar com minha família e amigos'],
 ];
 const LABEL = { architect: 'Profissional do ramo', client: 'Cliente final', family: 'Família e amigos' };
 
@@ -32,7 +32,7 @@ export default function MoodboardLeadGate({ isOpen, initialProfile = '', project
   const submit = async event => {
     event.preventDefault();
     setError('');
-    if (!profile) { setError('Escolha como você vai usar o dossiê.'); return; }
+    if (!profile) { setError('Escolha como você vai usar o moodboard.'); return; }
     if (!form.phone || !isValidPhoneNumber(form.phone)) { setError('Informe um WhatsApp válido com DDI e DDD.'); return; }
     if (TURNSTILE_SITE_KEY && !token) { setError('Conclua a verificação anti-spam.'); return; }
     setLoading(true);
@@ -63,7 +63,6 @@ export default function MoodboardLeadGate({ isOpen, initialProfile = '', project
   };
 
   const field = 'min-h-[44px] w-full rounded-xl border border-white/10 bg-slate-950 px-3 text-base text-white outline-none focus:border-wg-orange/60';
-  const SHORT = { architect: 'Profissional', client: 'Cliente', family: 'Família' };
   return (
     <div role="dialog" aria-modal="true" aria-label="Cadastro para continuar" className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/90 p-3">
       <form onSubmit={submit} className="max-h-[96dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-3xl border border-white/10 bg-slate-900 p-4 sm:p-5">
@@ -76,11 +75,12 @@ export default function MoodboardLeadGate({ isOpen, initialProfile = '', project
         </div>
         <fieldset>
           <legend className="mb-1 text-xs text-slate-300">Como você vai usar?</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {PROFILES.map(([id, label]) => (
-              <label key={id} title={label} className={'flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border px-1 text-center text-xs ' + (profile === id ? 'border-wg-orange bg-wg-orange/10 text-white' : 'border-white/10 text-slate-300')}>
+          <div className="space-y-1.5">
+            {PROFILES.map(([id, label, sub]) => (
+              <label key={id} className={'flex cursor-pointer flex-col justify-center rounded-xl border px-3 py-1.5 leading-tight ' + (profile === id ? 'border-wg-orange bg-wg-orange/10 text-white' : 'border-white/10 text-slate-300')}>
                 <input type="radio" name="perfil" value={id} checked={profile === id} onChange={() => setProfile(id)} className="sr-only" />
-                {SHORT[id]}
+                <span className="text-xs font-medium">{label}</span>
+                <span className="text-[11px] text-slate-400">{sub}</span>
               </label>
             ))}
           </div>
@@ -97,7 +97,7 @@ export default function MoodboardLeadGate({ isOpen, initialProfile = '', project
         <button type="submit" disabled={loading} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-wg-orange px-4 text-sm font-medium text-white disabled:opacity-60">
           {loading && <Loader2 size={16} className="animate-spin" aria-hidden="true" />} Cadastrar e continuar
         </button>
-        <p className="text-center text-[11px] text-slate-400">Seus dados são usados só para entregar o dossiê e falar sobre o projeto.</p>
+        <p className="text-center text-[11px] text-slate-400">Seus dados são usados só para entregar o moodboard e falar sobre o projeto.</p>
       </form>
     </div>
   );

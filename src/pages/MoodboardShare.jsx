@@ -5,7 +5,8 @@ import BrandStar from '@/components/BrandStar';
 import Seo from '@/components/SEO';
 import { styleCatalog } from '@/utils/styleCatalog';
 import { decodeSharePayload, parseRawSharePayload } from '@/utils/moodboardSharePayload';
-import { OBRA_CATEGORIES } from '@/services/moodboardCatalog';
+import { OBRA_CATEGORIES, classifyOffer } from '@/services/moodboardCatalog';
+import { loadPublicOffers } from '@/api/publicCommerceOffers.js';
 import { MATERIAL_DATA } from '@/lib/moodboard-constants';
 import useDayNight from '@/hooks/useDayNight';
 import DayNightToggle from '@/components/moodboard/DayNightToggle';
@@ -65,6 +66,7 @@ const MoodboardShare = () => {
         colors: decoded.c || [],
         styles: resolveStyles(decoded.s),
         materials,
+        offerIds: decoded.o || [],
         dropped: Math.max(0, rawCount - decoded.i.length),
         finishes: items.filter(i => i.kind === 'finishes'),
         decor: items.filter(i => i.kind === 'decor'),
@@ -104,17 +106,41 @@ const MoodboardShare = () => {
     return () => { cancelled = true; };
   }, [shareId]);
 
-  const data = shareId ? dbData : legacyData;
+  // Ofertas da WG Store chegam so por id no link: titulo e imagem vem da vitrine publica.
+  const [offerState, setOfferState] = useState({ ids: '', items: [], done: true });
+  const offerKey = (legacyData?.offerIds || []).join(',');
+  useEffect(() => {
+    const ids = legacyData?.offerIds || [];
+    if (!ids.length) { setOfferState({ ids: '', items: [], done: true }); return undefined; }
+    let cancelled = false;
+    setOfferState({ ids: offerKey, items: [], done: false });
+    loadPublicOffers({ ids }).then(offers => {
+      if (cancelled) return;
+      const items = ids.map(id => offers.find(o => o.id === id)).filter(Boolean).flatMap(product => {
+        const offer = classifyOffer(product, 'finishes') || classifyOffer(product, 'decor');
+        return offer ? [{ id: 'offer-' + offer.id, url: offer.url, title: offer.title, kind: offer.catalogMode, category: offer.category }] : [];
+      });
+      setOfferState({ ids: offerKey, items, done: true });
+    }).catch(() => { if (!cancelled) setOfferState({ ids: offerKey, items: [], done: true }); });
+    return () => { cancelled = true; };
+  }, [offerKey]);
+  const data = useMemo(() => {
+    if (shareId) return dbData;
+    if (!legacyData) return null;
+    const extra = offerState.ids === offerKey ? offerState.items.filter(img => !OBRA_CATEGORIES.has(img.category)) : [];
+    const missing = offerState.ids === offerKey && offerState.done ? Math.max(0, legacyData.offerIds.length - offerState.items.length) : 0;
+    return { ...legacyData, dropped: legacyData.dropped + missing, finishes: [...legacyData.finishes, ...extra.filter(i => i.kind === 'finishes')], decor: [...legacyData.decor, ...extra.filter(i => i.kind === 'decor')], others: [...legacyData.others, ...extra.filter(i => i.kind !== 'finishes' && i.kind !== 'decor')] };
+  }, [shareId, dbData, legacyData, offerState, offerKey]);
 
   if (shareId && dbState === 'loading') {
-    return <div role="status" className="flex min-h-screen items-center justify-center bg-[#0a0a0b] text-slate-300">Carregando dossiê...</div>;
+    return <div role="status" className="flex min-h-screen items-center justify-center bg-[#0a0a0b] text-slate-300">Carregando moodboard...</div>;
   }
 
   if (!data) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#0a0a0b] p-6 text-center text-slate-200">
         <BrandStar className="mb-6 h-12 w-12 text-wg-orange" />
-        <h1 className="mb-4 font-playfair text-2xl italic">{shareId ? 'Este dossiê não está disponível' : 'Dossiê não encontrado'}</h1>
+        <h1 className="mb-4 font-playfair text-2xl italic">{shareId ? 'Este moodboard não está disponível' : 'Moodboard não encontrado'}</h1>
         <Link to="/moodboard/studio" className="rounded-xl bg-wg-orange px-6 py-3 font-bold text-white">Criar meu projeto</Link>
       </div>
     );
@@ -130,7 +156,7 @@ const MoodboardShare = () => {
 
   return (
     <>
-      <Seo title={data.projectName + ' | Dossiê WG Almeida'} noindex />
+      <Seo title={data.projectName + ' | Moodboard WG Almeida'} noindex />
       <style>{'@media print{header,[data-no-print]{display:none!important}body{background:#fff!important}}'}</style>
 
       <div id="share-dossie" className="min-h-screen bg-[#0a0a0b] text-slate-200">
@@ -140,12 +166,12 @@ const MoodboardShare = () => {
               <Link to="/" aria-label="Página inicial WG Almeida"><BrandStar className="h-7 w-7 text-wg-orange" /></Link>
               <span className="truncate font-playfair text-base italic text-white">{data.projectName}</span>
             </div>
-            <nav aria-label="Seções do dossiê" className="hidden items-center gap-6 text-xs text-slate-400 md:flex">
+            <nav aria-label="Seções do moodboard" className="hidden items-center gap-6 text-xs text-slate-400 md:flex">
               {nav.map(([id, label]) => <a key={id} href={'#' + id} className="hover:text-white">{label}</a>)}
             </nav>
             <div className="flex items-center gap-2">
               <DayNightToggle theme={theme} onToggle={toggle} />
-              <button type="button" onClick={savePdf} aria-label="Salvar dossiê em PDF" className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-wg-orange px-4 text-xs font-semibold text-white">
+              <button type="button" onClick={savePdf} aria-label="Salvar moodboard em PDF" className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-wg-orange px-4 text-xs font-semibold text-white">
                 <Download size={14} aria-hidden="true" /> <span className="hidden sm:inline">Salvar PDF</span>
               </button>
             </div>
@@ -223,7 +249,7 @@ const MoodboardShare = () => {
           <section data-no-print className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6">
             <div className="rounded-[32px] bg-gradient-to-br from-wg-orange to-wg-orange-dark p-8 text-center sm:p-14">
               <ShieldCheck size={36} className="mx-auto text-white" aria-hidden="true" />
-              <h2 className="mt-5 font-playfair text-3xl italic text-white sm:text-4xl">Sua obra em boas mãos.</h2>
+              <h2 className="mt-5 whitespace-nowrap font-playfair text-[1.55rem] italic text-white sm:text-4xl">Sua obra em boas mãos.</h2>
               <p className="mx-auto mt-3 max-w-xl text-base font-light text-white/85">Esta apresentação reúne referências visuais. Se desejar, solicite uma avaliação técnica da proposta ao nosso time.</p>
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link to="/solicite-proposta" className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-white px-8 text-sm font-bold text-slate-900">Agendar reunião de viabilidade <ArrowRight size={16} aria-hidden="true" /></Link>
