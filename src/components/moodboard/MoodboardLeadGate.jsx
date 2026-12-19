@@ -62,19 +62,18 @@ export default function MoodboardLeadGate({ isOpen, initialProfile = '', project
     }
   };
 
-  const field = 'min-h-[44px] w-full rounded-xl border border-white/10 bg-slate-950 px-3 text-base text-white outline-none focus:border-wg-orange/60';
+  const field = 'min-h-[40px] w-full rounded-xl border border-white/10 bg-slate-950 px-3 text-base text-white outline-none focus:border-wg-orange/60';
   return (
     <div role="dialog" aria-modal="true" aria-label="Cadastro para continuar" className="fixed inset-0 z-[220] flex items-center justify-center bg-slate-950/90 p-3">
-      <form onSubmit={submit} className="max-h-[96dvh] w-full max-w-md space-y-3 overflow-y-auto rounded-3xl border border-white/10 bg-slate-900 p-4 sm:p-5">
+      <form onSubmit={submit} className="max-h-[96dvh] w-full max-w-md space-y-2 overflow-y-auto rounded-3xl border border-white/10 bg-slate-900 p-3 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-lg font-light text-white">Cadastro rápido</h2>
-            <p className="mt-0.5 text-xs text-slate-300">Uma vez, e salvar, baixar e compartilhar ficam liberados.</p>
+            <h2 className="text-base font-light text-white">Cadastro rápido</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-400 hover:text-white"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="-mt-1 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-400 hover:text-white"><X size={18} /></button>
         </div>
         <fieldset>
-          <legend className="mb-1 text-xs text-slate-300">Como você vai usar?</legend>
+          <legend className="sr-only">Como você vai usar?</legend>
           <div className="space-y-1.5">
             {PROFILES.map(([id, label, sub]) => (
               <label key={id} className={'flex cursor-pointer flex-col justify-center rounded-xl border px-3 py-1.5 leading-tight ' + (profile === id ? 'border-wg-orange bg-wg-orange/10 text-white' : 'border-white/10 text-slate-300')}>
@@ -94,11 +93,10 @@ export default function MoodboardLeadGate({ isOpen, initialProfile = '', project
         <WhatsAppField value={form.phone} onChange={phone => setForm(f => ({ ...f, phone }))} inputClassName={field} />
         <TurnstileWidget onVerify={setToken} onExpire={expire} disabled={loading} label="Verificação anti-spam" />
         {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
-        <button type="submit" disabled={loading} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-wg-orange px-4 text-sm font-medium text-white disabled:opacity-60">
+        <button type="submit" disabled={loading} className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-wg-orange px-4 text-sm font-medium text-white disabled:opacity-60">
           {loading && <Loader2 size={16} className="animate-spin" aria-hidden="true" />} Cadastrar e continuar
         </button>
-        <p className="text-center text-[11px] text-slate-400">Seus dados são usados só para entregar o moodboard e falar sobre o projeto.</p>
-      </form>
+              </form>
     </div>
   );
 }
