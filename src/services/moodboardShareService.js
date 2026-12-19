@@ -2,7 +2,8 @@ import { supabase } from '@/lib/customSupabaseClient';
 
 const generateShareId = () => {
   const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from({ length: 10 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  const bytes = crypto.getRandomValues(new Uint8Array(10));
+  return Array.from(bytes, b => chars[b % chars.length]).join('');
 };
 
 const getVisitorFingerprint = () => {
@@ -14,31 +15,24 @@ const getVisitorFingerprint = () => {
   return id;
 };
 
-export async function saveMoodboardShare({ projectName, clientName, colors, styles, images }) {
+// Link persistente curto (/moodboard/s/<codigo>). Ofertas da WG Store vao so pelo id ({o}).
+// Se a tabela nao existir ou a rede falhar, quem chama usa o link por parametro (fallback).
+export async function saveMoodboardShare({ projectName, clientName, colors, styles, offerIds = [], items = [] }) {
   const shareId = generateShareId();
-  const { data, error } = await supabase
-    .from('moodboard_shares')
-    .insert({
-      share_id: shareId,
-      project_name: projectName || 'Meu Projeto',
-      client_name: clientName || 'Visitante',
-      colors: colors || [],
-      styles: styles || [],
-      images: (images || []).slice(0, 12).map(img => ({
-        u: img.url || img.thumb || '',
-        t: img.name || img.title || '',
-        p: img.price || null,
-        s: img.source || null,
-      })),
-    })
-    .select('share_id')
-    .single();
-
+  const images = [
+    ...offerIds.slice(0, 12).map(o => ({ o })),
+    ...items.slice(0, 12).filter(img => typeof img.u === 'string' && /^https:\/\//.test(img.u)).map(img => ({ u: img.u, t: String(img.t || '').slice(0, 120), ...(img.k ? { k: img.k } : {}), ...(img.c ? { c: img.c } : {}) })),
+  ];
+  const { error } = await supabase.from('moodboard_shares').insert({
+    share_id: shareId,
+    project_name: String(projectName || 'Meu Novo Refúgio').slice(0, 120),
+    client_name: String(clientName || 'Visitante').slice(0, 120),
+    colors: (colors || []).slice(0, 10),
+    styles: (styles || []).slice(0, 3),
+    images,
+  });
   if (error) throw error;
-  return {
-    shareId: data.share_id,
-    shareUrl: `${window.location.origin}/moodboard/s/${data.share_id}`,
-  };
+  return { shareId, shareUrl: window.location.origin + '/moodboard/s/' + shareId };
 }
 
 export async function getMoodboardShare(shareId) {

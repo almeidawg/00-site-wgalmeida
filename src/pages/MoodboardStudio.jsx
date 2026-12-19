@@ -51,6 +51,7 @@ const StudioContent = () => {
     clearMoodboard,
     saveMoodboard,
     buildShareUrl,
+    getShareSnapshot,
     shareExcludedCount,
     isAutoComposing,
     storageStatus,
@@ -97,27 +98,46 @@ const StudioContent = () => {
 
   const handleShare = () => { setShareOpen(true); };
   // O link nunca aparece na tela: a pessoa so escolhe copiar ou mandar no WhatsApp.
-  const makeShareUrl = () => {
+  // Tenta o link curto persistente; se o banco nao responder, cai no link por parametro.
+  const makeShareUrl = async () => {
+    try {
+      const snap = getShareSnapshot();
+      if (snap.offerIds.length + snap.items.length > 0 || snap.colors.length > 0 || snap.styles.length > 0) {
+        const { saveMoodboardShare } = await import('@/services/moodboardShareService');
+        const saved = await saveMoodboardShare(snap);
+        return saved.shareUrl;
+      }
+    } catch { /* usa o link por parametro */ }
     const shareUrl = buildShareUrl();
     if (!shareUrl || shareUrl.endsWith('/moodboard/share')) { setSaveMessage('Não foi possível gerar o link. Exporte PNG ou PDF.'); return null; }
     return shareUrl;
   };
   const excludedNote = () => shareExcludedCount > 0 ? ' ' + shareExcludedCount + ' foto(s) própria(s) ficam fora do link.' : '';
   const handleShareCopy = async () => {
-    const shareUrl = makeShareUrl();
-    if (!shareUrl) return;
+    // ClipboardItem com promessa mantem o toque do usuario valido mesmo esperando o link ficar pronto.
+    const urlPromise = makeShareUrl();
     try {
-      await navigator.clipboard.writeText(shareUrl);
+      if (window.ClipboardItem && navigator.clipboard?.write) {
+        await navigator.clipboard.write([new window.ClipboardItem({ 'text/plain': urlPromise.then(u => { if (!u) throw new Error('sem link'); return new Blob([u], { type: 'text/plain' }); }) })]);
+      } else {
+        const u = await urlPromise;
+        if (!u) return;
+        await navigator.clipboard.writeText(u);
+      }
       setSaveMessage('Link do moodboard copiado.' + excludedNote());
     } catch {
-      setSaveMessage('Não foi possível copiar automaticamente. Use o botão WhatsApp.');
+      const u = await urlPromise.catch(() => null);
+      if (u) setSaveMessage('Não foi possível copiar automaticamente. Use o botão WhatsApp.');
     }
   };
-  const handleShareWhatsApp = () => {
-    const shareUrl = makeShareUrl();
-    if (!shareUrl) return;
+  const handleShareWhatsApp = async () => {
+    // Abre a aba na hora do toque (evita bloqueio de pop-up) e preenche quando o link fica pronto.
+    const win = window.open('about:blank', '_blank');
+    const shareUrl = await makeShareUrl();
+    if (!shareUrl) { win?.close(); return; }
     const text = 'Veja o moodboard "' + (projectName || 'do meu projeto') + '" que montei no Moodboard Studio da WG Almeida: ' + shareUrl;
-    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener,noreferrer');
+    const target = 'https://wa.me/?text=' + encodeURIComponent(text);
+    if (win) { win.opener = null; win.location.href = target; } else { window.location.href = target; }
     setSaveMessage('WhatsApp aberto com o link do moodboard.' + excludedNote());
   };
 

@@ -277,6 +277,13 @@ export const MoodboardProvider = ({ children }) => {
     return null;
   }, [projectName, colors, styles, shareableImages]);
 
+  // Conteudo publico do moodboard (sem fotos proprias): base do link persistente.
+  const getShareSnapshot = useCallback(({ clientName } = {}) => ({
+    projectName, clientName: clientName || 'Visitante', colors, styles: styles.map(s => s.slug || s.id),
+    offerIds: shareableImages.filter(img => img.kind === 'wg-store-offer' && typeof img.offerId === 'string').map(img => img.offerId),
+    items: shareableImages.filter(img => !(img.kind === 'wg-store-offer' && typeof img.offerId === 'string')).map(img => ({ u: img.url || img.thumb || '', t: img.name || img.title || '', k: img.kind === 'wg-store-offer' ? img.catalogMode : undefined, c: img.kind === 'wg-store-offer' ? img.category : undefined })),
+  }), [projectName, colors, styles, shareableImages]);
+
   const hasContent = useMemo(
     () => colors.length > 0 || styles.length > 0 || customImages.length > 0,
     [colors.length, styles.length, customImages.length]
@@ -289,13 +296,13 @@ export const MoodboardProvider = ({ children }) => {
     setProjectName: updateProjectName, updateProjectName, updateColors, updateStyles,
     updateMaterials, addCustomImages, updateCustomImage, removeCustomImage,
     clearMoodboard, saveMoodboard, autoComposeMoodboard,
-    getMoodboardData, buildShareUrl, shareExcludedCount, exportDraftFile, importDraftFile,
+    getMoodboardData, buildShareUrl, getShareSnapshot, shareExcludedCount, exportDraftFile, importDraftFile,
   }), [
     colors, styles, customImages, selectedMaterials, projectName,
     totalBudget, budgetTier, hasContent, isModified, isAutoComposing, storageStatus, canUndo, canRedo, undo, redo,
     updateProjectName, updateColors, updateStyles, updateMaterials,
     addCustomImages, updateCustomImage, removeCustomImage, clearMoodboard, saveMoodboard,
-    autoComposeMoodboard, getMoodboardData, buildShareUrl, shareExcludedCount, exportDraftFile, importDraftFile,
+    autoComposeMoodboard, getMoodboardData, buildShareUrl, getShareSnapshot, shareExcludedCount, exportDraftFile, importDraftFile,
   ]);
 
   return <MoodboardContext.Provider value={value}>{children}</MoodboardContext.Provider>;
