@@ -258,6 +258,16 @@ describe('Moodboard functional audit fixes', () => {
     expect(onShareCopy).toHaveBeenCalledTimes(1);
     expect(onShareWhatsApp).toHaveBeenCalledTimes(1);
   });
+  it('links professionals to ObraCloud from the share panel and hides it for other profiles', () => {
+    const props={activeTab:'styles',onTabChange:vi.fn(),renderCanvas:()=>null,shareOpen:true,onShareCopy:vi.fn(),onShareWhatsApp:vi.fn(),onCloseShare:vi.fn()};
+    const {unmount}=render(<MoodboardStudioLayout {...props} showObraCloud/>);
+    const link=screen.getByRole('link',{name:/ObraCloud/});
+    expect(link).toHaveAttribute('href','https://obracloud.wgalmeida.com.br/landing');
+    expect(link).toHaveAttribute('rel',expect.stringContaining('noopener'));
+    unmount();
+    render(<MoodboardStudioLayout {...props}/>);
+    expect(screen.queryByRole('link',{name:/ObraCloud/})).not.toBeInTheDocument();
+  });
   it('counts units, filters by room and searches accent-insensitively', () => {
     const items=[{id:'a',name:'Sofá',inventory:normalizeInventory({nome:'Sofá',ambiente:'Sala',origem:'cliente_tem',quantidade:2})},{id:'b',name:'Cadeira',inventory:normalizeInventory({nome:'Cadeira',ambiente:'Cozinha',origem:'comprar',quantidade:4})}];
     render(<ImageUploader images={items} currentCount={2} onImagesAdd={vi.fn()} onImageUpdate={vi.fn()}/>);

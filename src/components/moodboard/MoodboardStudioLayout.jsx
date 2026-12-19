@@ -16,9 +16,10 @@ import {
 import BrandStar from '@/components/BrandStar';
 import DayNightToggle from '@/components/moodboard/DayNightToggle';
 import { cn } from '@/lib/utils';
+import { PRODUCT_URLS } from '@/data/companyPublic';
 import { useTranslation } from 'react-i18next';
 
-const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, activeTab, onTabChange, saveMessage, storageStatus, shareOpen, onShareCopy, onShareWhatsApp, onCloseShare, onClear, lizInsight }) => {
+const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, activeTab, onTabChange, saveMessage, storageStatus, shareOpen, onShareCopy, onShareWhatsApp, onCloseShare, showObraCloud, onClear, lizInsight }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { t } = useTranslation();
@@ -151,6 +152,7 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
             <button type="button" onClick={onShareCopy} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-wg-orange px-3 text-sm text-white"><Link2 size={16} aria-hidden="true"/>Copiar link</button>
             <button type="button" onClick={onShareWhatsApp} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/20 px-3 text-sm text-white"><MessageCircle size={16} aria-hidden="true"/>WhatsApp</button>
           </div>
+          {showObraCloud && <a href={PRODUCT_URLS.obracloud + "/landing"} target="_blank" rel="noopener noreferrer" className="flex min-h-[48px] items-center justify-center rounded-xl border border-white/10 px-3 text-center text-xs text-slate-300 hover:text-white">Gerencie a obra deste cliente no ObraCloud</a>}
         </section>}
 
         {/* Canvas de Edição - Área Central Otimizada */}

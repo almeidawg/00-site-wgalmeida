@@ -201,6 +201,7 @@ const StudioContent = () => {
         saveMessage={saveMessage}
         storageStatus={storageStatus}
         shareOpen={shareOpen}
+        showObraCloud={shareOpen && readLead()?.profile === "architect"}
         onShareCopy={requireLead(handleShareCopy)}
         onShareWhatsApp={requireLead(handleShareWhatsApp)}
         theme={theme}

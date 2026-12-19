@@ -28,6 +28,7 @@ export const PRODUCT_URLS = {
   mentoria: 'https://mentoria.wgalmeida.com.br',
   wgeasy: 'https://easy.wgalmeida.com.br',
   obraeasy: 'https://obraeasy.wgalmeida.com.br',
+  obracloud: 'https://obracloud.wgalmeida.com.br',
   easyrealstate: 'https://easyrealstate.wgalmeida.com.br',
   corretor: 'https://obraeasy.wgalmeida.com.br/landing/corretor',
   buildtech: 'https://bt.wgalmeida.com.br',
