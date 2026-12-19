@@ -165,7 +165,7 @@ const MoodboardShare = () => {
                 {data.styles.map(s => <span key={s.slug || s.id} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">{s.name}</span>)}
               </div>
             )}
-            {data.dropped > 0 && <p role="note" className="mt-4 text-xs text-amber-300">{data.dropped} referência(s) deste link não puderam ser exibidas por formato não suportado.</p>}
+            {data.dropped > 0 && <p role="note" className="mt-4 text-xs text-wg-orange">{data.dropped} referência(s) deste link não puderam ser exibidas por formato não suportado.</p>}
             <a href={'#' + (nav[0]?.[0] || 'curadoria')} className="mt-10 inline-flex items-center gap-2 text-xs text-slate-400 hover:text-white">
               Ver o projeto <ChevronDown size={14} aria-hidden="true" />
             </a>

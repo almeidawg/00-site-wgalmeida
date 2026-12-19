@@ -117,7 +117,7 @@ const MoodboardCanvas = ({
           </div>
           {(studioMode || onDownload || onExportPDF || onShare) && (
             <div data-export-control className="flex flex-wrap items-center justify-between gap-2" role="group" aria-label="Ações do dossiê">
-              {studioMode && <span role="status" className="inline-flex items-center gap-1.5 text-xs text-slate-300"><span aria-hidden="true" className={'h-1.5 w-1.5 rounded-full ' + (storageStatus === 'saved' ? 'bg-emerald-400' : storageStatus && storageStatus !== 'idle' ? 'bg-amber-400' : 'bg-slate-400')}/>{statusText}</span>}
+              {studioMode && <span role="status" className="inline-flex items-center gap-1.5 text-xs text-slate-300"><span aria-hidden="true" className={'h-1.5 w-1.5 rounded-full ' + (storageStatus === 'saved' ? 'bg-emerald-400' : storageStatus && storageStatus !== 'idle' ? 'bg-wg-orange' : 'bg-slate-400')}/>{statusText}</span>}
               <div className="flex flex-wrap items-center gap-1.5 ml-auto">
                 {onSave && <button type="button" onClick={onSave} disabled={isSaving} aria-label="Salvar MoodBoard" title="Salvar moodboard" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg bg-wg-orange px-3 text-sm font-normal text-white hover:bg-wg-orange/90 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40">{isSaving ? <Loader2 size={16} className="animate-spin"/> : <Save size={16}/>}<span>Salvar</span></button>}
                 {onDownload && <button type="button" aria-label="Baixar moodboard" title="Baixar PNG" onClick={onDownload} disabled={isExporting || editingName} className={actionClass}><Download size={16}/></button>}
@@ -251,7 +251,7 @@ const MoodboardCanvas = ({
                     )}
 
                     {!isPresentable(img) && (
-                      <span className="absolute bottom-2 left-2 px-1.5 py-0.5 bg-amber-500/90 rounded text-[8px] font-semibold text-black z-10">Memorial técnico</span>
+                      <span className="absolute bottom-2 left-2 px-1.5 py-0.5 bg-wg-orange rounded text-[8px] font-semibold text-white z-10">Memorial técnico</span>
                     )}
 
                     {studioMode && onRemoveImage && (

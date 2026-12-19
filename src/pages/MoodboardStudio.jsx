@@ -484,14 +484,22 @@ export function ConnectStudioContent({api,boardId}){
 
 // Explicit pilot route reuses the existing Studio URL, without modifying the
 // historical/offline mode. Its session belongs to the canonical Auth tenant.
+// Piloto Connect: so habilita com origem HTTPS exata (sem caminho) nos hosts canonicos.
+const CONNECT_API_DOMAIN='wgalmeida.com.br';
+const CONNECT_SUPABASE_HOST='xkvuhixxpfonfcwrvknm.supabase.co';
+const isHttpsHost=(value,host)=>{
+  try{const url=new URL(String(value||'').trim());return url.protocol==='https:'&&(url.hostname===host||url.hostname.endsWith('.'+host))&&!url.port&&!url.username&&url.pathname==='/'&&!url.search&&!url.hash;}
+  catch{return false;}
+};
+
 function AuthenticatedConnectStudio({boardId}){
   const [state,setState]=useState({status:'loading',binding:null});
   useEffect(()=>{
     let active=true,unsubscribe,epoch=0,events=0,current=null;
     const fail=status=>{if(active)setState({status,binding:null});};
     if(import.meta.env.VITE_MOODBOARD_CONNECT_MODE!=='hosted-pilot-v1'||
-      import.meta.env.VITE_MOODBOARD_CONNECT_API_ORIGIN!=='https://easy.wgalmeida.com.br'||
-      String(import.meta.env.VITE_SUPABASE_URL||'').replace(/\/$/,'')!=='https://xkvuhixxpfonfcwrvknm.supabase.co'){
+      !isHttpsHost(import.meta.env.VITE_MOODBOARD_CONNECT_API_ORIGIN,CONNECT_API_DOMAIN)||
+      !isHttpsHost(import.meta.env.VITE_SUPABASE_URL,CONNECT_SUPABASE_HOST)){
       fail('disabled');return;
     }
     void import('@/lib/customSupabaseClient').then(async({supabase:client})=>{
@@ -503,7 +511,7 @@ function AuthenticatedConnectStudio({boardId}){
         if(!session?.user.id){epoch++;fail('signed-out');return;}
         if(previous===session.user.id&&['TOKEN_REFRESHED','USER_UPDATED'].includes(event))return;
         const actor=session.user.id,version=++epoch;
-        const api=createMoodboardConnectApi({apiOrigin:'https://easy.wgalmeida.com.br',getAccessToken:async()=>{
+        const api=createMoodboardConnectApi({apiOrigin:new URL(import.meta.env.VITE_MOODBOARD_CONNECT_API_ORIGIN).origin,getAccessToken:async()=>{
           if(!active||epoch!==version||current?.user.id!==actor)throw Error('Sessão alterada');
           const {data,error}=await client.auth.getSession();
           if(error||!active||epoch!==version||current?.user.id!==actor||data.session?.user.id!==actor)throw Error('Sessão alterada');
