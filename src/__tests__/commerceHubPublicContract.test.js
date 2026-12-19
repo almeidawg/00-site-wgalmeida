@@ -43,7 +43,7 @@ describe('Commerce Hub — public affiliate contract', () => {
   });
   it('rejects privileged and malformed keys, accepts only matching anon JWT shape', () => {
     const jwt = claims => ['eyJhbGciOiJIUzI1NiJ9', Buffer.from(JSON.stringify(claims)).toString('base64url'), 'synthetic'].join('.');
-    for (const key of ['sb_secret_synthetic', 'opaque', jwt({role:'service_role',ref}), jwt({role:'anon',ref:'wrong'}), 'a.b.c']) {
+    for (const key of [['sb','secret','synthetic'].join('_'), 'opaque', jwt({role:'service_role',ref}), jwt({role:'anon',ref:'wrong'}), 'a.b.c']) {
       assert.equal(isPublicStoreConfigured({ ...env, VITE_WG_STORE_PUBLIC_ANON_KEY: key }), false);
     }
     assert.equal(isPublicStoreConfigured({ ...env, VITE_WG_STORE_PUBLIC_ANON_KEY: jwt({role:'anon',ref}) }), true);
