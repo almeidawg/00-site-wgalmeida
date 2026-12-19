@@ -88,16 +88,21 @@ const MoodboardShare = () => {
       .then(async ({ getMoodboardShare, incrementViews }) => {
         const row = await getMoodboardShare(shareId);
         if (cancelled) return;
-        const images = (row.images || []).map((img, index) => ({ id: 'db-' + index, url: img.u, title: img.t || 'Referência ' + (index + 1) }))
-          .filter(img => typeof img.url === 'string' && /^https?:\/\//.test(img.url));
+        const rows = Array.isArray(row.images) ? row.images : [];
+        const offerIds = rows.map(img => img?.o).filter(id => typeof id === 'string');
+        const items = rows.filter(img => typeof img?.u === 'string' && /^https:\/\//.test(img.u))
+          .map((img, index) => ({ id: 'db-' + index, url: img.u, title: img.t || 'Referência ' + (index + 1), kind: img.k, category: img.c }))
+          .filter(img => !OBRA_CATEGORIES.has(img.category));
         setDbData({
           projectName: row.project_name || 'Meu Novo Refúgio',
           clientName: row.client_name || 'Visitante',
           colors: row.colors || [],
           styles: resolveStyles(row.styles),
           materials: [],
-          dropped: Math.max(0, (row.images || []).length - images.length),
-          finishes: [], decor: [], others: images,
+          offerIds,
+          dropped: Math.max(0, rows.length - offerIds.length - items.length),
+          finishes: items.filter(i => i.kind === 'finishes'), decor: items.filter(i => i.kind === 'decor'),
+          others: items.filter(i => i.kind !== 'finishes' && i.kind !== 'decor'),
         });
         setDbState('ready');
         incrementViews(shareId).catch(() => {});
@@ -108,9 +113,10 @@ const MoodboardShare = () => {
 
   // Ofertas da WG Store chegam so por id no link: titulo e imagem vem da vitrine publica.
   const [offerState, setOfferState] = useState({ ids: '', items: [], done: true });
-  const offerKey = (legacyData?.offerIds || []).join(',');
+  const baseData = shareId ? dbData : legacyData;
+  const offerKey = (baseData?.offerIds || []).join(',');
   useEffect(() => {
-    const ids = legacyData?.offerIds || [];
+    const ids = baseData?.offerIds || [];
     if (!ids.length) { setOfferState({ ids: '', items: [], done: true }); return undefined; }
     let cancelled = false;
     setOfferState({ ids: offerKey, items: [], done: false });
@@ -125,12 +131,11 @@ const MoodboardShare = () => {
     return () => { cancelled = true; };
   }, [offerKey]);
   const data = useMemo(() => {
-    if (shareId) return dbData;
-    if (!legacyData) return null;
+    if (!baseData) return null;
     const extra = offerState.ids === offerKey ? offerState.items.filter(img => !OBRA_CATEGORIES.has(img.category)) : [];
-    const missing = offerState.ids === offerKey && offerState.done ? Math.max(0, legacyData.offerIds.length - offerState.items.length) : 0;
-    return { ...legacyData, dropped: legacyData.dropped + missing, finishes: [...legacyData.finishes, ...extra.filter(i => i.kind === 'finishes')], decor: [...legacyData.decor, ...extra.filter(i => i.kind === 'decor')], others: [...legacyData.others, ...extra.filter(i => i.kind !== 'finishes' && i.kind !== 'decor')] };
-  }, [shareId, dbData, legacyData, offerState, offerKey]);
+    const missing = offerState.ids === offerKey && offerState.done ? Math.max(0, (baseData.offerIds || []).length - offerState.items.length) : 0;
+    return { ...baseData, dropped: baseData.dropped + missing, finishes: [...baseData.finishes, ...extra.filter(i => i.kind === 'finishes')], decor: [...baseData.decor, ...extra.filter(i => i.kind === 'decor')], others: [...baseData.others, ...extra.filter(i => i.kind !== 'finishes' && i.kind !== 'decor')] };
+  }, [baseData, offerState, offerKey]);
 
   if (shareId && dbState === 'loading') {
     return <div role="status" className="flex min-h-screen items-center justify-center bg-[#0a0a0b] text-slate-300">Carregando moodboard...</div>;

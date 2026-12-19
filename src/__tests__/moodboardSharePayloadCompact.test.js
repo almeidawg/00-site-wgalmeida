@@ -37,3 +37,25 @@ describe('ofertas da WG Store vao so pelo id', () => {
     expect(decodeSharePayload(payload).o).toHaveLength(12);
   });
 });
+
+import { vi } from 'vitest';
+describe('link persistente curto', () => {
+  it('grava ofertas so por id e itens https, e devolve /moodboard/s/<codigo>', async () => {
+    const insert = vi.fn().mockResolvedValue({ error: null });
+    vi.resetModules();
+    vi.doMock('@/lib/customSupabaseClient', () => ({ supabase: { from: () => ({ insert }) } }));
+    const { saveMoodboardShare } = await import('@/services/moodboardShareService');
+    const id = '0e8a1c3b-5d2f-4a6e-9b7c-100000000001';
+    const { shareUrl, shareId } = await saveMoodboardShare({ projectName: 'Casa', clientName: 'Ana', colors: ['#aabbcc'], styles: ['boho'], offerIds: [id], items: [{ u: 'https://x.com/a.jpg', t: 'Peça' }, { u: 'data:image/png;base64,AAA', t: 'local' }] });
+    expect(shareId).toMatch(/^[a-z0-9]{10}$/);
+    expect(shareUrl.endsWith('/moodboard/s/' + shareId)).toBe(true);
+    const row = insert.mock.calls[0][0];
+    expect(row.images).toEqual([{ o: id }, { u: 'https://x.com/a.jpg', t: 'Peça' }]);
+  });
+  it('propaga o erro quando a tabela nao existe (quem chama usa o link por parametro)', async () => {
+    vi.resetModules();
+    vi.doMock('@/lib/customSupabaseClient', () => ({ supabase: { from: () => ({ insert: async () => ({ error: { code: 'PGRST205' } }) }) } }));
+    const { saveMoodboardShare } = await import('@/services/moodboardShareService');
+    await expect(saveMoodboardShare({ projectName: 'x', colors: [], styles: [] })).rejects.toBeTruthy();
+  });
+});
