@@ -262,7 +262,7 @@ describe('Moodboard functional audit fixes', () => {
     const props={activeTab:'styles',onTabChange:vi.fn(),renderCanvas:()=>null,shareOpen:true,onShareCopy:vi.fn(),onShareWhatsApp:vi.fn(),onCloseShare:vi.fn()};
     const {unmount}=render(<MoodboardStudioLayout {...props} showObraCloud/>);
     const link=screen.getByRole('link',{name:/ObraCloud/});
-    expect(link).toHaveAttribute('href','https://obracloud.wgalmeida.com.br/landing');
+    expect(link).toHaveAttribute('href','https://obracloud.wgalmeida.com.br/landing?utm_source=moodboard&utm_medium=painel_compartilhar&utm_campaign=arquiteto');
     expect(link).toHaveAttribute('rel',expect.stringContaining('noopener'));
     unmount();
     render(<MoodboardStudioLayout {...props}/>);
