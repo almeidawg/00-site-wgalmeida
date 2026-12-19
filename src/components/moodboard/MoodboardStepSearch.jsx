@@ -1,271 +1,104 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from '@/lib/motion-lite';
-import { Search, Loader2, Plus, Image as ImageIcon, ShoppingCart, ExternalLink } from 'lucide-react';
-import { searchGoogleImages, searchPinterestImages } from '@/services/mediaService';
-import { fetchRetailProducts } from '@/services/retailService';
-import { buildStyleEditorialSearchPlan } from '@/lib/styleEditorialSearchProfile';
-import { styleCatalog } from '@/utils/styleCatalog';
-import { cn } from '@/lib/utils';
+import React, { useState, useEffect, useMemo, useRef, useId, useContext } from 'react';
+import MoodboardContext, { MAX_MOODBOARD_IMAGES } from '@/contexts/MoodboardContext';
+import { Search, Loader2, Plus, Image as ImageIcon, ExternalLink, RefreshCw, ChevronDown, Check, X } from 'lucide-react';
+import { CATEGORIES, filterCatalog, readMoodboardCatalog, offerToAsset } from '@/services/moodboardCatalog';
 
-const SOURCE_FILTERS = [
-  { id: 'all',       label: 'Todos' },
-  { id: 'leroy',     label: '🛒 Leroy Merlin' },
-  { id: 'pinterest', label: '📌 Pinterest' },
-  { id: 'google',    label: '🔍 Google' },
-];
-
-const getSourceBadge = (source) => {
-  if (!source) return { label: 'web', cls: 'bg-black/80 border-white/10 text-white/60' };
-  const s = String(source).toLowerCase();
-  if (s.includes('leroy')) return { label: 'Leroy', cls: 'bg-green-500/90 border-green-400 text-white' };
-  if (s === 'shopping') return { label: 'Shopping', cls: 'bg-black/80 border-white/10 text-white/80' };
-  if (s === 'pinterest') return { label: 'Pinterest', cls: 'bg-red-500/90 border-red-400 text-white' };
-  if (s === 'google') return { label: 'Google', cls: 'bg-blue-500/90 border-blue-400 text-white' };
-  return { label: s, cls: 'bg-black/80 border-white/10 text-white/60' };
-};
-
-const isLeroyUrl = (img) =>
-  String(img?.url || img?.thumb || '').includes('leroymerlin') ||
-  String(img?.source || '').toLowerCase().includes('leroy');
-
-const getSearchPlaceholder = (activeSource, style) => {
-  if (activeSource === 'leroy') return 'Buscar em Leroy Merlin...';
-  if (activeSource === 'pinterest') return 'Buscar no Pinterest...';
-  if (activeSource === 'google') return 'Buscar no Google Imagens...';
-  if (style) return `Procurar para ${style}...`;
-  return 'Buscar em Leroy Merlin, Pinterest...';
-};
-
-const MoodboardStepSearch = ({ mode, style, onAssetAdd }) => {
+const MoodboardStepSearch = ({ mode, onAssetAdd }) => {
+  const board = useContext(MoodboardContext);
+  const boardImages = board?.customImages || [];
+  const boardFull = board ? boardImages.length >= MAX_MOODBOARD_IMAGES : false;
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
-  const [activeSource, setActiveSource] = useState('all');
-
-  const suggestions = useMemo(() => {
-    const styleEntry = styleCatalog.find(s => s.title === style || s.slug === style);
-    if (!styleEntry) return [];
-    const plan = buildStyleEditorialSearchPlan(styleEntry, mode);
-    return plan.searchTerms.filter(t => t && t.length > 2).slice(0, 6);
-  }, [style, mode]);
-
-  const handleSearch = async (manualQuery, forceSource) => {
-    const finalQuery = manualQuery || query;
-    const src = forceSource !== undefined ? forceSource : activeSource;
-    setIsLoading(true);
-    try {
-      const styleEntry = styleCatalog.find(s => s.title === style || s.slug === style);
-
-      let searchQuery = finalQuery;
-      if (!finalQuery && styleEntry) {
-        const plan = buildStyleEditorialSearchPlan(styleEntry, mode);
-        searchQuery = plan.mainQuery;
-      }
-
-      if (!searchQuery) {
-        setResults([]);
-        setIsLoading(false);
-        return;
-      }
-
-      let retailResults = [], pinterestResults = [], googleResults = [];
-
-      if (src === 'leroy') {
-        retailResults = await fetchRetailProducts({ query: searchQuery, style, category: mode, forceLeroy: true });
-      } else if (src === 'pinterest') {
-        pinterestResults = await searchPinterestImages(searchQuery);
-      } else if (src === 'google') {
-        googleResults = await searchGoogleImages(searchQuery);
-      } else {
-        retailResults = await fetchRetailProducts({ query: searchQuery, style, category: mode });
-        if (retailResults.length < 4) pinterestResults = await searchPinterestImages(searchQuery);
-        if (retailResults.length + pinterestResults.length < 4) googleResults = await searchGoogleImages(searchQuery);
-      }
-
-      const combined = [...retailResults, ...pinterestResults, ...googleResults];
-      const seen = new Set();
-      const unique = combined.filter(img => {
-        const url = img.url || img.thumb;
-        if (!url || seen.has(url)) return false;
-        seen.add(url);
-        return true;
-      });
-
-      setResults(unique.slice(0, 30));
-    } catch (error) {
-      console.error('Search failed:', error);
-      setResults([]);
-    } finally {
-      setIsLoading(false);
-    }
+  const [category, setCategory] = useState('all');
+  const [catalog, setCatalog] = useState({status:'loading', products:[]});
+  const [revision, setRevision] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const fieldRef = useRef(null);
+  const inputRef = useRef(null);
+  const listId = useId();
+  const options = useMemo(() => [['all','Todas as categorias'], ...(CATEGORIES[mode] || [])], [mode]);
+  const selectedLabel = options.find(([id]) => id === category)?.[1];
+  const normalize = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const matching = options.filter(([,label]) => normalize(label).includes(normalize(query)));
+  const visibleOptions = matching.length ? matching : options;
+  const choose = ([id,label]) => {
+    setCategory(id);
+    if (id !== 'all' && normalize(label).includes(normalize(query))) setQuery('');
+    inputRef.current?.focus();
+    setOpen(false); setActiveIndex(-1);
   };
-
-  const handleSuggestionClick = (term) => {
-    setQuery(term);
-    setIsFocused(false);
-    handleSearch(term);
-  };
-
-  const handleSourceChange = (src) => {
-    setActiveSource(src);
-    handleSearch(query, src);
-  };
-
   useEffect(() => {
-    handleSearch();
-  }, [mode, style]);
-
+    if (!open) return;
+    const closeOutside = event => { if (!fieldRef.current?.contains(event.target)) { setOpen(false); setActiveIndex(-1); } };
+    document.addEventListener('pointerdown', closeOutside);
+    return () => document.removeEventListener('pointerdown', closeOutside);
+  }, [open]);
+  useEffect(() => {
+    if (open && activeIndex >= 0) document.getElementById(listId + '-' + activeIndex)?.scrollIntoView?.({block:'nearest'});
+  }, [open, activeIndex, listId]);
+  const onKeyDown = event => {
+    if (event.key === 'Escape' || event.key === 'Tab') { setOpen(false); setActiveIndex(-1); return; }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex(index => !open || index < 0 ? (event.key === 'ArrowDown' ? 0 : visibleOptions.length - 1) : (index + (event.key === 'ArrowDown' ? 1 : -1) + visibleOptions.length) % visibleOptions.length);
+    } else if (event.key === 'Enter' && open && activeIndex >= 0 && visibleOptions[activeIndex]) {
+      event.preventDefault(); choose(visibleOptions[activeIndex]);
+    } else if (event.key === 'Enter') { setOpen(false); }
+  };
+  useEffect(() => {
+    let active = true;
+    setCatalog({status:'loading', products:[]});
+    readMoodboardCatalog().then(result => { if (active) setCatalog(result); });
+    return () => { active = false; };
+  }, [revision]);
+  useEffect(() => { setQuery(''); setCategory('all'); setOpen(false); setActiveIndex(-1); }, [mode]);
+  const results = useMemo(() => filterCatalog(catalog.products, {mode, query, category}),
+    [catalog.products, mode, query, category]);
   return (
-    <div className="space-y-3">
-      {/* Filtros de fonte */}
-      <div className="flex gap-1.5 flex-wrap">
-        {SOURCE_FILTERS.map(f => (
-          <button type="button"
-            key={f.id}
-            onClick={() => handleSourceChange(f.id)}
-            className={cn(
-              'min-h-11 px-2.5 py-2 rounded-lg text-[9px] font-bold border transition-all',
-              activeSource === f.id
-                ? 'bg-wg-orange text-white border-wg-orange shadow-[0_0_10px_rgba(242,92,38,0.3)]'
-                : 'bg-white/5 text-slate-400 border-white/5 hover:border-white/20'
-            )}
-          >
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-3 relative">
-        <form onSubmit={(e) => { e.preventDefault(); handleSearch(); }} className="relative z-20">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500 w-3.5 h-3.5" />
-          <input
-            type="text"
-            aria-label="Buscar referências para o moodboard"
-            placeholder={getSearchPlaceholder(activeSource, style)}
-            value={query}
-            onFocus={() => setIsFocused(true)}
-            onChange={(e) => setQuery(e.target.value)}
-            className="min-h-11 w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-2xl text-[11px] text-slate-200 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-700"
-          />
-        </form>
-
-        <AnimatePresence>
-          {isFocused && suggestions.length > 0 && (
-            <>
-              <button
-                type="button"
-                aria-label="Fechar sugestões de busca"
-                className="fixed inset-0 z-10 bg-transparent"
-                onClick={() => setIsFocused(false)}
-              />
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="absolute top-full left-0 right-0 mt-2 p-3 bg-slate-900 border border-white/10 rounded-2xl shadow-2xl z-20 backdrop-blur-xl"
-              >
-                <p className="px-1 py-1 text-[8px] font-bold text-slate-500 uppercase tracking-widest border-b border-white/5 mb-3">Sugestões de Curadoria</p>
-                <div className="flex flex-wrap gap-1.5">
-                  {suggestions.map((term, i) => (
-                    <button type="button"
-                      key={term}
-                      onClick={() => handleSuggestionClick(term)}
-                      className="min-h-11 px-2.5 py-2 bg-white/5 hover:bg-wg-orange hover:text-white rounded-lg text-[9px] text-slate-400 transition-all border border-white/5 font-medium"
-                    >
-                      {term}
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            </>
-          )}
-        </AnimatePresence>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-4">
-        {isLoading ? (
-          <div className="col-span-3 py-20 flex flex-col items-center gap-3 text-slate-600">
-            <Loader2 className="w-5 h-5 animate-spin text-wg-orange" />
-            <span className="text-[9px] font-bold uppercase tracking-[0.2em]">Varrendo Catálogos...</span>
+    <section className="space-y-4" aria-label={mode === 'decor' ? 'Catálogo de decoração' : 'Catálogo de acabamentos'}>
+      <div className="flex min-w-0 items-start gap-2">
+        <div ref={fieldRef} className="relative min-w-0 flex-1">
+          <div className="flex min-h-[44px] min-w-0 flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 px-2 focus-within:border-wg-orange focus-within:ring-1 focus-within:ring-wg-orange">
+            <Search className="ml-1 shrink-0 text-slate-400" size={16} aria-hidden="true"/>
+            {category !== 'all' && <button type="button" title="Remover filtro de categoria" aria-label={'Remover categoria ' + selectedLabel} onClick={() => { setCategory('all'); inputRef.current?.focus(); }} className="inline-flex min-h-[44px] max-w-full items-center gap-1 rounded-lg px-2 text-xs text-wg-orange hover:bg-white/5"><span className="truncate">{selectedLabel}</span><X size={14} className="shrink-0"/></button>}
+            <input ref={inputRef} type="text" role="combobox" aria-label="Buscar produtos no catálogo" aria-autocomplete="list" aria-expanded={open} aria-controls={open ? listId : undefined} aria-activedescendant={open && activeIndex >= 0 ? listId + '-' + activeIndex : undefined}
+              placeholder={category === 'all' ? 'Buscar produtos ou selecionar categoria...' : 'Buscar nesta categoria...'} autoComplete="off"
+              value={query} onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onKeyDown={onKeyDown} onChange={event => {setQuery(event.target.value);setActiveIndex(-1);setOpen(true);}}
+              className="min-h-[44px] min-w-[90px] flex-1 bg-transparent px-1 text-xs text-slate-200 outline-none placeholder:text-slate-400"/>
+            <button type="button" aria-label="Selecionar categoria" aria-expanded={open} onClick={() => {setOpen(!open);setActiveIndex(-1);}} className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg text-slate-400 hover:text-white focus-visible:ring-2 focus-visible:ring-wg-orange"><ChevronDown size={16} className={open?'rotate-180':''}/></button>
           </div>
-        ) : results.length > 0 ? (
-          results.map((img, idx) => {
-            const badge = getSourceBadge(img.source);
-            const isLeroy = isLeroyUrl(img);
-            return (
-              <motion.div
-                key={img.id || idx}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: (idx % 12) * 0.02 }}
-                className="group relative aspect-square bg-slate-950 rounded-xl overflow-hidden border border-white/5 hover:border-wg-orange/40 transition-all shadow-md"
-              >
-                <img
-                  src={img.thumb || img.url}
-                  className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all duration-500"
-                  loading="lazy"
-                  alt={img.title}
-                />
-
-                {/* Badge de fonte — sempre visível */}
-                <div className="absolute top-1.5 left-1.5 flex gap-1 items-center">
-                  <span className={cn('px-1.5 py-0.5 rounded-md text-[6px] font-bold uppercase tracking-widest border backdrop-blur-md', badge.cls)}>
-                    {badge.label}
-                  </span>
-                  {isLeroy && <ShoppingCart className="w-2.5 h-2.5 text-green-400 drop-shadow-lg" />}
-                </div>
-
-                {/* Botão adicionar */}
-                <button type="button"
-                  onClick={() => onAssetAdd({
-                    id: `search-${idx}-${Date.now()}`,
-                    url: img.url || img.thumb,
-                    thumb: img.thumb || img.url,
-                    name: img.title || 'Referência',
-                    price: img.price,
-                    priceKind: img.priceKind,
-                    type: 'external',
-                    source: img.source,
-                    category: mode,
-                  })}
-                  aria-label={img.title || 'Adicionar referência'}
-                  className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 transition-all"
-                >
-                  <div className="w-8 h-8 bg-wg-orange rounded-full flex items-center justify-center text-white shadow-lg transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                    <Plus size={16} />
-                  </div>
-                </button>
-
-                {/* Info footer */}
-                <div className="absolute bottom-0 left-0 right-0 p-1.5 bg-black/70 backdrop-blur-sm">
-                  <p className="text-[7px] text-white/90 truncate uppercase tracking-tighter">{img.title || 'Item de Design'}</p>
-                  <div className="flex items-center justify-between gap-1">
-                    {img.price && <p className="text-[7px] text-wg-orange font-bold">{img.price}</p>}
-                    {isLeroy && img.url && (
-                      <a
-                        href={img.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={e => e.stopPropagation()}
-                        className="text-[6px] text-green-400 hover:text-green-300 flex items-center gap-0.5 ml-auto"
-                      >
-                        Ver loja <ExternalLink className="w-2 h-2" />
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            );
-          })
-        ) : (
-          <div className="col-span-3 py-20 text-center text-slate-300">
-            <ImageIcon className="w-8 h-8 mx-auto mb-2 opacity-10" />
-            <p className="text-[9px] font-bold uppercase tracking-widest opacity-100">Nenhum resultado encontrado</p>
-          </div>
-        )}
+          {open && <ul id={listId} role="listbox" aria-label="Categorias disponíveis" className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-1 shadow-xl">
+            {visibleOptions.map(([id,label],index) => <li key={id} id={listId+'-'+index} role="option" aria-selected={category===id} onMouseDown={event=>event.preventDefault()} onClick={()=>choose([id,label])} className={'flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-lg px-3 text-xs '+(category===id?'bg-wg-orange/15 text-white':index===activeIndex?'bg-slate-800 text-white':'text-slate-300 hover:bg-slate-800')}><span>{label}</span>{category===id&&<Check size={15} className="text-wg-orange" aria-hidden="true"/>}</li>)}
+          </ul>}
+        </div>
+        <button type="button" title="Atualizar catálogo WG Store" aria-label="Atualizar catálogo" onClick={()=>setRevision(v=>v+1)} className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg border border-white/10 text-slate-400 hover:text-white focus-visible:ring-2 focus-visible:ring-wg-orange"><RefreshCw size={16}/></button>
       </div>
-    </div>
+      <div aria-live="polite" className="text-xs text-slate-300">
+        {catalog.status === 'loading' ? <span className="flex items-center gap-2"><Loader2 size={14} className="animate-spin"/> Consultando catálogo...</span> :
+         catalog.status === 'unconfigured' ? 'Catálogo comercial ainda não habilitado neste ambiente.' :
+         catalog.status === 'unavailable' ? 'Catálogo temporariamente indisponível. Atualize para tentar novamente.' :
+         results.length === 0 ? 'Nenhum produto homologado encontrado para estes filtros.' :
+         results.length + ' produtos encontrados'}
+      </div>
+      {catalog.status !== 'loading' && results.length === 0 && <div className="border border-dashed border-white/10 rounded-xl p-5 text-center text-slate-400 text-xs">
+        <ImageIcon className="mx-auto mb-2" size={24} aria-hidden="true"/> As referências visuais podem ser adicionadas pela Biblioteca. Não exibimos ofertas fictícias.
+      </div>}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+        {results.map(item => <article key={item.id} className="min-w-0 rounded-xl overflow-hidden border border-white/10 bg-slate-950">
+          <img src={item.thumb} alt={item.title} loading="lazy" referrerPolicy="no-referrer" className="w-full aspect-[4/3] object-cover bg-slate-900"/>
+          <div className="p-3 space-y-2">
+            <p className="text-[11px] text-slate-400 break-words">{item.source} · {item.categoryLabel}</p>
+            <h4 className="text-xs font-semibold text-white break-words">{item.title}</h4>
+            <p className="text-xs text-wg-orange">{item.price || 'Consulte o fornecedor'}</p>
+            {item.price && <p className="text-[10px] text-slate-400">Preço de referência; confirme unidade e valor com o fornecedor.</p>}
+            <button type="button" disabled={boardFull || boardImages.some(img => img.id === 'wg-store-' + item.id)} onClick={() => onAssetAdd(offerToAsset(item))} className="w-full min-h-[44px] flex items-center justify-center gap-1 rounded-lg bg-wg-orange text-white py-2 text-xs focus-visible:ring-2 focus-visible:ring-wg-orange disabled:opacity-60 disabled:cursor-not-allowed">{boardImages.some(img => img.id === 'wg-store-' + item.id) ? 'Já adicionado' : boardFull ? 'Quadro cheio (' + MAX_MOODBOARD_IMAGES + ')' : <><Plus size={14}/> Adicionar</>}</button>
+            <a href={item.offerUrl} target="_blank" rel="noopener noreferrer sponsored" className="flex min-h-[44px] items-center gap-1 text-xs text-slate-300 hover:text-white focus-visible:ring-2 focus-visible:ring-wg-orange">Consultar oferta <ExternalLink size={12}/></a>
+          </div>
+        </article>)}
+      </div>
+      <p className="text-[11px] text-slate-400">Ofertas externas podem gerar receita de afiliados. A compra é realizada no fornecedor; preços e estoque devem ser confirmados.</p>
+    </section>
   );
 };
 

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from '@/lib/motion-lite';
 import { CheckCircle2, Layers, Trophy } from 'lucide-react';
 import { useMoodboard } from '@/contexts/MoodboardContext';
 import { getStyleImageUrl } from '@/data/styleImageManifest';
-import { useTranslation } from 'react-i18next';
+import { assetSection } from '@/services/moodboardCatalog';
 
 const Step = ({ num, label, done, children }) => (
   <div className="flex gap-3 items-start">
@@ -61,15 +61,14 @@ const ImageThumb = ({ img }) => {
   );
 };
 
-const MoodboardSelectionSummary = ({ compact = false, onTabChange, activeTab } = {}) => {
-  const { t, i18n } = useTranslation();
+const MoodboardSelectionSummary = () => {
   const { colors, styles, customImages, totalBudget, budgetTier } = useMoodboard();
   const prevCountRef = useRef(0);
   const [pulse, setPulse] = useState(false);
 
-  const assets = customImages.filter(i => i.source === 'upload' || ['upload', 'local', 'url'].includes(i.type));
-  const decor = customImages.filter(i => !assets.includes(i) && i.category === 'decor');
-  const finishes = customImages.filter(i => !assets.includes(i) && i.category === 'finishes');
+  const finishes = customImages.filter(i => assetSection(i) === 'finishes');
+  const decor = customImages.filter(i => assetSection(i) === 'decor');
+  const assets = customImages.filter(i => assetSection(i) === 'assets');
 
   const totalCount = styles.length + colors.length + customImages.length;
   const maxSteps = 5;
@@ -85,39 +84,16 @@ const MoodboardSelectionSummary = ({ compact = false, onTabChange, activeTab } =
   useEffect(() => {
     if (totalCount > prevCountRef.current) {
       setPulse(true);
-      const timer = setTimeout(() => setPulse(false), 800);
+      const t = setTimeout(() => setPulse(false), 800);
       prevCountRef.current = totalCount;
-      return () => clearTimeout(timer);
+      return () => clearTimeout(t);
     }
     prevCountRef.current = totalCount;
   }, [totalCount]);
 
   const formattedBudget = totalBudget > 0
-    ? new Intl.NumberFormat(i18n.resolvedLanguage || i18n.language || 'pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(totalBudget)
+    ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(totalBudget)
     : null;
-
-  if (compact) {
-    const steps = [
-      { id: 'styles', label: t('moodboardCore.summary.styles'), done: styles.length > 0 },
-      { id: 'colors', label: t('moodboardCore.summary.colors'), done: colors.length > 0 },
-      { id: 'finishes', label: t('moodboardCore.summary.finishes'), done: finishes.length > 0 },
-      { id: 'decor', label: t('moodboardCore.summary.decor'), done: decor.length > 0 },
-      { id: 'assets', label: t('moodboardCore.summary.references'), done: assets.length > 0 },
-    ];
-    return <div data-testid="studio-summary" className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2 text-xs text-slate-200">
-        <span className="flex items-center gap-2"><Layers className="h-4 w-4 text-wg-orange" />{t('moodboardCore.summary.title')}</span>
-        <span role="status" aria-live="polite" className="font-medium tabular-nums">{completedSteps}/{maxSteps}</span>
-      </div>
-      <div className="grid grid-cols-5 gap-1">
-        {steps.map((step, index) => <button key={step.id} type="button" onClick={() => onTabChange?.(step.id)}
-          aria-label={step.label + ' ' + (index + 1) + '/' + maxSteps} aria-current={activeTab === step.id ? 'step' : undefined}
-          className={`flex min-h-11 min-w-0 items-center justify-center rounded-md border text-xs font-medium ${step.done ? 'border-wg-orange/60 bg-wg-orange/15 text-orange-300' : 'border-white/15 text-slate-300'} ${activeTab === step.id ? 'ring-1 ring-wg-orange' : ''}`}>
-          {step.done ? <CheckCircle2 className="h-4 w-4" /> : index + 1}
-        </button>)}
-      </div>
-    </div>;
-  }
 
   return (
     <motion.div
@@ -129,7 +105,7 @@ const MoodboardSelectionSummary = ({ compact = false, onTabChange, activeTab } =
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Layers className="w-3.5 h-3.5 text-wg-orange" />
-          <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400">{t('moodboardCore.summary.title')}</span>
+          <span className="text-[9px] font-bold uppercase tracking-[0.3em] text-slate-400">Sua Composição</span>
         </div>
         <span className={`text-[8px] font-bold px-2 py-0.5 rounded-full ${progress === 100 ? 'bg-wg-orange text-white' : 'bg-white/5 text-slate-500'}`}>
           {completedSteps}/{maxSteps}
@@ -148,33 +124,33 @@ const MoodboardSelectionSummary = ({ compact = false, onTabChange, activeTab } =
       {/* Steps */}
       <div className="space-y-3">
         {/* Step 1: Estilos */}
-        <Step num={1} label={t('moodboardCore.summary.styles')} done={styles.length > 0}>
+        <Step num={1} label="Estilos" done={styles.length > 0}>
           <AnimatePresence>
             {styles.length > 0 ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-1.5 flex-wrap">
                 {styles.slice(0, 3).map(s => <StyleThumb key={s.slug || s.id} style={s} />)}
               </motion.div>
             ) : (
-              <p className="text-[8px] text-slate-700">{t('moodboardCore.summary.noStyles')}</p>
+              <p className="text-[8px] text-slate-700">Nenhum estilo selecionado</p>
             )}
           </AnimatePresence>
         </Step>
 
         {/* Step 2: Paleta */}
-        <Step num={2} label={t('moodboardCore.summary.colors')} done={colors.length > 0}>
+        <Step num={2} label="Paleta" done={colors.length > 0}>
           <AnimatePresence>
             {colors.length > 0 ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-1.5 flex-wrap">
                 {colors.slice(0, 8).map(c => <ColorSwatch key={c} color={c} />)}
               </motion.div>
             ) : (
-              <p className="text-[8px] text-slate-700">{t('moodboardCore.summary.definePalette')}</p>
+              <p className="text-[8px] text-slate-700">Defina a paleta cromática</p>
             )}
           </AnimatePresence>
         </Step>
 
         {/* Step 3: Acabamentos */}
-        <Step num={3} label={t('moodboardCore.summary.finishes')} done={finishes.length > 0}>
+        <Step num={3} label="Acabamentos" done={finishes.length > 0}>
           <AnimatePresence>
             {finishes.length > 0 ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-1.5 flex-wrap">
@@ -186,33 +162,33 @@ const MoodboardSelectionSummary = ({ compact = false, onTabChange, activeTab } =
                 )}
               </motion.div>
             ) : (
-              <p className="text-[8px] text-slate-700">{t('moodboardCore.summary.findFinishes')}</p>
+              <p className="text-[8px] text-slate-700">Busque acabamentos e materiais</p>
             )}
           </AnimatePresence>
         </Step>
 
         {/* Step 4: Decoração */}
-        <Step num={4} label={t('moodboardCore.summary.decor')} done={decor.length > 0}>
+        <Step num={4} label="Decoração" done={decor.length > 0}>
           <AnimatePresence>
             {decor.length > 0 ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-1.5 flex-wrap">
                 {decor.slice(0, 5).map((img, i) => <ImageThumb key={img.id || i} img={img} />)}
               </motion.div>
             ) : (
-              <p className="text-[8px] text-slate-700">{t('moodboardCore.summary.addDecor')}</p>
+              <p className="text-[8px] text-slate-700">Adicione elementos decorativos</p>
             )}
           </AnimatePresence>
         </Step>
 
         {/* Step 5: Ativos */}
-        <Step num={5} label={t('moodboardCore.summary.references')} done={assets.length > 0}>
+        <Step num={5} label="Referências" done={assets.length > 0}>
           <AnimatePresence>
             {assets.length > 0 ? (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex gap-1.5 flex-wrap">
                 {assets.slice(0, 5).map((img, i) => <ImageThumb key={img.id || i} img={img} />)}
               </motion.div>
             ) : (
-              <p className="text-[8px] text-slate-700">{t('moodboardCore.summary.uploadReferences')}</p>
+              <p className="text-[8px] text-slate-700">Faça upload de referências</p>
             )}
           </AnimatePresence>
         </Step>
@@ -226,7 +202,7 @@ const MoodboardSelectionSummary = ({ compact = false, onTabChange, activeTab } =
           className="border-t border-white/5 pt-3 flex items-center justify-between"
         >
           <div>
-            <p className="text-[7px] uppercase tracking-widest text-slate-600 mb-0.5">{t('moodboardCore.summary.investment')}</p>
+            <p className="text-[7px] uppercase tracking-widest text-slate-600 mb-0.5">Investimento Est.</p>
             <p className="text-sm font-medium text-white">{formattedBudget}</p>
           </div>
           <div

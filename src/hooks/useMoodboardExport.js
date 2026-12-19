@@ -1,5 +1,26 @@
 import { useCallback, useState } from 'react';
-import html2canvas from 'html2canvas';
+// Load the renderer only when requested; avoid loading it on initial navigation.
+const captureBoard = async (element) => {
+  const { default: html2canvas } = await import('html2canvas');
+  const images = Array.from(element.querySelectorAll('img'));
+  await Promise.all(images.map(async img => {
+    if (!img.complete) await img.decode();
+    if (!img.naturalWidth) throw new Error('Uma imagem não pôde ser carregada.');
+    const source = new URL(img.currentSrc || img.src, window.location.href);
+    if (source.origin !== window.location.origin && !['data:', 'blob:'].includes(source.protocol)) {
+      // Check CORS before export; never report success with a tainted or silently omitted image.
+      const probe = new Image();
+      probe.crossOrigin = 'anonymous';
+      probe.referrerPolicy = 'no-referrer';
+      probe.src = source.href;
+      try { await probe.decode(); }
+      catch { throw new Error('Uma referência externa não permite exportação. Remova-a do quadro ou use o link de compartilhamento.'); }
+    }
+  }));
+  return html2canvas(element, { scale:2, useCORS:true, allowTaint:false, backgroundColor:'#050506',
+    onclone: doc => { const board = doc.getElementById(element.id); if (!board) return; board.style.height = 'auto'; board.style.overflow = 'visible'; board.querySelectorAll('.custom-scrollbar').forEach(node => { node.style.height = 'auto'; node.style.maxHeight = 'none'; node.style.overflow = 'visible'; }); board.querySelectorAll('[data-export-control]').forEach(node => { node.style.display = 'none'; }); board.querySelectorAll('button').forEach(node => { node.style.visibility = 'hidden'; }); }
+  });
+};
 
 /**
  * Hook para exportar moodboard como imagem ou PDF
@@ -22,12 +43,7 @@ const useMoodboardExport = () => {
         throw new Error('Elemento do moodboard não encontrado');
       }
 
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: '#ffffff',
-      });
+      const canvas = await captureBoard(element);
 
       // Cria link de download
       const link = document.createElement('a');
@@ -52,10 +68,11 @@ const useMoodboardExport = () => {
   const exportAsPDF = useCallback(async (elementId = 'moodboard-canvas') => {
     setIsExporting(true);
     setError(null);
+
     try {
       const element = document.getElementById(elementId);
       if (!element) throw new Error('Elemento do moodboard não encontrado');
-      const canvas = await html2canvas(element, { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#050506' });
+      const canvas = await captureBoard(element);
       if (!canvas.width || !canvas.height) throw new Error('Canvas vazio');
       const { jsPDF } = await import('jspdf');
       const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
@@ -83,7 +100,9 @@ const useMoodboardExport = () => {
     } catch (err) {
       setError(err.message);
       return false;
-    } finally { setIsExporting(false); }
+    } finally {
+      setIsExporting(false);
+    }
   }, []);
 
   /**
@@ -91,7 +110,7 @@ const useMoodboardExport = () => {
    */
   const generateShareableUrl = useCallback(async (moodboardData) => {
     try {
-      const encoded = btoa(JSON.stringify(moodboardData));
+      const encoded = btoa(encodeURIComponent(JSON.stringify(moodboardData)));
       const url = `${window.location.origin}/moodboard/share?data=${encoded}`;
       return url;
     } catch (err) {
@@ -113,20 +132,11 @@ const useMoodboardExport = () => {
         throw new Error('Elemento do moodboard não encontrado');
       }
 
-      const canvas = await html2canvas(element, {
-        scale: 2,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: '#ffffff',
-      });
+      const canvas = await captureBoard(element);
 
-      canvas.toBlob(async (blob) => {
-        if (blob) {
-          await navigator.clipboard.write([
-            new ClipboardItem({ 'image/png': blob }),
-          ]);
-        }
-      });
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (!blob) throw new Error('Não foi possível gerar a imagem.');
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
 
       return true;
     } catch (err) {

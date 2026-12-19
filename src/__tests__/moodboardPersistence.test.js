@@ -39,4 +39,10 @@ describe('moodboard persistence payload', () => {
     expect(sanitized.url).toBe('');
     expect(sanitized.thumb).toBe('');
   });
+  it('keeps catalog identity but not an unverified price or purchase link', () => {
+    const result = stripImageForStorage({id:'offer-1', kind:'wg-store-offer', offerId:'one', sku:'SKU', category:'pisos', url:'https://images.example/a.jpg', price:'R$ 999', offerUrl:'https://partner.example/item'});
+    expect(result).toMatchObject({offerId:'one', sku:'SKU', category:'pisos', kind:'wg-store-offer'});
+    expect(result).not.toHaveProperty('price');
+    expect(result).not.toHaveProperty('offerUrl');
+  });
 });

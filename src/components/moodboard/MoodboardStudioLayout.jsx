@@ -1,33 +1,69 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Layers, Palette, ChevronLeft, ChevronRight, Maximize2, Trash2, Loader2, Save, LayoutGrid, Database, X, Hammer } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { motion } from '@/lib/motion-lite';
+import {
+  Layers,
+  Palette,
+  ChevronLeft,
+  Maximize2,
+  Trash2,
+  LayoutGrid,
+  Database,
+  X,
+  Hammer
+} from 'lucide-react';
 import BrandStar from '@/components/BrandStar';
+import DayNightToggle from '@/components/moodboard/DayNightToggle';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
-import MoodboardSelectionSummary from './MoodboardSelectionSummary';
-import LanguageSelector from '@/components/LanguageSelector';
 
-const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, projectName, onProjectNameChange, onSave, isSaving, saveMessage, manualShareUrl, onDismissShare, onClear, lizInsight, connectedBusy, connectedPanel, conflictPanel }) => {
+const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, activeTab, onTabChange, saveMessage, storageStatus, shareLink, shareOpen, onPublicSnapshot, onCloseShare, onClear, lizInsight }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const panelRef = useRef(null);
-  const workspaceRef = useRef(null);
-  useEffect(() => { const el = workspaceRef.current; if (el) el.inert = Boolean(connectedBusy); }, [connectedBusy]);
   const { t } = useTranslation();
+  const mainRef = useRef(null);
+  const tabRefs = useRef({});
 
+  // Em telas estreitas o painel cobre o canvas: o que fica atras nao pode receber foco.
   useEffect(() => {
-    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const media = window.matchMedia?.('(max-width: 1023px)');
+    const apply = () => { if (mainRef.current) mainRef.current.inert = Boolean(media?.matches && sidebarOpen); };
+    apply();
+    media?.addEventListener?.('change', apply);
+    return () => media?.removeEventListener?.('change', apply);
+  }, [sidebarOpen]);
+
+  const onTabKeyDown = (event, index, list) => {
+    const last = list.length - 1;
+    const next = { ArrowRight: index === last ? 0 : index + 1, ArrowLeft: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    onTabChange(list[next].id);
+    tabRefs.current[list[next].id]?.focus();
+  };
+
+  // Modo foco: esconde o painel e, quando o navegador permite, entra em tela cheia.
+  // Sem a API (ex.: iPhone), o painel recolhido ja entrega a visao ampla do projeto.
+  useEffect(() => {
+    const syncFullscreen = () => {
+      // Esc fora da tela cheia encerra o modo foco.
+      if (!document.fullscreenElement) setIsFullscreen(current => { if (current) setSidebarOpen(true); return false; });
+    };
     document.addEventListener('fullscreenchange', syncFullscreen);
     return () => document.removeEventListener('fullscreenchange', syncFullscreen);
   }, []);
 
-  useEffect(() => { if (panelRef.current) panelRef.current.scrollTop = 0; }, [activeTab]);
-
   const toggleFullscreen = async () => {
+    if (isFullscreen) {
+      setIsFullscreen(false);
+      setSidebarOpen(true);
+      try { if (document.fullscreenElement) await document.exitFullscreen(); } catch { /* ja saiu */ }
+      return;
+    }
+    setIsFullscreen(true);
+    setSidebarOpen(false);
     try {
-      if (document.fullscreenElement) await document.exitFullscreen?.();
-      else await document.documentElement.requestFullscreen?.();
-    } catch { /* Browser can decline fullscreen; preserve workspace. */ }
+      if (document.fullscreenEnabled && document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+    } catch { /* segue em modo foco sem tela cheia do navegador */ }
   };
 
   const tabs = [
@@ -37,86 +73,105 @@ const MoodboardStudioLayout = ({ children, canvas, activeTab, onTabChange, proje
     { id: 'decor', label: t('moodboardCore.layout.decorTab'), icon: Layers },
     { id: 'assets', label: t('moodboardPage.studio.tabs.assets'), icon: Database },
   ];
-  const chooseTab = (id) => { setSidebarOpen(true); onTabChange(id); };
-  const tabKeys = (event, index) => {
-    const offset = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-    if (!offset && !['Home', 'End'].includes(event.key)) return;
-    event.preventDefault();
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + offset + tabs.length) % tabs.length;
-    chooseTab(tabs[next].id);
-    document.getElementById('studio-tab-' + tabs[next].id)?.focus();
-  };
 
   return (
-    <div ref={workspaceRef} data-testid="studio-workspace" className="flex h-[100dvh] min-h-0 w-full flex-col overflow-hidden bg-[#08080a] text-slate-200 font-inter">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#101014] px-3 py-2 sm:px-5">
-        <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-          <BrandStar className="h-5 w-5 shrink-0 text-wg-orange" alt="WG Almeida" />
-          <div className="min-w-0 flex-1">
-            <span className="block text-[10px] font-bold uppercase tracking-widest text-white">Moodboard Studio</span>
-            <input type="text" value={projectName} onChange={(e) => onProjectNameChange(e.target.value)}
-              placeholder={t('moodboardPage.studio.projectNamePlaceholder')} aria-label={t('moodboardCore.layout.projectName')}
-              disabled={Boolean(connectedBusy)} maxLength={120} className="min-h-11 w-full max-w-sm bg-transparent border-0 p-0 text-sm text-white outline-none focus:ring-1 focus:ring-wg-orange" />
-          </div>
-        </div>
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          {connectedPanel}
-          <LanguageSelector variant="header" buttonClassName="border-white/15 text-slate-300 hover:bg-white/10" />
-          <button type="button" onClick={onSave} disabled={isSaving} aria-label={t('moodboardPage.studio.saveButton')}
-            className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-wg-orange px-3 text-xs font-medium text-white disabled:opacity-50">
-            {isSaving ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-            <span className="hidden sm:inline">{isSaving ? t('moodboardPage.studio.saving') : t('moodboardPage.studio.saveButton')}</span>
-          </button>
-          <Link to="/" aria-label={t('moodboardCore.layout.exitStudio')} className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 text-slate-300 hover:bg-white/10"><X size={20} /></Link>
-        </div>
-        {saveMessage && <p role="status" aria-live="polite" className="w-full text-xs text-slate-200">{saveMessage}</p>}
-        {conflictPanel}
-        {manualShareUrl && <div className="flex w-full min-w-0 flex-wrap items-center gap-2 rounded-lg border border-white/15 p-2">
-          <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs text-slate-300">
-            {t('moodboardCore.studio.shareManual')}
-            <input readOnly value={manualShareUrl} onFocus={e => e.currentTarget.select()} className="min-h-11 w-full min-w-0 rounded border border-white/20 bg-transparent px-2 text-sm text-white" />
-          </label>
-          <button type="button" onClick={onDismissShare} aria-label={t('moodboardCore.studio.shareDismiss')} className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/15"><X size={18}/></button>
-        </div>}
-      </header>
-      <div className="flex shrink-0 gap-2 border-b border-white/10 px-3 py-2 lg:hidden">
-        <button type="button" aria-pressed={sidebarOpen} onClick={() => setSidebarOpen(true)} className={cn('min-h-11 flex-1 rounded-lg border px-2 text-xs font-medium', sidebarOpen ? 'border-wg-orange text-white' : 'border-white/10 text-slate-300')}>{t('moodboardCore.layout.openTools')}</button>
-        <button type="button" aria-pressed={!sidebarOpen} onClick={() => setSidebarOpen(false)} className={cn('min-h-11 flex-1 rounded-lg border px-2 text-xs font-medium', !sidebarOpen ? 'border-wg-orange text-white' : 'border-white/10 text-slate-300')}>{t('moodboardCore.summary.title')}</button>
-      </div>
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <aside data-testid="studio-tools" className={cn('min-h-0 min-w-0 flex-col border-r border-white/10 bg-[#0c0c0e] w-full lg:w-[390px] xl:w-[440px] lg:shrink-0', sidebarOpen ? 'flex' : 'hidden')}>
-          <div className="hidden lg:flex shrink-0 items-center justify-between border-b border-white/10 px-3 py-1">
-            <span className="text-xs text-slate-300">{t('moodboardPage.studio.editMode')}</span>
-            <button type="button" onClick={() => setSidebarOpen(false)} aria-label={t('moodboardCore.layout.collapseTools')} className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10"><ChevronLeft size={18}/></button>
-          </div>
-          <div role="tablist" aria-label={t('moodboardCore.layout.openTools')} className="grid shrink-0 grid-cols-5 gap-1 border-b border-white/10 p-2">
-            {tabs.map((tab, index) => <button type="button" role="tab" id={'studio-tab-' + tab.id} key={tab.id} aria-selected={activeTab === tab.id} aria-controls="studio-tools-content" tabIndex={activeTab === tab.id ? 0 : -1}
-              onClick={() => chooseTab(tab.id)} onKeyDown={e => tabKeys(e,index)} className={cn('min-h-14 min-w-0 flex flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-2 text-[10px] leading-tight break-words focus-visible:outline focus-visible:outline-2 focus-visible:outline-wg-orange', activeTab === tab.id ? 'bg-wg-orange/10 text-wg-orange' : 'text-slate-300 hover:bg-white/5')}>
-              <tab.icon size={17} /><span className="max-w-full text-center">{tab.label}</span></button>)}
-          </div>
-          <div className="shrink-0 border-b border-white/10 px-3 py-2">
-            <MoodboardSelectionSummary onTabChange={chooseTab} activeTab={activeTab} compact />
-          </div>
-          <div ref={panelRef} id="studio-tools-content" role="tabpanel" aria-labelledby={'studio-tab-' + activeTab} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4">
-            {lizInsight && <p className="mb-4 rounded-lg border border-white/10 p-2 text-xs leading-relaxed text-slate-300"><strong className="mr-1 text-wg-orange">Liz:</strong>{lizInsight}</p>}
-            {children}
-          </div>
-        </aside>
-        <main data-testid="studio-preview" className={cn('min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#050506]', sidebarOpen ? 'hidden lg:flex' : 'flex')}>
-          <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 px-3 py-1">
-            <div className="flex min-w-0 items-center gap-2">
-              {!sidebarOpen && <button type="button" onClick={() => setSidebarOpen(true)} aria-label={t('moodboardCore.layout.openTools')} className="hidden h-11 w-11 items-center justify-center rounded-lg text-wg-orange hover:bg-white/10 lg:flex"><ChevronRight size={20}/></button>}
-              <span className="truncate text-xs font-medium text-slate-200">{t('moodboardCore.summary.title')}</span>
+    <div className="relative flex h-screen bg-[#08080a] text-slate-200 overflow-hidden font-inter">
+      {/* Sidebar de Ferramentas */}
+      <motion.aside
+        initial={false}
+        className={cn("absolute lg:relative h-full bg-[#0c0c0e] border-r border-white/5 flex-col z-40 overflow-hidden min-w-0 shrink-0", sidebarOpen ? "flex w-full max-w-[475px] lg:w-1/2 lg:max-w-none" : "hidden")}
+      >
+        <div className="px-5 py-2 border-b border-white/5 flex flex-col shrink-0">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <BrandStar className="w-5 h-5 text-wg-orange" alt="WG Almeida rating icon" />
+              <div className="flex flex-col">
+                <span className="font-light text-sm text-white leading-none">Moodboard <span className="text-wg-orange">Studio</span></span>
+                <span className="text-xs text-slate-400 mt-1">{t('moodboardPage.studio.subtitle')}</span>
+              </div>
             </div>
-            <div className="flex shrink-0 items-center gap-1">
-              <button type="button" onClick={onClear} aria-label={t('moodboardCore.layout.clearAria')} title={t('moodboardPage.studio.tooltips.clear')} className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10"><Trash2 size={18}/></button>
-              {typeof document !== 'undefined' && document.fullscreenEnabled && <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('moodboardCore.layout.fullscreenOff') : t('moodboardCore.layout.fullscreenOn')} aria-pressed={isFullscreen} className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-300 hover:bg-white/10"><Maximize2 size={18}/></button>}
-            </div>
+            <button type="button" aria-label={t('moodboardCore.layout.collapseTools')} title="Recolher painel" onClick={() => setSidebarOpen(false)} className="text-slate-600 hover:text-white transition-colors flex min-w-[44px] min-h-[44px] items-center justify-center -mt-1">
+              <ChevronLeft size={18} />
+            </button>
           </div>
-          <div id="main-canvas-container" className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">{canvas}</div>
-        </main>
-      </div>
+
+        </div>
+
+        {/* Tabs de Navegação da Sidebar */}
+        <div role="tablist" aria-label={t('moodboardCore.layout.openTools')} className="flex flex-wrap gap-1 border-b border-white/5 p-2 bg-black/20 shrink-0">
+          {tabs.map((tab, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={'studio-tab-' + tab.id}
+              key={tab.id}
+              ref={node => { tabRefs.current[tab.id] = node; }}
+              onClick={() => onTabChange(tab.id)}
+              onKeyDown={event => onTabKeyDown(event, index, tabs)}
+              aria-selected={activeTab === tab.id}
+              aria-controls="studio-tools-content"
+              tabIndex={activeTab === tab.id ? 0 : -1}
+              className={cn(
+                "min-w-[84px] flex-[1_1_84px] flex flex-col items-center gap-1.5 py-3 rounded-xl transition-all relative group",
+                activeTab === tab.id ? "text-wg-orange" : "text-slate-500 hover:text-slate-300"
+              )}
+            >
+              <tab.icon size={18} className={cn("transition-transform group-hover:scale-110", activeTab === tab.id ? "fill-current/10" : "")} />
+              <span className="max-w-full truncate text-xs font-normal">{tab.label}</span>
+              {activeTab === tab.id && (
+                <motion.div layoutId="activeTabGlow" className="absolute bottom-0 left-3 right-3 h-0.5 bg-wg-orange shadow-[0_0_10px_rgba(242,92,38,0.8)]" />
+              )}
+            </button>
+          ))}
+        </div>
+
+        {/* Conteúdo Dinâmico da Sidebar */}
+        <div id="studio-tools-content" role="tabpanel" aria-labelledby={'studio-tab-' + activeTab} className="flex-1 overflow-y-auto custom-scrollbar px-4 py-3 sm:px-5 bg-black/5">
+          {activeTab !== 'styles' && lizInsight && <div className="mb-3 flex min-w-0 items-center gap-2 text-xs leading-relaxed text-slate-300"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-wg-orange text-[10px] font-medium text-white">Liz</span><p role="status" className="min-w-0">{lizInsight}</p></div>}
+          {children}
+        </div>
+
+        {/* Footer Sidebar - Status */}
+        <div className="p-3 border-t border-white/5 bg-black/20 flex items-center justify-between text-[8px] font-bold uppercase tracking-widest text-slate-600 shrink-0">
+          <span className="flex items-center gap-1.5"><div className="w-1 h-1 rounded-full bg-wg-orange/30" /> Rascunho local</span>
+          <span>WG Almeida &copy; 2026</span>
+        </div>
+      </motion.aside>
+
+      {/* Main Studio Area */}
+      <main ref={mainRef} className="flex-1 min-w-0 relative flex flex-col bg-[#050506]">
+        {(saveMessage || (storageStatus && !['idle','saved'].includes(storageStatus))) && <p role="status" aria-live="polite" className="relative z-30 shrink-0 border-b border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-200">{storageStatus && !['idle','saved'].includes(storageStatus) ? 'Armazenamento local indisponível. Exporte o trabalho antes de fechar.' : saveMessage}</p>}
+
+        {shareOpen && <section aria-label="Compartilhar dossiê" className="relative z-30 shrink-0 max-h-[52vh] overflow-auto border-b border-white/10 bg-slate-950 p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-light text-white">Compartilhar dossiê</h2><button type="button" onClick={onCloseShare} aria-label="Fechar compartilhamento" className="min-h-[44px] min-w-[44px] flex items-center justify-center"><X size={16}/></button></div>
+          <div className="space-y-2">
+            <p className="text-xs text-slate-300">Qualquer pessoa com o link vê o dossiê, somente leitura. Não inclua dados pessoais ou fotos privadas.</p>
+            <button type="button" onClick={onPublicSnapshot} className="min-h-[44px] rounded-lg bg-wg-orange px-3 text-sm text-white">Gerar link de apresentação</button>
+          </div>
+          {shareLink&&<label className="block space-y-1 text-xs text-slate-300">Link público de referências<input aria-label="Link do moodboard" readOnly value={shareLink} onFocus={event=>event.target.select()} className="w-full min-h-[44px] rounded-lg bg-slate-900 border border-slate-700 px-3 text-xs text-white"/></label>}
+        </section>}
+
+        {/* Canvas de Edição - Área Central Otimizada */}
+        <div className="flex-1 relative overflow-hidden flex flex-col items-center p-0 lg:p-2">
+           {/* Grid Background Decorativo */}
+           <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, #fff 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
+
+           {/* O Studio real renderiza o canvas aqui - Agora alinhado ao topo */}
+           <div id="studio-canvas-root" className="w-full h-full max-w-[1400px] relative z-10 shadow-[0_20px_60px_rgba(0,0,0,0.4)] rounded-[16px]">
+              <div id="main-canvas-container" className="w-full h-full">{renderCanvas?.({ sidebarOpen, onOpenSidebar: () => setSidebarOpen(true) })}</div>
+           </div>
+
+           {/* Toolbar Flutuante Inferior */}
+           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1.5 bg-slate-950/95 rounded-xl border border-white/10 shadow-lg z-20 lg:z-40">
+              <button type="button" onClick={onClear} aria-label={t('moodboardCore.layout.clearAria')} className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white" title={t('moodboardPage.studio.tooltips.clear')}><Trash2 size={20}/></button>
+              <div className="w-[1px] h-8 bg-white/10 mx-2" />
+              {onToggleTheme && <DayNightToggle theme={theme} onToggle={onToggleTheme} className="mr-1 border-0 bg-transparent" />}
+              <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? t('moodboardCore.layout.fullscreenOff') : t('moodboardCore.layout.fullscreenOn')} aria-pressed={isFullscreen} className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-wg-orange/10 text-wg-orange rounded-lg border border-wg-orange/20" title={t('moodboardPage.studio.tooltips.fullscreen')}><Maximize2 size={20}/></button>
+           </div>
+        </div>
+      </main>
     </div>
   );
 };
+
 export default MoodboardStudioLayout;
