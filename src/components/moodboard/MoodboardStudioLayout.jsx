@@ -9,14 +9,16 @@ import {
   LayoutGrid,
   Database,
   X,
-  Hammer
+  Hammer,
+  Link2,
+  MessageCircle
 } from 'lucide-react';
 import BrandStar from '@/components/BrandStar';
 import DayNightToggle from '@/components/moodboard/DayNightToggle';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
-const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, activeTab, onTabChange, saveMessage, storageStatus, shareLink, shareOpen, onPublicSnapshot, onCloseShare, onClear, lizInsight }) => {
+const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, activeTab, onTabChange, saveMessage, storageStatus, shareOpen, onShareCopy, onShareWhatsApp, onCloseShare, onClear, lizInsight }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { t } = useTranslation();
@@ -143,13 +145,12 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
       <main ref={mainRef} className="flex-1 min-w-0 relative flex flex-col bg-[#050506]">
         {(saveMessage || (storageStatus && !['idle','saved'].includes(storageStatus))) && <p role="status" aria-live="polite" className="relative z-30 shrink-0 border-b border-white/10 bg-slate-950 px-3 py-2 text-xs text-slate-200">{storageStatus && !['idle','saved'].includes(storageStatus) ? 'Armazenamento local indisponível. Exporte o trabalho antes de fechar.' : saveMessage}</p>}
 
-        {shareOpen && <section aria-label="Compartilhar dossiê" className="relative z-30 shrink-0 max-h-[52vh] overflow-auto border-b border-white/10 bg-slate-950 p-3 space-y-2">
-          <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-light text-white">Compartilhar dossiê</h2><button type="button" onClick={onCloseShare} aria-label="Fechar compartilhamento" className="min-h-[44px] min-w-[44px] flex items-center justify-center"><X size={16}/></button></div>
-          <div className="space-y-2">
-            <p className="text-xs text-slate-300">Qualquer pessoa com o link vê o dossiê, somente leitura. Não inclua dados pessoais ou fotos privadas.</p>
-            <button type="button" onClick={onPublicSnapshot} className="min-h-[44px] rounded-lg bg-wg-orange px-3 text-sm text-white">Gerar link de apresentação</button>
+        {shareOpen && <section aria-label="Compartilhar moodboard" className="relative z-30 shrink-0 border-b border-white/10 bg-slate-950 p-3 space-y-2">
+          <div className="flex items-center justify-between gap-2"><h2 className="text-sm font-light text-white">Compartilhar moodboard</h2><button type="button" onClick={onCloseShare} aria-label="Fechar compartilhamento" className="min-h-[44px] min-w-[44px] flex items-center justify-center"><X size={16}/></button></div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={onShareCopy} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-wg-orange px-3 text-sm text-white"><Link2 size={16} aria-hidden="true"/>Copiar link</button>
+            <button type="button" onClick={onShareWhatsApp} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/20 px-3 text-sm text-white"><MessageCircle size={16} aria-hidden="true"/>WhatsApp</button>
           </div>
-          {shareLink&&<label className="block space-y-1 text-xs text-slate-300">Link público de referências<input aria-label="Link do moodboard" readOnly value={shareLink} onFocus={event=>event.target.select()} className="w-full min-h-[44px] rounded-lg bg-slate-900 border border-slate-700 px-3 text-xs text-white"/></label>}
         </section>}
 
         {/* Canvas de Edição - Área Central Otimizada */}

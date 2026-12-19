@@ -28,7 +28,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
     { text: "Analisando harmonia cromática...", icon: Palette },
     { text: "Organizando referências selecionadas...", icon: Database },
     { text: "Organizando informações do projeto...", icon: ShieldCheck },
-    { text: "Gerando Link Único do Dossiê...", icon: FileText }
+    { text: "Gerando o link do seu Moodboard...", icon: FileText }
   ];
 
   useEffect(() => {
@@ -69,14 +69,14 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
       name: formData.name,
       email: formData.email,
       phone: formData.whatsapp,
-      subject: `Dossiê Moodboard Studio: ${formData.name}`,
+      subject: `Moodboard Studio: ${formData.name}`,
       message: prefix + (shareUrl || 'indisponivel'),
       context: 'moodboard-studio-v2',
       turnstileToken: turnstileToken || undefined,
       metadata: { projectName: projectLabel, styles: stylesStr }
     };
 
-    if (payload.message.length > 1800) { setLoading(false); setSubmitError('O dossiê excede o limite de envio. Reduza as referências ou utilize o compartilhamento manual.'); return; }
+    if (payload.message.length > 1800) { setLoading(false); setSubmitError('O moodboard excede o limite de envio. Reduza as referências ou use o botão Compartilhar.'); return; }
     try {
       // Envia para o pipeline de integração (Supabase / Email / Liz)
       const response = await fetch('/api/contact', {
@@ -87,7 +87,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
 
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.ok !== true || !['saved', 'duplicate'].includes(result.outcome) || typeof result.requestId !== 'string' || !result.requestId) {
-        throw new Error('Não foi possível confirmar o registro do dossiê.');
+        throw new Error('Não foi possível confirmar o registro do moodboard.');
       }
 
       setStep('generating');
@@ -101,8 +101,8 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
 
   const handleWhatsAppDelivery = () => {
     const shareUrl = buildShareUrl();
-    if (!shareUrl) { setSubmitError('Link do dossiê indisponível.'); return; }
-    const message = encodeURIComponent(`Olá Liz! Acabei de finalizar meu Dossiê no Moodboard Studio. \n\n📌 Projeto: ${projectName}\n🔗 Acessar meu Dossiê: ${shareUrl}\n\nMeu nome é ${formData.name}, gostaria de validar a viabilidade técnica deste projeto.`);
+    if (!shareUrl) { setSubmitError('Link do moodboard indisponível.'); return; }
+    const message = encodeURIComponent(`Olá! Acabei de finalizar meu Moodboard no Moodboard Studio.\n\nProjeto: ${projectName}\nMeu Moodboard: ${shareUrl}\n\nMeu nome é ${formData.name}, gostaria de validar a viabilidade técnica deste projeto.`);
     window.open(`${COMPANY.whatsapp}?text=${message}`, '_blank', 'noopener,noreferrer');
     onClose();
   };
@@ -136,13 +136,13 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
                   <div className="w-12 h-12 bg-gradient-to-tr from-wg-orange to-[#ff7a38] rounded-2xl flex items-center justify-center text-white shadow-lg shadow-wg-orange/20">
                     <FileText size={24} />
                   </div>
-                  <button type="button" aria-label="Fechar formulário do dossiê" onClick={onClose} className="p-2 hover:bg-white/5 rounded-full transition-colors text-slate-500"><X size={20}/></button>
+                  <button type="button" aria-label="Fechar formulário do moodboard" onClick={onClose} className="p-2 hover:bg-white/5 rounded-full transition-colors text-slate-500"><X size={20}/></button>
                 </div>
                 
                 <div>
                   <h2 className="text-[1.45rem] sm:text-3xl whitespace-nowrap font-light text-white mb-1 tracking-tight font-playfair italic">Sua visão tomou forma.</h2>
                   <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
-                    Confirme seus dados para receber o dossiê do projeto <b>{projectName}</b> e pedir a validação técnica.
+                    Confirme seus dados para receber o moodboard do projeto <b>{projectName}</b> e pedir a validação técnica.
                   </p>
                 </div>
 
@@ -246,7 +246,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
                  <div className="space-y-3">
                     <h3 className="text-3xl font-medium text-white italic font-playfair">Solicitação registrada!</h3>
                     <p className="text-sm text-slate-400 max-w-xs mx-auto leading-relaxed">
-                      Olá <b>{formData.name}</b>, recebemos sua solicitação. Você pode compartilhar o link do seu dossiê com nossa equipe pelo <b>WhatsApp</b>.
+                      Olá <b>{formData.name}</b>, recebemos sua solicitação. Você pode compartilhar o link do seu moodboard com nossa equipe pelo <b>WhatsApp</b>.
                     </p>
                  </div>
                  

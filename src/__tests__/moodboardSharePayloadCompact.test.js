@@ -24,3 +24,16 @@ describe('payload de compartilhamento compacto', () => {
     expect(parseRawSharePayload(legacy).p).toBe('Antigo');
   });
 });
+
+describe('ofertas da WG Store vao so pelo id', () => {
+  const ids = Array.from({ length: 12 }, (_, i) => '0e8a1c3b-5d2f-4a6e-9b7c-' + String(100000000000 + i));
+  it('12 ofertas viram um link curto e voltam identicas', () => {
+    const payload = encodeSharePayload({ p: 'Casa da Serra', n: 'Marina', c: [], s: [], o: ids, i: [] });
+    expect(payload.length).toBeLessThan(500);
+    expect(decodeSharePayload(payload).o).toEqual(ids);
+  });
+  it('descarta ids invalidos e limita a 12', () => {
+    const payload = encodeSharePayload({ p: 'x', c: [], s: [], o: [...ids, 'nao-e-uuid', ...ids], i: [] });
+    expect(decodeSharePayload(payload).o).toHaveLength(12);
+  });
+});
