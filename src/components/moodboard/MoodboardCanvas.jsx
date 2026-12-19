@@ -21,7 +21,7 @@ import { Link } from 'react-router-dom';
 import { getStyleImageUrl } from '@/data/styleImageManifest';
 import { MATERIAL_DATA } from '@/lib/moodboard-constants';
 import MoodboardContext from '@/contexts/MoodboardContext';
-import { assetSection } from '@/services/moodboardCatalog';
+import { assetSection, isPresentable } from '@/services/moodboardCatalog';
 
 const STYLE_FALLBACK_IMAGE = '/images/banners/MARCENARIA.webp';
 
@@ -248,6 +248,10 @@ const MoodboardCanvas = ({
 
                     {assetSection(img) !== 'assets' && (
                       <span className="absolute top-2 left-2 px-1.5 py-0.5 bg-black/80 rounded text-[7px] text-white z-10">WG Store</span>
+                    )}
+
+                    {!isPresentable(img) && (
+                      <span className="absolute bottom-2 left-2 px-1.5 py-0.5 bg-amber-500/90 rounded text-[8px] font-semibold text-black z-10">Memorial técnico</span>
                     )}
 
                     {studioMode && onRemoveImage && (
