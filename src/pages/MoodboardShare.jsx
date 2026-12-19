@@ -4,7 +4,7 @@ import { Download, ShieldCheck, Sparkles, ArrowRight, ChevronDown } from 'lucide
 import BrandStar from '@/components/BrandStar';
 import Seo from '@/components/SEO';
 import { styleCatalog } from '@/utils/styleCatalog';
-import { decodeSharePayload } from '@/utils/moodboardSharePayload';
+import { decodeSharePayload, parseRawSharePayload } from '@/utils/moodboardSharePayload';
 import { OBRA_CATEGORIES } from '@/services/moodboardCatalog';
 import { MATERIAL_DATA } from '@/lib/moodboard-constants';
 import useDayNight from '@/hooks/useDayNight';
@@ -50,7 +50,7 @@ const MoodboardShare = () => {
       let rawCount = decoded.i.length;
       let materials = [];
       try {
-        const raw = JSON.parse(decodeURIComponent(atob(encodedData)));
+        const raw = parseRawSharePayload(encodedData) || {};
         rawCount = Array.isArray(raw.i) ? raw.i.length : rawCount;
         materials = (Array.isArray(raw.m) ? raw.m : []).filter(id => typeof id === 'string' && MATERIAL_DATA[id]).slice(0, 30);
       } catch { /* usa so o conteudo validado */ }

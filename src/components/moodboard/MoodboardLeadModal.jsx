@@ -6,6 +6,8 @@ import { useMoodboard } from '@/contexts/MoodboardContext';
 import BrandStar from '@/components/BrandStar';
 import { COMPANY } from '@/data/companyPublic';
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from '@/components/TurnstileWidget';
+import WhatsAppField from '@/components/moodboard/WhatsAppField';
+import { isValidPhoneNumber } from 'react-phone-number-input';
 
 
 
@@ -54,21 +56,24 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
       return;
     }
 
-    const shareUrl = buildShareUrl();
-    if (!shareUrl) { setSubmitError('Não foi possível gerar um link completo do dossiê. Reduza o tamanho das referências.'); return; }
+    if (!formData.whatsapp || !isValidPhoneNumber(formData.whatsapp)) { setSubmitError('Informe um WhatsApp válido com DDI e DDD.'); return; }
+    const projectLabel = String(projectName || '').slice(0, 120);
     setLoading(true);
     const moodboardData = getMoodboardData();
-    const stylesStr = moodboardData.styles.map(s => s.name).join(', ');
-    
+    const stylesStr = moodboardData.styles.map(s => s.name).join(', ').slice(0, 300);
+    // A API guarda so a mensagem (max 1800): o link e reduzido ate caber no que sobra.
+    const prefix = 'Projeto: ' + projectLabel + ' | Estilos: ' + stylesStr + ' | Link: ';
+    const shareUrl = buildShareUrl({ maxLength: 1800 - prefix.length - 2 }) || '';
+
     const payload = {
       name: formData.name,
       email: formData.email,
       phone: formData.whatsapp,
       subject: `Dossiê Moodboard Studio: ${formData.name}`,
-      message: `Projeto: ${projectName} | Estilos: ${stylesStr} | Link: ${shareUrl}`,
+      message: prefix + (shareUrl || 'indisponivel'),
       context: 'moodboard-studio-v2',
       turnstileToken: turnstileToken || undefined,
-      metadata: { projectName, shareUrl, styles: stylesStr }
+      metadata: { projectName: projectLabel, styles: stylesStr }
     };
 
     if (payload.message.length > 1800) { setLoading(false); setSubmitError('O dossiê excede o limite de envio. Reduza as referências ou utilize o compartilhamento manual.'); return; }
@@ -117,15 +122,15 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
       <motion.div
         initial={{ scale: 0.9, opacity: 0, y: 20 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        className="relative w-full max-w-lg bg-slate-900 border border-white/10 rounded-[40px] shadow-2xl overflow-hidden"
+        className="relative w-full max-w-lg max-h-[96dvh] overflow-y-auto bg-slate-900 border border-white/10 rounded-3xl shadow-2xl"
       >
-        <div className="p-10 relative z-10">
+        <div className="p-4 sm:p-8 relative z-10">
           <AnimatePresence mode="wait">
             {step === 'form' && (
               <motion.div 
                 key="form"
                 initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}
-                className="space-y-6"
+                className="space-y-3 sm:space-y-5"
               >
                 <div className="flex justify-between items-start">
                   <div className="w-12 h-12 bg-gradient-to-tr from-wg-orange to-[#ff7a38] rounded-2xl flex items-center justify-center text-white shadow-lg shadow-wg-orange/20">
@@ -135,47 +140,37 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
                 </div>
                 
                 <div>
-                  <h2 className="text-3xl font-light text-white mb-2 tracking-tight font-playfair italic">Sua visão tomou forma.</h2>
-                  <p className="text-slate-400 text-sm leading-relaxed">
-                    Para enviar o <b>Dossiê de Especificação</b> do projeto <b>{projectName}</b>, confirme seus dados de contato abaixo.
+                  <h2 className="text-[1.45rem] sm:text-3xl whitespace-nowrap font-light text-white mb-1 tracking-tight font-playfair italic">Sua visão tomou forma.</h2>
+                  <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
+                    Confirme seus dados para receber o dossiê do projeto <b>{projectName}</b> e pedir a validação técnica.
                   </p>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-4 pt-4">
+                <form onSubmit={handleSubmit} className="space-y-3 pt-1">
                    <div className="relative">
                       <input 
                         required
                         type="text"
                         aria-label="Seu nome completo"
                         placeholder="Seu nome completo"
-                        className="w-full bg-slate-950/50 border border-slate-800/80 rounded-2xl py-4 px-5 text-sm text-white focus:border-wg-orange focus:ring-4 focus:ring-wg-orange/10 outline-none transition-all"
+                        className="w-full bg-slate-950/50 border border-slate-800/80 rounded-2xl py-3 px-4 text-base text-white focus:border-wg-orange focus:ring-4 focus:ring-wg-orange/10 outline-none transition-all"
                         value={formData.name}
                         onChange={e => setFormData({...formData, name: e.target.value})}
                       />
                    </div>
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                   <div className="grid grid-cols-1 gap-3">
                       <div className="relative">
                         <input 
                           required
                           type="email"
                           aria-label="Seu melhor e-mail"
                           placeholder="Seu melhor e-mail"
-                          className="w-full bg-slate-950/50 border border-slate-800/80 rounded-2xl py-4 px-5 text-sm text-white focus:border-wg-orange focus:ring-4 focus:ring-wg-orange/10 outline-none transition-all"
+                          className="w-full bg-slate-950/50 border border-slate-800/80 rounded-2xl py-3 px-4 text-base text-white focus:border-wg-orange focus:ring-4 focus:ring-wg-orange/10 outline-none transition-all"
                           value={formData.email}
                           onChange={e => setFormData({...formData, email: e.target.value})}
                         />
                       </div>
-                      <div className="relative">
-                        <input 
-                          required
-                          type="tel"
-                          aria-label="WhatsApp com DDD"
-                          placeholder="WhatsApp com DDD"
-                          className="w-full bg-slate-950/50 border border-slate-800/80 rounded-2xl py-4 px-5 text-sm text-white focus:border-wg-orange focus:ring-4 focus:ring-wg-orange/10 outline-none transition-all"
-                          value={formData.whatsapp}
-                          onChange={e => setFormData({...formData, whatsapp: e.target.value})}
-                        />
-                      </div>
+                      <WhatsAppField id="modal-whatsapp" value={formData.whatsapp} onChange={whatsapp => setFormData(d => ({ ...d, whatsapp }))} inputClassName="w-full bg-slate-950/50 border border-slate-800/80 rounded-2xl py-3 px-4 text-base text-white outline-none" />
                    </div>
 
                    <div className="flex justify-center py-1">
@@ -193,9 +188,9 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
                      </p>
                    )}
 
-                   <Button type="submit" disabled={loading} className="w-full h-16 bg-wg-orange hover:bg-[#de5423] rounded-2xl text-white font-bold text-lg shadow-xl shadow-wg-orange/20 group border-none mt-4 transition-all hover:scale-[1.02]">
+                   <Button type="submit" disabled={loading} className="w-full h-12 bg-wg-orange hover:bg-[#de5423] rounded-2xl text-white font-bold text-base shadow-xl shadow-wg-orange/20 group border-none mt-4 transition-all hover:scale-[1.02]">
                       {loading ? <Loader2 className="animate-spin" /> : (
-                        <span className="flex items-center gap-2">Receber Dossiê Gratuito <Send size={20} className="group-hover:translate-x-1 transition-transform" /></span>
+                        <span className="flex items-center gap-2">Receber Meu Moodboard <Send size={20} className="group-hover:translate-x-1 transition-transform" /></span>
                       )}
                    </Button>
                    <p className="text-[9px] text-slate-600 text-center uppercase tracking-widest font-bold">Respeitamos sua privacidade. Seus dados estão seguros.</p>

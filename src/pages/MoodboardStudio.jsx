@@ -52,6 +52,7 @@ const StudioContent = () => {
     clearMoodboard,
     saveMoodboard,
     buildShareUrl,
+    shareExcludedCount,
     isAutoComposing,
     storageStatus,
     undo, redo
@@ -98,11 +99,11 @@ const StudioContent = () => {
   const handleShare = () => { setShareLink('');setShareOpen(true); };
   const handlePublicSnapshot = async () => {
     const shareUrl = buildShareUrl();
-    if (!shareUrl || shareUrl.endsWith('/moodboard/share')) { setSaveMessage('Não foi possível gerar o link público: há fotos locais, peças pessoais ou referências extensas. Exporte PNG/PDF e envie apenas a quem autorizar.'); return; }
+    if (!shareUrl || shareUrl.endsWith('/moodboard/share')) { setSaveMessage('Não foi possível gerar o link público. Exporte PNG ou PDF.'); return; }
     setShareLink(shareUrl);
     try {
       await navigator.clipboard.writeText(shareUrl);
-      setSaveMessage('Link do moodboard copiado.');
+      setSaveMessage(shareExcludedCount>0 ? 'Link copiado. '+shareExcludedCount+' foto(s) própria(s) ficam fora do link público.' : 'Link do moodboard copiado.');
     } catch {
       setSaveMessage('Link gerado. Copie pelo campo de compartilhamento abaixo.');
     }
@@ -289,7 +290,7 @@ const StudioContent = () => {
         
         projectName={projectName}
         onClose={() => { pendingAction.current = null; setGateOpen(false); }}
-        onDone={() => { setGateOpen(false); const run = pendingAction.current; pendingAction.current = null; if (run) run(); }}
+        onDone={() => { setGateOpen(false); pendingAction.current = null; setSaveMessage('Cadastro concluído. Agora é só tocar na ação desejada.'); }}
       />
       <MoodboardLeadModal
         isOpen={isLeadModalOpen}

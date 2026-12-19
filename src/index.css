@@ -1244,3 +1244,11 @@ html.wg-day [data-day-overlay] { display: none; }
 html.wg-day img[class*="opacity-"] { opacity: 1 !important; }
 /* Modo dia: texto sobre foto segue branco, com sombra para ler em qualquer imagem */
 html.wg-day [data-photo-text] { filter: invert(1) hue-rotate(180deg); text-shadow: 0 1px 3px rgb(0 0 0 / .85), 0 0 12px rgb(0 0 0 / .5); }
+
+/* iOS/Android dao zoom ao focar campos com fonte menor que 16px e nao voltam ao normal. */
+@media (max-width: 1023px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  select,
+  textarea { font-size: 16px; }
+  html { touch-action: manipulation; }
+}
