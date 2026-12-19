@@ -9,7 +9,7 @@ for (const file of ['.env', '.env.local', '.env.production', '.env.production.lo
   const full = path.resolve(process.cwd(), file)
   if (!fs.existsSync(full)) continue
   for (const line of fs.readFileSync(full, 'utf8').split(/\r?\n/)) {
-    const m = line.match(new RegExp('^\\s*' + NAME + '\\s*=\\s*(.*)$'))
+    const m = line.match(new RegExp('^\\s*(?:export\\s+)?' + NAME + '\\s*=\\s*(.*)$'))
     if (m) values.set(file, m[1].trim().replace(/^["']|["']$/g, ''))
   }
 }

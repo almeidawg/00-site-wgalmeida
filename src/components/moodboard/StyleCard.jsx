@@ -78,7 +78,7 @@ const StyleCard = ({
       {/* Favorite button */}
       <button
         type="button"
-        aria-label={`${isFavorite ? 'Remover' : 'Adicionar'} ${name} dos favoritos`}
+        aria-label={isFavorite ? `Remover ${name} dos favoritos` : `Adicionar ${name} aos favoritos`}
         aria-pressed={isFavorite}
         title={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
         onClick={(e) => {
