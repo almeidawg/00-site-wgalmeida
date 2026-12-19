@@ -136,7 +136,7 @@ describe('Moodboard functional audit fixes', () => {
   });
   it('persists favorite preferences when styles remount', () => {
     const {unmount}=render(<StyleGrid selectedStyles={[]} onStylesChange={vi.fn()}/>);
-    fireEvent.click(screen.getByRole('button',{name:'Adicionar Boho dos favoritos'}));
+    fireEvent.click(screen.getByRole('button',{name:'Adicionar Boho aos favoritos'}));
     unmount();
     render(<StyleGrid selectedStyles={[]} onStylesChange={vi.fn()}/>);
     expect(screen.getByRole('button',{name:'Remover Boho dos favoritos'})).toHaveAttribute('aria-pressed','true');
