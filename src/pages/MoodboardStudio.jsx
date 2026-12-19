@@ -16,7 +16,7 @@ import { createMoodboardConnectApi } from '@/services/moodboardConnectApi';
 import { MAX_DRAFT_FILE } from '@/utils/moodboardSharePayload';
 import { styleCatalog } from '@/utils/styleCatalog';
 import { MATERIAL_DATA } from '@/lib/moodboard-constants';
-import { ArrowRight, Layers, Loader2, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShieldCheck } from 'lucide-react';
 
 const StudioContent = () => {
   const [activeTab, setActiveTab] = useState('styles');
@@ -26,7 +26,7 @@ const StudioContent = () => {
   const [shareOpen,setShareOpen] = useState(false);
   const [shareMode,setShareMode] = useState('');
   const draftFileInput=useRef(null);
-  const [composeMessage, setComposeMessage] = useState('');
+
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
 
   const {
@@ -44,7 +44,6 @@ const StudioContent = () => {
     buildShareUrl,
     exportDraftFile,
     importDraftFile,
-    autoComposeMoodboard,
     isAutoComposing,
     storageStatus,
     undo, redo
@@ -130,17 +129,6 @@ const StudioContent = () => {
     }
   };
 
-  const handleAutoCompose = async () => {
-    if (styles.length === 0) {
-      alert('Selecione ao menos um estilo para que eu possa compor o projeto.');
-      return;
-    }
-    const styleEntry = styles[0];
-    const result = await autoComposeMoodboard(styleEntry);
-    const message = result.status === 'ready' ? `${result.added} referências do catálogo selecionadas para a composição.` : result.status === 'unconfigured' ? 'O catálogo WG Store ainda não está habilitado. Continue a composição manualmente.' : result.status === 'changed' ? 'A composição mudou durante a consulta. Tente novamente.' : result.status === 'busy' ? 'Já existe uma consulta em andamento.' : result.status === 'empty' ? 'Nenhuma nova oferta compatível ou espaço disponível. Continue a composição manualmente.' : 'Não foi possível consultar o catálogo. A composição anterior foi preservada.';
-    setComposeMessage(message);
-  };
-
   useEffect(() => {
     if (isAutoComposing) return; // Não sobrepõe a mensagem de composição
 
@@ -205,7 +193,6 @@ const StudioContent = () => {
         lizInsight={lizInsight}
       >
          <div className="space-y-8">
-            {composeMessage && <p role="status" className="rounded-xl border border-white/10 p-3 text-xs text-slate-300">{composeMessage}</p>}
             {activeTab === 'styles' && (
               <div className="space-y-6">
                 <StyleGrid
@@ -213,27 +200,6 @@ const StudioContent = () => {
                   selectedStyles={styles}
                   onStylesChange={updateStyles}
                 />
-
-                {styles.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleAutoCompose}
-                    disabled={isAutoComposing}
-                    className="w-full py-4 bg-wg-orange/10 hover:bg-wg-orange/20 border border-wg-orange/30 rounded-2xl text-wg-orange text-sm font-normal transition-all flex items-center justify-center gap-2 group shadow-[0_0_20px_rgba(242,92,38,0.1)]"
-                  >
-                    {isAutoComposing ? (
-                      <>
-                        <Loader2 size={14} className="animate-spin" />
-                        Compondo dossiê...
-                      </>
-                    ) : (
-                      <>
-                        <Layers size={14} className="group-hover:rotate-12 transition-transform" />
-                        Compor dossiê técnico
-                      </>
-                    )}
-                  </button>
-                )}
               </div>
             )}
 

@@ -141,21 +141,6 @@ describe('Moodboard functional audit fixes', () => {
     render(<StyleGrid selectedStyles={[]} onStylesChange={vi.fn()}/>);
     expect(screen.getByRole('button',{name:'Remover Boho dos favoritos'})).toHaveAttribute('aria-pressed','true');
   });
-  it('links to official paint references without transmitting or changing selected colors', () => {
-    const change=vi.fn();
-    render(<ColorPicker selectedColors={['#AABBCC']} onColorsChange={change}/>);
-    const suvinil=screen.getByRole('link',{name:/Suvinil/});
-    const coral=screen.getByRole('link',{name:/Coral/});
-    expect(suvinil).toHaveAttribute('href','https://www.suvinil.com.br/paleta-de-cores');
-    expect(coral).toHaveAttribute('href','https://www.coral.com.br/pt/paletas-de-cor');
-    for(const link of [suvinil,coral]){
-      expect(link).toHaveAttribute('target','_blank');
-      expect(link).toHaveAttribute('rel','noopener noreferrer');
-      expect(new URL(link.href).search).toBe('');
-    }
-    expect(screen.getByText(/Catálogos ainda não sincronizados/)).toBeInTheDocument();
-    expect(change).not.toHaveBeenCalled();
-  });
   it('rejects invalid hex and normalizes valid manual colors', () => {
     const change=vi.fn();
     render(<ColorPicker selectedColors={[]} onColorsChange={change}/>);

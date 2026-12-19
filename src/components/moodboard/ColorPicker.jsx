@@ -104,14 +104,6 @@ const ColorPicker = ({
         <AnimatePresence>{showUrlInput && <motion.div className="flex gap-2"><input type="text" aria-label="Link da imagem para identificar cores" placeholder="Cole o link da imagem..." value={urlInput} onChange={e=>setUrlInput(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-950 px-3 text-xs"/><button type="button" onClick={handleUrlSubmit} className="min-h-[44px] rounded-lg bg-wg-orange px-3 text-xs text-white">OK</button></motion.div>}</AnimatePresence>
         {extractorImage && <ColorEyedropper imageUrl={extractorImage} onColorPick={handleColorSelect} onClose={()=>setExtractorImage(null)}/>}
       </section>
-
-      <section className="rounded-xl border border-slate-800/50 bg-slate-950/30 p-3 space-y-2" aria-label="Referências oficiais de tinta">
-        <p className="text-xs text-slate-400">Catálogos ainda não sincronizados com o WG Store. Consulte as paletas oficiais dos fabricantes:</p>
-        <div className="flex flex-wrap gap-2">
-          <a href="https://www.suvinil.com.br/paleta-de-cores" target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center rounded-lg border border-slate-800 px-3 text-xs text-slate-300 hover:text-white">Paleta Suvinil</a>
-          <a href="https://www.coral.com.br/pt/paletas-de-cor" target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center rounded-lg border border-slate-800 px-3 text-xs text-slate-300 hover:text-white">Paleta Coral</a>
-        </div>
-      </section>
     </div>
   );
 };
