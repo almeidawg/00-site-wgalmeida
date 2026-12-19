@@ -152,7 +152,7 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
             <button type="button" onClick={onShareCopy} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-wg-orange px-3 text-sm text-white"><Link2 size={16} aria-hidden="true"/>Copiar link</button>
             <button type="button" onClick={onShareWhatsApp} className="flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-white/20 px-3 text-sm text-white"><MessageCircle size={16} aria-hidden="true"/>WhatsApp</button>
           </div>
-          {showObraCloud && <a href={PRODUCT_URLS.obracloud + "/landing?utm_source=moodboard&utm_medium=painel_compartilhar&utm_campaign=arquiteto"} target="_blank" rel="noopener noreferrer" className="flex min-h-[48px] items-center justify-center rounded-xl border border-white/10 px-3 text-center text-xs text-slate-300 hover:text-white">Gerencie a obra deste cliente no ObraCloud</a>}
+          {showObraCloud && <a href={PRODUCT_URLS.obracloud + "/landing?ref=oc_gbCrSN_rQyYfE0r9BAdMDTcnKj0KB-cu&utm_source=moodboard&utm_medium=painel_compartilhar&utm_campaign=arquiteto"} target="_blank" rel="noopener noreferrer" className="flex min-h-[48px] items-center justify-center rounded-xl border border-white/10 px-3 text-center text-xs text-slate-300 hover:text-white">Gerencie a obra deste cliente no ObraCloud</a>}
         </section>}
 
         {/* Canvas de Edição - Área Central Otimizada */}
