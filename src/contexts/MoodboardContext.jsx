@@ -55,15 +55,17 @@ const normalizeMoodboardForStorage = (data) => ({
   styles: (data.styles || []).map(stripStyleForStorage),
 });
 
-export const persistMoodboardData = (data, storage) => {
+export const persistMoodboardData = (data, storage, expectedRaw) => {
   try {
     const target = storage ?? globalThis.localStorage;
+    // Outra aba gravou depois da ultima leitura desta: nao sobrescrever o trabalho dela.
+    if (expectedRaw !== undefined && target.getItem(STORAGE_KEY) !== expectedRaw) return {ok:false, reason:'conflict'};
     const storageData = normalizeMoodboardForStorage(data);
     storageData.customImages = (data.customImages || []).map(({price, priceMinor, offerUrl, ...image}) => image);
     const payload = JSON.stringify(storageData);
     target.setItem(STORAGE_KEY, payload);
     if (target.getItem(STORAGE_KEY) !== payload) return {ok:false, reason:'unverified'};
-    return {ok:true, updatedAt:data.updatedAt};
+    return {ok:true, updatedAt:data.updatedAt, ...(expectedRaw !== undefined ? {serialized:payload} : {})};
   } catch (error) {
     // Never overwrite the last good draft with a stripped or empty draft on quota failure.
     return {ok:false, reason:isQuotaExceededError(error) ? 'quota' : 'unavailable'};
@@ -73,11 +75,24 @@ export const persistMoodboardData = (data, storage) => {
 const emptyBoard = () => ({ colors:[], styles:[], customImages:[], selectedMaterials:[], projectName:'Meu Novo Refúgio' });
 const HISTORY_LIMIT = 20;
 const sameBoard = (a,b) => a === b || (a.projectName === b.projectName && ['colors','styles','customImages','selectedMaterials'].every(key => a[key].length === b[key].length && a[key].every((value,index)=>value===b[key][index])));
+function boardFromRaw(saved) {
+  const present = emptyBoard();
+  const data = JSON.parse(saved);
+  return {
+    colors: Array.isArray(data.colors) ? data.colors.slice(0,10) : [],
+    styles: Array.isArray(data.styles) ? data.styles.slice(0,3) : [],
+    customImages: Array.isArray(data.customImages) ? data.customImages.filter(Boolean).map(({price,priceMinor,offerUrl,...image})=>image).slice(0,MAX_MOODBOARD_IMAGES) : [],
+    selectedMaterials: Array.isArray(data.selectedMaterials) ? data.selectedMaterials : [],
+    projectName: typeof data.projectName === 'string' && data.projectName.trim() ? data.projectName.slice(0,120) : present.projectName,
+  };
+}
 function initializeBoard() {
   let present = emptyBoard();
   let initialStatus = 'idle';
+  let initialRaw = null;
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
+    initialRaw = saved;
     if (saved) {
       const data = JSON.parse(saved);
       present = {
@@ -90,7 +105,7 @@ function initializeBoard() {
       initialStatus = 'saved';
     }
   } catch { initialStatus = 'unavailable'; }
-  return {present,past:[],future:[],initialStatus};
+  return {present,past:[],future:[],initialStatus,initialRaw};
 }
 
 export function moodboardHistoryReducer(history, action) {
@@ -103,6 +118,7 @@ export function moodboardHistoryReducer(history, action) {
     if (!future.length) return history;
     return {...history,present:future[0],past:[...past,present].slice(-HISTORY_LIMIT),future:future.slice(1)};
   }
+  if (action.type === 'replace') return {...history,present:action.board,past:[],future:[]};
   if (action.type !== 'edit') return history;
   const next = action.apply(present);
   if (sameBoard(present,next)) return history;
@@ -115,6 +131,7 @@ export const MoodboardProvider = ({ children }) => {
   const [isModified, setIsModified] = useState(false);
   const [isAutoComposing, setIsAutoComposing] = useState(false);
   const [storageStatus, setStorageStatus] = useState(history.initialStatus);
+  const persistedRaw = useRef(history.initialRaw);
   const currentBoard = useRef(history.present);
   currentBoard.current = history.present;
   const composePending = useRef(false);
@@ -147,10 +164,32 @@ export const MoodboardProvider = ({ children }) => {
         colors, styles, customImages, selectedMaterials, projectName,
         updatedAt: new Date().toISOString()
       };
-      const result = persistMoodboardData(data);
+      const result = persistMoodboardData(data, undefined, persistedRaw.current);
+      if (result.ok) persistedRaw.current = result.serialized;
       setStorageStatus(result.ok ? 'saved' : result.reason);
     }
   }, [colors, styles, customImages, selectedMaterials, projectName, isModified]);
+
+  // --- SINCRONIA ENTRE ABAS ---
+  // Sem edicao local: acompanha a outra aba. Com edicao local: preserva e avisa conflito.
+  const isModifiedRef = useRef(false);
+  isModifiedRef.current = isModified;
+  useEffect(() => {
+    const onStorage = event => {
+      if (event.storageArea !== globalThis.localStorage || (event.key !== STORAGE_KEY && event.key !== null)) return;
+      let raw = null;
+      try { raw = localStorage.getItem(STORAGE_KEY); } catch { return; }
+      if (raw === persistedRaw.current) return;
+      if (isModifiedRef.current) { setStorageStatus('conflict'); return; }
+      try {
+        persistedRaw.current = raw;
+        dispatch({type:'replace', board: raw ? boardFromRaw(raw) : emptyBoard()});
+        setStorageStatus(raw ? 'saved' : 'idle');
+      } catch { setStorageStatus('unavailable'); }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // --- AUTOMATION: Auto-Compose ---
   const autoComposeMoodboard = useCallback(async (styleEntry) => {
@@ -197,7 +236,8 @@ export const MoodboardProvider = ({ children }) => {
 
   const saveMoodboard = useCallback(() => {
     const updatedAt = new Date().toISOString();
-    const result = persistMoodboardData({ colors, styles, customImages, selectedMaterials, projectName, updatedAt });
+    const result = persistMoodboardData({ colors, styles, customImages, selectedMaterials, projectName, updatedAt }, undefined, persistedRaw.current);
+    if (result.ok) persistedRaw.current = result.serialized;
     setStorageStatus(result.ok ? 'saved' : result.reason);
     if (result.ok) setIsModified(false);
     return result;

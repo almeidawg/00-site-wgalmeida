@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { useMoodboard } from '@/contexts/MoodboardContext';
 import BrandStar from '@/components/BrandStar';
+import { COMPANY } from '@/data/companyPublic';
 import TurnstileWidget, { TURNSTILE_SITE_KEY } from '@/components/TurnstileWidget';
 
 
@@ -24,8 +25,8 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
     { text: "Iniciando motor visual WG...", icon: Database },
     { text: "Analisando harmonia cromática...", icon: Palette },
     { text: "Organizando referências selecionadas...", icon: Database },
-    { text: "Preparando dados para revisão técnica...", icon: ShieldCheck },
-    { text: "Organizando o link do dossiê...", icon: FileText }
+    { text: "Organizando informações do projeto...", icon: ShieldCheck },
+    { text: "Gerando Link Único do Dossiê...", icon: FileText }
   ];
 
   useEffect(() => {
@@ -54,7 +55,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
     }
 
     const shareUrl = buildShareUrl();
-    if (!shareUrl) { setSubmitError('Não é possível compartilhar este dossiê por link. Exporte o PNG/PDF ou use referências HTTPS públicas.'); return; }
+    if (!shareUrl) { setSubmitError('Não foi possível gerar um link completo do dossiê. Reduza o tamanho das referências.'); return; }
     setLoading(true);
     const moodboardData = getMoodboardData();
     const stylesStr = moodboardData.styles.map(s => s.name).join(', ');
@@ -70,6 +71,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
       metadata: { projectName, shareUrl, styles: stylesStr }
     };
 
+    if (payload.message.length > 1800) { setLoading(false); setSubmitError('O dossiê excede o limite de envio. Reduza as referências ou utilize o compartilhamento manual.'); return; }
     try {
       // Envia para o pipeline de integração (Supabase / Email / Liz)
       const response = await fetch('/api/contact', {
@@ -78,8 +80,9 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
         body: JSON.stringify(payload)
       });
 
-      if (!response.ok) {
-        throw new Error(`Falha ao enviar dossiê (${response.status})`);
+      const result = await response.json().catch(() => null);
+      if (!response.ok || result?.ok !== true || !['saved', 'duplicate'].includes(result.outcome) || typeof result.requestId !== 'string' || !result.requestId) {
+        throw new Error('Não foi possível confirmar o registro do dossiê.');
       }
 
       setStep('generating');
@@ -93,9 +96,9 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
 
   const handleWhatsAppDelivery = () => {
     const shareUrl = buildShareUrl();
-    if (!shareUrl) { setSubmitError('Link indisponível. Exporte seu dossiê.'); return; }
+    if (!shareUrl) { setSubmitError('Link do dossiê indisponível.'); return; }
     const message = encodeURIComponent(`Olá Liz! Acabei de finalizar meu Dossiê no Moodboard Studio. \n\n📌 Projeto: ${projectName}\n🔗 Acessar meu Dossiê: ${shareUrl}\n\nMeu nome é ${formData.name}, gostaria de validar a viabilidade técnica deste projeto.`);
-    window.open(`https://wa.me/5511984650002?text=${message}`, '_blank');
+    window.open(`${COMPANY.whatsapp}?text=${message}`, '_blank', 'noopener,noreferrer');
     onClose();
   };
 
@@ -246,9 +249,9 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
                     <CheckCircle2 size={48} />
                  </div>
                  <div className="space-y-3">
-                    <h3 className="text-3xl font-medium text-white italic font-playfair">Dossiê Enviado!</h3>
+                    <h3 className="text-3xl font-medium text-white italic font-playfair">Solicitação registrada!</h3>
                     <p className="text-sm text-slate-400 max-w-xs mx-auto leading-relaxed">
-                      Olá <b>{formData.name}</b>, seu link de acesso foi enviado para o seu e-mail. Para recebê-lo agora no <b>WhatsApp</b>, clique no botão abaixo.
+                      Olá <b>{formData.name}</b>, recebemos sua solicitação. Você pode compartilhar o link do seu dossiê com nossa equipe pelo <b>WhatsApp</b>.
                     </p>
                  </div>
                  
@@ -257,7 +260,7 @@ export default function MoodboardLeadModal({ isOpen, onClose }) {
                       onClick={handleWhatsAppDelivery}
                       className="w-full h-16 bg-blue-600 hover:bg-blue-500 text-white rounded-[24px] font-bold text-base flex items-center justify-center gap-4 transition-all shadow-2xl shadow-blue-600/20 hover:scale-[1.02]"
                     >
-                      <MessageSquare size={24} /> Receber no WhatsApp agora
+                      <MessageSquare size={24} /> Compartilhar pelo WhatsApp
                     </button>
                     <button type="button"
                       onClick={onClose}

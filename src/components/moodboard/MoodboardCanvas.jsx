@@ -183,8 +183,8 @@ const MoodboardCanvas = ({
                       }}
                       className="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-all duration-700"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-4">
+                    <div data-day-overlay className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+                    <div data-photo-text className="absolute bottom-0 left-0 right-0 p-4">
                       <h4 className="text-white text-xs font-medium tracking-tight uppercase tracking-widest">{style.title || style.name}</h4>
                     </div>
                   </motion.div>

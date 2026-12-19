@@ -53,7 +53,7 @@ export function publicStoreConfig(env = envDefault()) {
   const org = env.VITE_WG_STORE_PUBLIC_ORG_ID;
   const partners = hostList(env.VITE_WG_STORE_APPROVED_PARTNER_HOSTS);
   const images = hostList(env.VITE_WG_STORE_APPROVED_IMAGE_HOSTS);
-  if (!keyType || typeof org !== 'string' || !UUID.test(org) || partners.length === 0) return null;
+  if (!keyType || typeof org !== 'string' || !UUID.test(org) || partners.length === 0 || images.length === 0) return null;
   return { origin: url.origin, key, keyType, org: org.toLowerCase(), partners, images };
 }
 
@@ -101,6 +101,8 @@ export function normalizePublicOffer(row, config) {
   };
 }
 
+const PAGE = 1000;
+const MAX_PAGES = 5;
 const MAX_PUBLIC_RESPONSE_BYTES = 16 * 1024 * 1024;
 function discardBody(response) {
   try { void Promise.resolve(response?.body?.cancel()).catch(() => {}); } catch { /* best effort */ }
@@ -156,7 +158,9 @@ export async function loadPublicOffers({ env = envDefault(), fetcher = globalThi
   url.searchParams.set('org_id', 'eq.' + config.org);
   url.searchParams.set('mode', 'eq.affiliate');
   url.searchParams.set('order', 'title.asc');
-  url.searchParams.set('limit', id ? '2' : '1000');
+  url.searchParams.set('currency', 'eq.BRL');
+  url.searchParams.set('countries', 'cs.{BR}');
+  url.searchParams.set('limit', id ? '2' : String(PAGE));
   if (targetId) url.searchParams.set('id', 'eq.' + targetId);
   const headers = { apikey: config.key, Accept: 'application/json' };
   if (config.keyType === 'anon') headers.Authorization = 'Bearer ' + config.key;
@@ -170,10 +174,19 @@ export async function loadPublicOffers({ env = envDefault(), fetcher = globalThi
   });
   try {
     const operation = async () => {
-      const response = await fetcher(url.href, { method: 'GET', headers, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: controller.signal });
-      if (!current() || !response?.ok) { discardBody(response); throw new Error(); }
-      const rows = await boundedPublicJson(response, controller.signal);
-      if (!current() || !Array.isArray(rows) || rows.length > (id ? 1 : 1000)) throw new Error();
+      const fetchPage = async offset => {
+        if (offset) url.searchParams.set('offset', String(offset));
+        const response = await fetcher(url.href, { method: 'GET', headers, credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', cache: 'no-store', signal: controller.signal });
+        if (!current() || !response?.ok) { discardBody(response); throw new Error(); }
+        const rows = await boundedPublicJson(response, controller.signal);
+        if (!current() || !Array.isArray(rows) || rows.length > (id ? 1 : PAGE)) throw new Error();
+        return rows;
+      };
+      let rows = await fetchPage(0);
+      // Sem id: pagina ate acabar (ate MAX_PAGES), para nao esconder ofertas validas.
+      for (let page = 1; !id && rows.length === page * PAGE && page < MAX_PAGES; page++) {
+        rows = rows.concat(await fetchPage(page * PAGE));
+      }
       const offers = rows.map(row => normalizePublicOffer(row, config)).filter(Boolean);
       if (!current() || new Set(offers.map(row => row.id)).size !== offers.length) throw new Error();
       return targetId ? offers.filter(row => row.id === targetId) : offers;

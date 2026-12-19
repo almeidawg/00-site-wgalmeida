@@ -170,14 +170,12 @@ describe('Moodboard functional audit fixes', () => {
     expect(encodeSharePayload({...raw,i:[{u:'data:image/png;base64,AAA',t:'local'}]})).toBeNull();
     expect(decodeSharePayload('x'.repeat(6001))).toBeNull();
   });
-  it('reports blocked print popup instead of claiming PDF success', async () => {
-    vi.spyOn(window,'open').mockReturnValue(null);
-    vi.spyOn(console,'error').mockImplementation(()=>{});
+  it('does not claim PDF success when the board element is missing', async () => {
     const {result} = renderHook(()=>useMoodboardExport());
     let ok;
-    await act(async()=>{ok=await result.current.exportAsPDF();});
+    await act(async()=>{ok=await result.current.exportAsPDF('nao-existe');});
     expect(ok).toBe(false);
-    expect(result.current.error).toMatch(/bloqueou/);
+    expect(result.current.error).toMatch(/não encontrado/);
   });
   it('edits the dossier title and cancels edits without changing the name', () => {
     const onSave = vi.fn();

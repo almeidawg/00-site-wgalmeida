@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useParams, Link } from 'react-router-dom';
 import { Download, ShieldCheck, Sparkles, ArrowRight, ChevronDown } from 'lucide-react';
 import BrandStar from '@/components/BrandStar';
@@ -6,6 +6,7 @@ import Seo from '@/components/SEO';
 import { styleCatalog } from '@/utils/styleCatalog';
 import { decodeSharePayload } from '@/utils/moodboardSharePayload';
 import { OBRA_CATEGORIES } from '@/services/moodboardCatalog';
+import { MATERIAL_DATA } from '@/lib/moodboard-constants';
 import useDayNight from '@/hooks/useDayNight';
 import DayNightToggle from '@/components/moodboard/DayNightToggle';
 import MoodboardLeadGate, { readLead } from '@/components/moodboard/MoodboardLeadGate';
@@ -38,14 +39,22 @@ const MoodboardShare = () => {
   const [gateOpen, setGateOpen] = useState(false);
   const encodedData = searchParams.get('v');
 
-  // A rota persistente (/moodboard/s/:id) segue desabilitada ate o vinculo canonico.
+  const resolveStyles = slugs => (slugs || []).map(slug => styleCatalog.find(s => (s.slug || s.id) === slug)).filter(Boolean);
+
+  // Link por parametro (v=): mantem compatibilidade com links antigos (materiais e imagens).
   const legacyData = useMemo(() => {
     if (!encodedData) return null;
     try {
       const decoded = decodeSharePayload(encodedData);
       if (!decoded) return null;
-      const styles = (decoded.s || []).map(slug => styleCatalog.find(s => (s.slug || s.id) === slug)).filter(Boolean);
-      const all = (decoded.i || []).map((img, index) => ({
+      let rawCount = decoded.i.length;
+      let materials = [];
+      try {
+        const raw = JSON.parse(decodeURIComponent(atob(encodedData)));
+        rawCount = Array.isArray(raw.i) ? raw.i.length : rawCount;
+        materials = (Array.isArray(raw.m) ? raw.m : []).filter(id => typeof id === 'string' && MATERIAL_DATA[id]).slice(0, 30);
+      } catch { /* usa so o conteudo validado */ }
+      const all = decoded.i.map((img, index) => ({
         id: 'share-' + (index + 1), url: img.u, title: img.t, kind: img.k, category: img.c,
       }));
       // Curadoria: so acabamentos e decoracao. Material de obra fica no memorial tecnico.
@@ -54,7 +63,9 @@ const MoodboardShare = () => {
         projectName: decoded.p || 'Meu Novo Refúgio',
         clientName: decoded.n || 'Visitante',
         colors: decoded.c || [],
-        styles,
+        styles: resolveStyles(decoded.s),
+        materials,
+        dropped: Math.max(0, rawCount - decoded.i.length),
         finishes: items.filter(i => i.kind === 'finishes'),
         decor: items.filter(i => i.kind === 'decor'),
         others: items.filter(i => i.kind !== 'finishes' && i.kind !== 'decor'),
@@ -64,13 +75,46 @@ const MoodboardShare = () => {
     }
   }, [encodedData]);
 
-  const data = shareId ? null : legacyData;
+  // Link persistente (/moodboard/s/:id): carrega do banco, como antes.
+  const [dbData, setDbData] = useState(null);
+  const [dbState, setDbState] = useState(shareId ? 'loading' : 'idle');
+  useEffect(() => {
+    if (!shareId) return undefined;
+    let cancelled = false;
+    setDbState('loading');
+    import('@/services/moodboardShareService')
+      .then(async ({ getMoodboardShare, incrementViews }) => {
+        const row = await getMoodboardShare(shareId);
+        if (cancelled) return;
+        const images = (row.images || []).map((img, index) => ({ id: 'db-' + index, url: img.u, title: img.t || 'Referência ' + (index + 1) }))
+          .filter(img => typeof img.url === 'string' && /^https?:\/\//.test(img.url));
+        setDbData({
+          projectName: row.project_name || 'Meu Novo Refúgio',
+          clientName: row.client_name || 'Visitante',
+          colors: row.colors || [],
+          styles: resolveStyles(row.styles),
+          materials: [],
+          dropped: Math.max(0, (row.images || []).length - images.length),
+          finishes: [], decor: [], others: images,
+        });
+        setDbState('ready');
+        incrementViews(shareId).catch(() => {});
+      })
+      .catch(() => { if (!cancelled) setDbState('error'); });
+    return () => { cancelled = true; };
+  }, [shareId]);
+
+  const data = shareId ? dbData : legacyData;
+
+  if (shareId && dbState === 'loading') {
+    return <div role="status" className="flex min-h-screen items-center justify-center bg-[#0a0a0b] text-slate-300">Carregando dossiê...</div>;
+  }
 
   if (!data) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#0a0a0b] p-6 text-center text-slate-200">
         <BrandStar className="mb-6 h-12 w-12 text-wg-orange" />
-        <h1 className="mb-4 font-playfair text-2xl italic">{shareId ? 'Compartilhamento persistente indisponível' : 'Dossiê não encontrado'}</h1>
+        <h1 className="mb-4 font-playfair text-2xl italic">{shareId ? 'Este dossiê não está disponível' : 'Dossiê não encontrado'}</h1>
         <Link to="/moodboard/studio" className="rounded-xl bg-wg-orange px-6 py-3 font-bold text-white">Criar meu projeto</Link>
       </div>
     );
@@ -121,6 +165,7 @@ const MoodboardShare = () => {
                 {data.styles.map(s => <span key={s.slug || s.id} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">{s.name}</span>)}
               </div>
             )}
+            {data.dropped > 0 && <p role="note" className="mt-4 text-xs text-amber-300">{data.dropped} referência(s) deste link não puderam ser exibidas por formato não suportado.</p>}
             <a href={'#' + (nav[0]?.[0] || 'curadoria')} className="mt-10 inline-flex items-center gap-2 text-xs text-slate-400 hover:text-white">
               Ver o projeto <ChevronDown size={14} aria-hidden="true" />
             </a>
@@ -153,6 +198,15 @@ const MoodboardShare = () => {
                     <p className="mt-2 text-center font-mono text-[11px] text-slate-400">{color.toUpperCase()}</p>
                   </li>
                 ))}
+              </ul>
+            </section>
+          )}
+
+          {data.materials?.length > 0 && (
+            <section id="materiais" className="mx-auto max-w-6xl scroll-mt-20 space-y-6 px-4 py-10 sm:px-6">
+              <SectionTitle kicker="Materiais" title="Famílias de materiais" />
+              <ul className="flex flex-wrap gap-2">
+                {data.materials.map(id => <li key={id} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">{MATERIAL_DATA[id].title}</li>)}
               </ul>
             </section>
           )}

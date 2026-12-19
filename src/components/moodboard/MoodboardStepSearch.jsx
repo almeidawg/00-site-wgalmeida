@@ -1,8 +1,12 @@
-import React, { useState, useEffect, useMemo, useRef, useId } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useId, useContext } from 'react';
+import MoodboardContext, { MAX_MOODBOARD_IMAGES } from '@/contexts/MoodboardContext';
 import { Search, Loader2, Plus, Image as ImageIcon, ExternalLink, RefreshCw, ChevronDown, Check, X } from 'lucide-react';
 import { CATEGORIES, filterCatalog, readMoodboardCatalog, offerToAsset } from '@/services/moodboardCatalog';
 
 const MoodboardStepSearch = ({ mode, onAssetAdd }) => {
+  const board = useContext(MoodboardContext);
+  const boardImages = board?.customImages || [];
+  const boardFull = board ? boardImages.length >= MAX_MOODBOARD_IMAGES : false;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [catalog, setCatalog] = useState({status:'loading', products:[]});
@@ -88,7 +92,7 @@ const MoodboardStepSearch = ({ mode, onAssetAdd }) => {
             <h4 className="text-xs font-semibold text-white break-words">{item.title}</h4>
             <p className="text-xs text-wg-orange">{item.price || 'Consulte o fornecedor'}</p>
             {item.price && <p className="text-[10px] text-slate-400">Preço de referência; confirme unidade e valor com o fornecedor.</p>}
-            <button type="button" onClick={() => onAssetAdd(offerToAsset(item))} className="w-full min-h-[44px] flex items-center justify-center gap-1 rounded-lg bg-wg-orange text-white py-2 text-xs focus-visible:ring-2 focus-visible:ring-wg-orange"><Plus size={14}/> Adicionar</button>
+            <button type="button" disabled={boardFull || boardImages.some(img => img.id === 'wg-store-' + item.id)} onClick={() => onAssetAdd(offerToAsset(item))} className="w-full min-h-[44px] flex items-center justify-center gap-1 rounded-lg bg-wg-orange text-white py-2 text-xs focus-visible:ring-2 focus-visible:ring-wg-orange disabled:opacity-60 disabled:cursor-not-allowed">{boardImages.some(img => img.id === 'wg-store-' + item.id) ? 'Já adicionado' : boardFull ? 'Quadro cheio (' + MAX_MOODBOARD_IMAGES + ')' : <><Plus size={14}/> Adicionar</>}</button>
             <a href={item.offerUrl} target="_blank" rel="noopener noreferrer sponsored" className="flex min-h-[44px] items-center gap-1 text-xs text-slate-300 hover:text-white focus-visible:ring-2 focus-visible:ring-wg-orange">Consultar oferta <ExternalLink size={12}/></a>
           </div>
         </article>)}

@@ -65,7 +65,7 @@ const StyleCard = ({
           onError={(e) => { const fallback = withBasePath('/images/banners/MARCENARIA.webp'); if (!e.currentTarget.src.endsWith(fallback)) e.currentTarget.src = fallback; }}
         />}
         {/* Overlay gradient para legibilidade */}
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
+        <div data-day-overlay className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
       </div>
 
       {/* Selection indicator */}
@@ -95,7 +95,7 @@ const StyleCard = ({
       </button>
 
       {/* Content */}
-      <div className="absolute bottom-0 left-0 right-0 p-3">
+      <div data-photo-text className="absolute bottom-0 left-0 right-0 p-3">
         <p className="text-white font-medium text-sm mb-1">{name}</p>
         
         {/* Tags - Compactas no Studio */}

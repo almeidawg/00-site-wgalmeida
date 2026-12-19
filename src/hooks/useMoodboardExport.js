@@ -13,7 +13,8 @@ const captureBoard = async (element) => {
       probe.crossOrigin = 'anonymous';
       probe.referrerPolicy = 'no-referrer';
       probe.src = source.href;
-      await probe.decode();
+      try { await probe.decode(); }
+      catch { throw new Error('Uma referência externa não permite exportação. Remova-a do quadro ou use o link de compartilhamento.'); }
     }
   }));
   return html2canvas(element, { scale:2, useCORS:true, allowTaint:false, backgroundColor:'#050506',
@@ -68,56 +69,36 @@ const useMoodboardExport = () => {
     setIsExporting(true);
     setError(null);
 
-    let printWindow;
     try {
-      printWindow = window.open('', '_blank');
-      if (!printWindow) throw new Error('O navegador bloqueou a janela de impressão.');
-      printWindow.opener = null;
       const element = document.getElementById(elementId);
-      if (!element) {
-        throw new Error('Elemento do moodboard não encontrado');
-      }
-
+      if (!element) throw new Error('Elemento do moodboard não encontrado');
       const canvas = await captureBoard(element);
-
-      // Abre janela de impressão com a imagem (usuário pode salvar como PDF)
-      const imgData = canvas.toDataURL('image/png');
-
-      if (printWindow) {
-        printWindow.document.write(`
-          <!DOCTYPE html>
-          <html>
-            <head>
-              <title>Moodboard - WG Almeida</title>
-              <style>
-                body { margin: 0; padding: 20px; display: flex; justify-content: center; }
-                img { max-width: 100%; height: auto; }
-                @media print {
-                  body { padding: 0; }
-                  img { max-width: 100%; page-break-inside: avoid; }
-                }
-              </style>
-            </head>
-            <body>
-              <img src="${imgData}" alt="Moodboard WG Almeida" />
-              <script>
-                window.onload = function() {
-                  setTimeout(function() {
-                    window.print();
-                  }, 500);
-                };
-              </script>
-            </body>
-          </html>
-        `);
-        printWindow.document.close();
+      if (!canvas.width || !canvas.height) throw new Error('Canvas vazio');
+      const { jsPDF } = await import('jspdf');
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+      const margin = 10, width = 190, maxHeight = 277;
+      const pagePixels = Math.max(1, Math.floor(maxHeight * canvas.width / width));
+      for (let y = 0, page = 0; y < canvas.height; y += pagePixels, page++) {
+        const height = Math.min(pagePixels, canvas.height - y);
+        const slice = document.createElement('canvas');
+        slice.width = canvas.width; slice.height = height;
+        const ctx = slice.getContext('2d');
+        if (!ctx) throw new Error('Canvas indisponível');
+        ctx.drawImage(canvas, 0, y, canvas.width, height, 0, 0, canvas.width, height);
+        if (page) pdf.addPage();
+        pdf.addImage(slice.toDataURL('image/png'), 'PNG', margin, margin, width, height * width / canvas.width);
       }
-
+      const blob = pdf.output('blob');
+      if (blob.size < 100 || await blob.slice(0, 5).text() !== '%PDF-') throw new Error('PDF inválido');
+      const url = URL.createObjectURL(blob);
+      try {
+        const link = document.createElement('a');
+        link.href = url; link.download = 'moodboard-wg-almeida-' + Date.now() + '.pdf';
+        document.body.appendChild(link); link.click(); link.remove();
+      } finally { setTimeout(() => URL.revokeObjectURL(url), 30000); }
       return true;
     } catch (err) {
-      printWindow?.close();
       setError(err.message);
-      console.error('Erro ao exportar PDF:', err);
       return false;
     } finally {
       setIsExporting(false);
