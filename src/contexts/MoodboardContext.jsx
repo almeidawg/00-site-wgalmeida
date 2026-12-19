@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useReducer, useRef } from 'react';
 import { filterCatalog, readMoodboardCatalog, offerToAsset } from '@/services/moodboardCatalog';
-import { encodeSharePayload, encodeDraftFile, decodeDraftFile } from '@/utils/moodboardSharePayload';
+import { encodeSharePayload, encodeDraftFile, decodeDraftFile, safeShareImage } from '@/utils/moodboardSharePayload';
 import { styleCatalog } from '@/utils/styleCatalog';
 import { MATERIAL_DATA } from '@/lib/moodboard-constants';
 
@@ -259,16 +259,21 @@ export const MoodboardProvider = ({ children }) => {
     return board.projectName;
   }, [edit]);
 
-  const buildShareUrl = useCallback(({ clientName } = {}) => {
-    // Existing possessions and personal inventory must not be encoded in public links.
-    if (customImages.some(img=>img.inventory?.origem==='cliente_tem'||img.captureSource==='camera')) return null;
-    const payload = encodeSharePayload({
-      p:projectName, n:clientName || 'Visitante', c:colors,
-      s:styles.map(s => s.slug || s.id),
-      i:customImages.map(img => ({u:img.url || img.thumb || '',t:img.name || img.title || '',k:img.kind === 'wg-store-offer' ? img.catalogMode : undefined,c:img.kind === 'wg-store-offer' ? img.category : undefined})),
-    });
-    return payload ? `${window.location.origin}/moodboard/share?v=${encodeURIComponent(payload)}` : null;
-  }, [projectName, colors, styles, customImages]);
+  // Link publico leva so o que pode ser publico: fotos proprias, da camera e itens que o
+  // cliente ja possui ficam de fora (privacidade). Se passar do limite, corta do fim.
+  const shareableImages = useMemo(() => customImages.filter(img =>
+    img.inventory?.origem !== 'cliente_tem' && img.captureSource !== 'camera' && safeShareImage(img.url || img.thumb)), [customImages]);
+  const shareExcludedCount = customImages.length - shareableImages.length;
+
+  const buildShareUrl = useCallback(({ clientName, maxLength = Infinity } = {}) => {
+    const toItem = img => ({u:img.url || img.thumb || '',t:img.name || img.title || '',k:img.kind === 'wg-store-offer' ? img.catalogMode : undefined,c:img.kind === 'wg-store-offer' ? img.category : undefined});
+    for (let count = shareableImages.length; count >= 0; count--) {
+      const payload = encodeSharePayload({ p:projectName, n:clientName || 'Visitante', c:colors, s:styles.map(s => s.slug || s.id), i:shareableImages.slice(0, count).map(toItem) });
+      const url = payload ? window.location.origin + '/moodboard/share?v=' + encodeURIComponent(payload) : null;
+      if (url && url.length <= maxLength) return url;
+    }
+    return null;
+  }, [projectName, colors, styles, shareableImages]);
 
   const hasContent = useMemo(
     () => colors.length > 0 || styles.length > 0 || customImages.length > 0,
@@ -282,13 +287,13 @@ export const MoodboardProvider = ({ children }) => {
     setProjectName: updateProjectName, updateProjectName, updateColors, updateStyles,
     updateMaterials, addCustomImages, updateCustomImage, removeCustomImage,
     clearMoodboard, saveMoodboard, autoComposeMoodboard,
-    getMoodboardData, buildShareUrl, exportDraftFile, importDraftFile,
+    getMoodboardData, buildShareUrl, shareExcludedCount, exportDraftFile, importDraftFile,
   }), [
     colors, styles, customImages, selectedMaterials, projectName,
     totalBudget, budgetTier, hasContent, isModified, isAutoComposing, storageStatus, canUndo, canRedo, undo, redo,
     updateProjectName, updateColors, updateStyles, updateMaterials,
     addCustomImages, updateCustomImage, removeCustomImage, clearMoodboard, saveMoodboard,
-    autoComposeMoodboard, getMoodboardData, buildShareUrl, exportDraftFile, importDraftFile,
+    autoComposeMoodboard, getMoodboardData, buildShareUrl, shareExcludedCount, exportDraftFile, importDraftFile,
   ]);
 
   return <MoodboardContext.Provider value={value}>{children}</MoodboardContext.Provider>;

@@ -73,7 +73,7 @@ const ColorPicker = ({
         <h2 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">
           Sua Seleção ({selectedColors.length}/{maxColors})
         </h2>
-        <div className="flex flex-wrap items-center gap-2 min-h-[50px]">
+        <div className="grid grid-cols-4 justify-items-center gap-2 min-h-[50px] sm:flex sm:flex-wrap sm:items-center sm:justify-start">
           {selectedColors.length === 0 ? (
             <p className="text-slate-600 text-[10px] uppercase font-bold italic py-2">Selecione estilos ou use o conta-gotas</p>
           ) : (

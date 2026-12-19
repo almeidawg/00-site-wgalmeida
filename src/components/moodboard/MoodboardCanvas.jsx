@@ -15,9 +15,8 @@ import {
   X,
   Save,
   Loader2,
-  ChevronRight
+  ArrowLeft
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { getStyleImageUrl } from '@/data/styleImageManifest';
 import { MATERIAL_DATA } from '@/lib/moodboard-constants';
 import MoodboardContext from '@/contexts/MoodboardContext';
@@ -96,7 +95,7 @@ const MoodboardCanvas = ({
       <header className="shrink-0 px-3 sm:px-5 mb-4">
         <div className="border-b border-white/10 pb-3 space-y-2">
           <div className="flex min-w-0 items-center gap-2">
-            {studioMode && !sidebarOpen && <button type="button" onClick={onOpenSidebar} className={actionClass} aria-label="Abrir painel de ferramentas" title="Abrir painel de ferramentas"><ChevronRight size={16}/></button>}
+            {studioMode && !sidebarOpen && <button type="button" onClick={onOpenSidebar} className={actionClass} aria-label="Voltar para a edição" title="Voltar para a edição"><ArrowLeft size={16}/><span className="text-xs">Voltar</span></button>}
             <div className="min-w-0 flex-1">
               <p className="text-xs text-slate-400">Dossiê Técnico de Projeto</p>
               {editingName ? (
@@ -119,11 +118,10 @@ const MoodboardCanvas = ({
             <div data-export-control className="flex flex-wrap items-center justify-between gap-2" role="group" aria-label="Ações do dossiê">
               {studioMode && <span role="status" className="inline-flex items-center gap-1.5 text-xs text-slate-300"><span aria-hidden="true" className={'h-1.5 w-1.5 rounded-full ' + (storageStatus === 'saved' ? 'bg-emerald-400' : storageStatus && storageStatus !== 'idle' ? 'bg-wg-orange' : 'bg-slate-400')}/>{statusText}</span>}
               <div className="flex flex-wrap items-center gap-1.5 ml-auto">
-                {onSave && <button type="button" onClick={onSave} disabled={isSaving} aria-label="Salvar MoodBoard" title="Salvar moodboard" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg bg-wg-orange px-3 text-sm font-normal text-white hover:bg-wg-orange/90 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40">{isSaving ? <Loader2 size={16} className="animate-spin"/> : <Save size={16}/>}<span>Salvar</span></button>}
+                {onSave && <button type="button" onClick={onSave} disabled={isSaving} aria-label="Salvar MoodBoard" title="Salvar moodboard" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg bg-wg-orange px-3 text-sm font-normal text-white hover:bg-wg-orange/90 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-40">{isSaving ? <Loader2 size={16} className="animate-spin"/> : <Save size={16}/>}</button>}
                 {onDownload && <button type="button" aria-label="Baixar moodboard" title="Baixar PNG" onClick={onDownload} disabled={isExporting || editingName} className={actionClass}><Download size={16}/></button>}
                 {onExportPDF && <button type="button" aria-label="Exportar PDF" title="Exportar PDF" onClick={onExportPDF} disabled={isExporting || editingName} className={actionClass}><FileDown size={16}/></button>}
                 {onShare && <button type="button" aria-label="Compartilhar moodboard" title="Compartilhar" onClick={onShare} disabled={editingName} className={actionClass}><Share2 size={16}/></button>}
-                {studioMode && <Link to="/" aria-label="Sair do Moodboard Studio" title="Sair do Studio" className={actionClass}><X size={16}/></Link>}
               </div>
             </div>
           )}

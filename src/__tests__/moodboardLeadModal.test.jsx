@@ -3,6 +3,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import MoodboardLeadModal from '@/components/moodboard/MoodboardLeadModal';
 
+// O campo real consulta /api/health?geo=1; aqui entra um campo simples para nao mexer na contagem de fetch.
+vi.mock('@/components/moodboard/WhatsAppField', () => ({
+  default: ({ value, onChange }) => <input type="tel" aria-label="WhatsApp com DDI" value={value} onChange={e => onChange(e.target.value)} />,
+}));
+
 vi.mock('@/contexts/MoodboardContext', () => ({
   useMoodboard: () => ({
     projectName: 'Projeto Laboratório',
@@ -14,7 +19,7 @@ vi.mock('@/contexts/MoodboardContext', () => ({
 const fillForm = () => {
   fireEvent.change(screen.getByRole('textbox', { name: 'Seu nome completo' }), { target: { value: 'QA WG' } });
   fireEvent.change(screen.getByRole('textbox', { name: 'Seu melhor e-mail' }), { target: { value: 'qa@example.test' } });
-  fireEvent.change(screen.getByRole('textbox', { name: 'WhatsApp com DDD' }), { target: { value: '11999999999' } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'WhatsApp com DDI' }), { target: { value: '+5511999999999' } });
 };
 
 describe('MoodboardLeadModal submission safety', () => {
@@ -27,10 +32,10 @@ describe('MoodboardLeadModal submission safety', () => {
     render(<MoodboardLeadModal isOpen onClose={vi.fn()} />);
     fillForm();
 
-    fireEvent.click(screen.getByRole('button', { name: /Receber Dossiê Gratuito/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Receber Meu Moodboard/i }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível enviar seus dados agora');
-    expect(screen.getByRole('button', { name: /Receber Dossiê Gratuito/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Receber Meu Moodboard/i })).toBeInTheDocument();
     expect(screen.queryByText('Dossiê Enviado!')).not.toBeInTheDocument();
   });
 
@@ -42,7 +47,7 @@ describe('MoodboardLeadModal submission safety', () => {
     render(<MoodboardLeadModal isOpen onClose={vi.fn()} />);
     fillForm();
 
-    const submitButton = screen.getByRole('button', { name: /Receber Dossiê Gratuito/i });
+    const submitButton = screen.getByRole('button', { name: /Receber Meu Moodboard/i });
     fireEvent.click(submitButton);
 
     await waitFor(() => expect(submitButton).toBeDisabled());
@@ -57,7 +62,7 @@ describe('MoodboardLeadModal submission safety', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ ok: true }) }));
     render(<MoodboardLeadModal isOpen onClose={vi.fn()} />);
     fillForm();
-    fireEvent.click(screen.getByRole('button', { name: /Receber Dossiê Gratuito/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Receber Meu Moodboard/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível');
     expect(screen.queryByText('Gerando sua Experiência')).not.toBeInTheDocument();
   });
@@ -67,7 +72,7 @@ describe('MoodboardLeadModal submission safety', () => {
     render(<MoodboardLeadModal isOpen onClose={vi.fn()} />);
     fillForm();
 
-    fireEvent.click(screen.getByRole('button', { name: /Receber Dossiê Gratuito/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Receber Meu Moodboard/i }));
 
     await waitFor(() => {
       expect(fetch).toHaveBeenCalledWith('/api/contact', expect.objectContaining({
@@ -79,7 +84,7 @@ describe('MoodboardLeadModal submission safety', () => {
     expect(submittedBody).toMatchObject({
       name: 'QA WG',
       email: 'qa@example.test',
-      phone: '11999999999',
+      phone: '+5511999999999',
       context: 'moodboard-studio-v2',
     });
     expect(submittedBody.message).toContain('Projeto Laboratório');
@@ -89,5 +94,18 @@ describe('MoodboardLeadModal submission safety', () => {
       expect(screen.getByText('Gerando sua Experiência')).toBeInTheDocument();
     });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('MoodboardLeadModal message size', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  it('sends the link only if it fits the 1800 char message limit and never blocks the lead', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, outcome: 'saved', requestId: 'r1' }) }));
+    render(<MoodboardLeadModal isOpen onClose={vi.fn()} />);
+    fillForm();
+    fireEvent.click(screen.getByRole('button', { name: /Receber Meu Moodboard/i }));
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    const body = JSON.parse(fetch.mock.calls[0][1].body);
+    expect(body.message.length).toBeLessThanOrEqual(1800);
   });
 });

@@ -20,6 +20,10 @@ describe('MoodboardLeadModal Turnstile contract', () => {
       }),
     }));
 
+    vi.doMock('@/components/moodboard/WhatsAppField', () => ({
+      default: ({ value, onChange }) => <input type="tel" aria-label="WhatsApp com DDI" value={value} onChange={e => onChange(e.target.value)} />,
+    }));
+
     window.turnstile = {
       render: vi.fn((_container, options) => {
         options.callback('turnstile-token-test');
@@ -36,8 +40,8 @@ describe('MoodboardLeadModal Turnstile contract', () => {
 
     fireEvent.change(screen.getByRole('textbox', { name: 'Seu nome completo' }), { target: { value: 'QA Turnstile' } });
     fireEvent.change(screen.getByRole('textbox', { name: 'Seu melhor e-mail' }), { target: { value: 'turnstile@example.test' } });
-    fireEvent.change(screen.getByRole('textbox', { name: 'WhatsApp com DDD' }), { target: { value: '11988887777' } });
-    fireEvent.click(screen.getByRole('button', { name: /Receber Dossiê Gratuito/i }));
+    fireEvent.change(screen.getByRole('textbox', { name: /WhatsApp/ }), { target: { value: '+5511988887777' } });
+    fireEvent.click(screen.getByRole('button', { name: /Receber Meu Moodboard/i }));
 
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
     const body = JSON.parse(fetch.mock.calls[0][1].body);

@@ -234,11 +234,14 @@ describe('Moodboard functional audit fixes', () => {
     fireEvent.click(screen.getByRole('button',{name:'Salvar ficha'}));
     expect(update).toHaveBeenCalledWith('f1',expect.objectContaining({inventory:expect.objectContaining({origem:'cliente_tem',largura:'0.85'})}));
   });
-  it('retains inventory locally and refuses a public link for a personal possession', () => {
+  it('retains inventory locally and keeps a personal possession out of the public link', () => {
     const {result}=renderHook(()=>useMoodboard(),{wrapper:MoodboardProvider});
     act(()=>result.current.addCustomImages({id:'f1',name:'Poltrona',url:'/images/estilos/boho.webp',type:'url'}));
     act(()=>result.current.updateCustomImage('f1',{name:'Poltrona',inventory:normalizeInventory({nome:'Poltrona',origem:'cliente_tem',ambiente:'Sala',largura:'0,85'})}));
-    expect(result.current.buildShareUrl()).toBeNull();
+    const link=result.current.buildShareUrl();
+    expect(link).toBeTruthy();
+    expect(decodeURIComponent(link)).not.toContain('Poltrona');
+    expect(result.current.shareExcludedCount).toBe(1);
     expect(JSON.parse(localStorage.getItem('wg-moodboard-v3')).customImages[0].inventory.largura).toBe('0.85');
     act(()=>result.current.undo());
     expect(result.current.customImages[0].inventory).toBeUndefined();
@@ -310,7 +313,10 @@ describe('Moodboard functional audit fixes', () => {
     act(()=>result.current.importDraftFile(file));
     expect(result.current.projectName).toBe('Projeto enviado');
     expect(result.current.customImages[0].inventory.origem).toBe('cliente_tem');
-    expect(result.current.buildShareUrl()).toBeNull();
+    const link=result.current.buildShareUrl();
+    expect(link).toBeTruthy();
+    expect(decodeURIComponent(link)).not.toContain('Poltrona');
+    expect(result.current.shareExcludedCount).toBe(1);
     act(()=>result.current.undo());
     expect(result.current.projectName).toBe('Projeto atual');
   });

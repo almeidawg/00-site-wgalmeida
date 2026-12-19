@@ -3,7 +3,7 @@ import { motion } from '@/lib/motion-lite';
 import {
   Layers,
   Palette,
-  ChevronLeft,
+  ChevronRight,
   Maximize2,
   Trash2,
   LayoutGrid,
@@ -90,15 +90,16 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
                 <span className="text-xs text-slate-400 mt-1">{t('moodboardPage.studio.subtitle')}</span>
               </div>
             </div>
-            <button type="button" aria-label={t('moodboardCore.layout.collapseTools')} title="Recolher painel" onClick={() => setSidebarOpen(false)} className="text-slate-600 hover:text-white transition-colors flex min-w-[44px] min-h-[44px] items-center justify-center -mt-1">
-              <ChevronLeft size={18} />
+            <button type="button" aria-label="Ver o moodboard" title="Ver o moodboard" onClick={() => setSidebarOpen(false)} className="flex min-h-[44px] min-w-[56px] flex-col items-center justify-center text-wg-orange -mt-1">
+              <ChevronRight size={22} className="motion-safe:animate-pulse" aria-hidden="true" />
+              <span className="text-[10px] leading-none text-slate-200">Moodboard</span>
             </button>
           </div>
 
         </div>
 
         {/* Tabs de Navegação da Sidebar */}
-        <div role="tablist" aria-label={t('moodboardCore.layout.openTools')} className="flex flex-wrap gap-1 border-b border-white/5 p-2 bg-black/20 shrink-0">
+        <div role="tablist" aria-label={t('moodboardCore.layout.openTools')} className="grid grid-cols-5 gap-1 border-b border-white/5 p-1.5 bg-black/20 shrink-0">
           {tabs.map((tab, index) => (
             <button
               type="button"
@@ -112,12 +113,12 @@ const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, a
               aria-controls="studio-tools-content"
               tabIndex={activeTab === tab.id ? 0 : -1}
               className={cn(
-                "min-w-[84px] flex-[1_1_84px] flex flex-col items-center gap-1.5 py-3 rounded-xl transition-all relative group",
+                "min-w-0 flex flex-col items-center gap-1 py-2 rounded-xl transition-all relative group",
                 activeTab === tab.id ? "text-wg-orange" : "text-slate-500 hover:text-slate-300"
               )}
             >
               <tab.icon size={18} className={cn("transition-transform group-hover:scale-110", activeTab === tab.id ? "fill-current/10" : "")} />
-              <span className="max-w-full truncate text-xs font-normal">{tab.label}</span>
+              <span className="max-w-full truncate text-[10px] sm:text-xs font-normal">{tab.label}</span>
               {activeTab === tab.id && (
                 <motion.div layoutId="activeTabGlow" className="absolute bottom-0 left-3 right-3 h-0.5 bg-wg-orange shadow-[0_0_10px_rgba(242,92,38,0.8)]" />
               )}
