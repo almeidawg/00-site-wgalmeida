@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { Buffer } from 'node:buffer';
-const { describe, it } = process.env.VITEST ? await import('vitest') : await import('node:test');
+import { describe, it } from 'vitest';
 
 
 import { isPublicStoreConfigured, loadPublicOffers, normalizePublicOffer, publicStoreConfig } from '../api/publicCommerceOffers.js';
