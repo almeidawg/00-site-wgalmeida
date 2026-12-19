@@ -1,20 +1,33 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from '@/lib/motion-lite';
 import { Check, Heart } from 'lucide-react';
 import { withBasePath } from '@/utils/assetPaths';
 import { getStyleImageUrl } from '@/data/styleImageManifest';
-import { useTranslation } from 'react-i18next';
-import i18n from '@/i18n';
 
 const StyleCard = ({
   style,
   isSelected,
   onSelect,
   onFavorite,
-  isFavorite = false
+  isFavorite = false,
+  priority = false
 }) => {
-  const { t } = useTranslation('translation', { i18n });
   const { name, slug, tags } = style;
+  const imageHost = useRef(null);
+  const [imageReady, setImageReady] = useState(() => priority || isSelected || typeof IntersectionObserver === 'undefined');
+  useEffect(() => {
+    if (imageReady) return undefined;
+    if (priority || isSelected || typeof IntersectionObserver === 'undefined') { setImageReady(true); return undefined; }
+    const host = imageHost.current;
+    if (!host) return undefined;
+    // Native lazy loading may fetch a long mobile grid before it is visible.
+    // Keep every card keyboard-accessible, but defer offscreen image requests.
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setImageReady(true); observer.disconnect(); }
+    }, {rootMargin:'120px 0px',threshold:0.01});
+    observer.observe(host);
+    return () => observer.disconnect();
+  }, [imageReady, priority, isSelected]);
 
   // Usa a variante 'card' para a grade, mas garante que pegamos a imagem real do manifesto se disponível
   const styleImage = getStyleImageUrl({ slug: slug, variant: 'card' }) || style.image;
@@ -30,8 +43,9 @@ const StyleCard = ({
       }`}
       role="button"
       tabIndex={0}
-      aria-label={isSelected ? t('moodboardCore.card.removeStyle', { name }) : t('moodboardCore.card.selectStyle', { name })}
+      aria-label={`${isSelected ? 'Remover' : 'Selecionar'} estilo ${name}`}
       aria-pressed={isSelected}
+      onFocusCapture={() => setImageReady(true)}
       onClick={() => onSelect(style)}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -41,14 +55,15 @@ const StyleCard = ({
         }
       }}
     >
-      <div className="aspect-[4/3] overflow-hidden relative">
-        <img
+      <div ref={imageHost} className="aspect-[4/3] overflow-hidden relative bg-slate-800/40">
+        {(imageReady || priority || isSelected) && <img
           src={styleImage}
           alt={name}
           className={`w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 ${isSelected ? 'opacity-100' : 'opacity-70 group-hover:opacity-90'}`}
-          loading="lazy"
-          onError={(e) => { e.currentTarget.src = withBasePath('/images/banners/MARCENARIA.webp'); }}
-        />
+          loading={priority ? 'eager' : 'lazy'}
+          decoding="async"
+          onError={(e) => { const fallback = withBasePath('/images/banners/MARCENARIA.webp'); if (!e.currentTarget.src.endsWith(fallback)) e.currentTarget.src = fallback; }}
+        />}
         {/* Overlay gradient para legibilidade */}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
       </div>
@@ -63,25 +78,25 @@ const StyleCard = ({
       {/* Favorite button */}
       <button
         type="button"
-        aria-label={isFavorite ? t('moodboardCore.card.removeFavorite', { name }) : t('moodboardCore.card.addFavorite', { name })}
+        aria-label={`${isFavorite ? 'Remover' : 'Adicionar'} ${name} dos favoritos`}
         aria-pressed={isFavorite}
-        title={isFavorite ? t('moodboardCore.card.removeFavoriteTitle') : t('moodboardCore.card.addFavoriteTitle')}
+        title={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
         onClick={(e) => {
           e.stopPropagation();
           onFavorite?.(style);
         }}
-        className={`absolute top-2 right-2 w-11 h-11 rounded-full flex items-center justify-center transition-all ${
+        className={`absolute top-2 right-2 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-all ${
           isFavorite
             ? 'bg-red-500 text-white'
             : 'bg-black/40 text-white/70 hover:bg-black/60 hover:text-white backdrop-blur-sm'
         }`}
       >
-        <Heart className={`w-5 h-5 ${isFavorite ? 'fill-current' : ''}`} />
+        <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-current' : ''}`} />
       </button>
 
       {/* Content */}
       <div className="absolute bottom-0 left-0 right-0 p-3">
-        <h3 className="text-white font-medium text-sm mb-1">{name}</h3>
+        <p className="text-white font-medium text-sm mb-1">{name}</p>
         
         {/* Tags - Compactas no Studio */}
         <div className="flex flex-wrap gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">

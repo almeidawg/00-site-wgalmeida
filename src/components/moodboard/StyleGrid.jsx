@@ -1,47 +1,48 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useId } from 'react';
 import { motion, AnimatePresence } from '@/lib/motion-lite';
-import { Search, Grid, List } from 'lucide-react';
+import { Search, Grid, List, Check } from 'lucide-react';
 import StyleCard from './StyleCard';
-import { useTranslation } from 'react-i18next';
 import { styleCatalog } from '@/utils/styleCatalog';
 
-// Carrega todos os estilos do catálogo oficial
 const ALL_STYLES = styleCatalog;
 
-// Gera categorias únicas baseadas no catálogo
-const CATEGORIES = [
-  { id: 'todos', name: 'Todos' },
-  ...Array.from(new Set(styleCatalog.map(s => s.category)))
-    .filter(Boolean)
-    .map(cat => ({ 
-      id: cat, 
-      name: cat.charAt(0).toUpperCase() + cat.slice(1) 
-    }))
-];
-
-const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
-  const { t } = useTranslation();
+const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3, lizInsight }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeCategory, setActiveCategory] = useState('todos');
   const [viewMode, setViewMode] = useState('grid');
-  const [favorites, setFavorites] = useState([]);
+  const [favorites, setFavorites] = useState(() => {
+    try { const value = JSON.parse(localStorage.getItem('wg-moodboard-favorites-v1') || '[]'); return Array.isArray(value) ? value.filter(v => typeof v === 'string') : []; } catch { return []; }
+  });
+  useEffect(() => { try { localStorage.setItem('wg-moodboard-favorites-v1', JSON.stringify(favorites)); } catch { /* keep session preference */ } }, [favorites]);
+  const [isListOpen, setIsListOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const comboRef = useRef(null);
+  const listId = useId();
 
   const filteredStyles = useMemo(() => {
-    return ALL_STYLES.filter((style) => {
-      const matchesSearch =
-        style.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        style.excerpt?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        style.tags?.some((tag) => tag.toLowerCase().includes(searchTerm.toLowerCase()));
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return ALL_STYLES;
+    return ALL_STYLES.filter((style) =>
+      style.title.toLowerCase().includes(term) ||
+      style.excerpt?.toLowerCase().includes(term) ||
+      style.category?.toLowerCase().includes(term) ||
+      style.tags?.some((tag) => tag.toLowerCase().includes(term))
+    );
+  }, [searchTerm]);
 
-      const matchesCategory =
-        activeCategory === 'todos' || style.category === activeCategory;
-
-      return matchesSearch && matchesCategory;
-    });
-  }, [searchTerm, activeCategory]);
+  useEffect(() => {
+    if (!isListOpen) return undefined;
+    const handlePointerDown = (event) => {
+      if (comboRef.current && !comboRef.current.contains(event.target)) setIsListOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+    };
+  }, [isListOpen]);
 
   const handleStyleSelect = (style) => {
-    // Normalização absoluta: o catálogo oficial usa 'slug'
     const styleKey = style.slug || style.id;
     const isSelected = selectedStyles.some((s) => (s.slug || s.id) === styleKey);
 
@@ -62,20 +63,42 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
     }
   };
 
+  const handleInputKeyDown = (event) => {
+    if (event.key === 'Escape') { setIsListOpen(false); setActiveIndex(-1); return; }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setIsListOpen(true);
+      setActiveIndex(current => {
+        if (!filteredStyles.length) return -1;
+        if (!isListOpen || current < 0) return event.key === 'ArrowDown' ? 0 : filteredStyles.length - 1;
+        return (current + (event.key === 'ArrowDown' ? 1 : -1) + filteredStyles.length) % filteredStyles.length;
+      });
+    }
+    if (event.key === 'Enter' && isListOpen && filteredStyles[activeIndex]) {
+      event.preventDefault(); handleStyleSelect(filteredStyles[activeIndex]);
+    }
+  };
+
+  useEffect(() => {
+    if (isListOpen && activeIndex >= 0) document.getElementById(listId + '-option-' + activeIndex)?.scrollIntoView?.({block:'nearest'});
+  }, [isListOpen, activeIndex, listId]);
+
   return (
     <div className="space-y-4">
-      {/* Header Compacto para Sidebar */}
-      <div className="flex items-center justify-between">
-        <p className="text-[10px] text-slate-500 uppercase font-bold tracking-widest">
-          {selectedStyles.length}/{maxStyles} {t('moodboardCore.grid.selected')}
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
+        <p className="whitespace-nowrap text-[11px] text-slate-400 font-normal">
+          {selectedStyles.length}/{maxStyles} Selecionados
         </p>
-        <div className="flex items-center gap-1">
+        <div className="col-span-3 row-start-2 flex min-w-0 items-center gap-2 md:col-span-1 md:col-start-2 md:row-start-1" aria-label="Orientação da Liz">
+          {lizInsight && <><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-wg-orange text-[10px] font-medium text-white">Liz</span><p role="status" className="min-w-0 text-xs leading-snug text-slate-300">{lizInsight}</p></>}
+        </div>
+        <div className="col-start-3 row-start-1 flex items-center gap-1">
           <button
             type="button"
-            aria-label={t('moodboardCore.grid.gridView')}
+            aria-label="Visualizar estilos em grade"
             aria-pressed={viewMode === 'grid'}
             onClick={() => setViewMode('grid')}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded ${
+            className={`relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded ${
               viewMode === 'grid' ? 'bg-wg-orange text-white' : 'text-slate-500 hover:text-slate-300'
             }`}
           >
@@ -83,10 +106,10 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
           </button>
           <button
             type="button"
-            aria-label={t('moodboardCore.grid.listView')}
+            aria-label="Visualizar estilos em lista"
             aria-pressed={viewMode === 'list'}
             onClick={() => setViewMode('list')}
-            className={`inline-flex min-h-11 min-w-11 items-center justify-center p-2 rounded ${
+            className={`relative min-h-[44px] min-w-[44px] flex items-center justify-center rounded ${
               viewMode === 'list' ? 'bg-wg-orange text-white' : 'text-slate-500 hover:text-slate-300'
             }`}
           >
@@ -95,39 +118,68 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
         </div>
       </div>
 
-      {/* Search and Filter Compacto */}
-      <div className="space-y-3">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500 w-3.5 h-3.5" />
-          <input
-            type="text"
-            aria-label={t('moodboardCore.grid.filterAria')}
-            placeholder={t('moodboardCore.grid.filterPlaceholder')}
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="min-h-11 w-full pl-9 pr-4 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-700"
-          />
-        </div>
+      <div ref={comboRef} className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-500 w-3.5 h-3.5" />
+        <input
+          type="text"
+          role="combobox"
+          aria-label="Filtrar estilos"
+          aria-expanded={isListOpen}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={isListOpen && activeIndex >= 0 ? listId + '-option-' + activeIndex : undefined}
+          autoComplete="off"
+          placeholder="Filtrar estilos..."
+          value={searchTerm}
+          onFocus={() => setIsListOpen(true)}
+          onClick={() => setIsListOpen(true)}
+          onKeyDown={handleInputKeyDown}
+          onChange={(e) => {
+            setSearchTerm(e.target.value);
+            setActiveIndex(-1);
+            setIsListOpen(true);
+          }}
+          className="w-full pl-9 pr-4 min-h-[44px] py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 focus:ring-1 focus:ring-wg-orange outline-none transition-all placeholder:text-slate-400"
+        />
 
-        <div className="flex flex-wrap gap-1">
-          {CATEGORIES.map((category) => (
-            <button
-              type="button"
-              key={category.id}
-              onClick={() => setActiveCategory(category.id)}
-              className={`min-h-11 px-3 py-2 rounded-lg text-[10px] font-bold uppercase tracking-tighter transition-all ${
-                activeCategory === category.id
-                  ? 'bg-slate-200 text-slate-900'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
-              }`}
-            >
-              {t(`moodboardCore.grid.categories.${category.id}`, { defaultValue: category.name })}
-            </button>
-          ))}
-        </div>
+        {isListOpen && (
+          <ul
+            id={listId}
+            role="listbox"
+            aria-label="Estilos disponíveis"
+            aria-multiselectable="true"
+            className="absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-1 shadow-2xl custom-scrollbar"
+          >
+            {filteredStyles.map((style, index) => {
+              const styleKey = style.slug || style.id;
+              const isSelected = selectedStyles.some((s) => (s.slug || s.id) === styleKey);
+              const isBlocked = !isSelected && selectedStyles.length >= maxStyles;
+              return (
+                <li key={styleKey} id={listId + '-option-' + index} role="option" aria-selected={isSelected} aria-disabled={isBlocked}>
+                  <button
+                    type="button"
+                    tabIndex={-1}
+                    disabled={isBlocked}
+                    onClick={() => handleStyleSelect(style)}
+                    className={`flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+                      isSelected ? 'bg-wg-orange/15 text-white' : index === activeIndex ? 'bg-slate-800 ring-1 ring-wg-orange text-white' : 'text-slate-300 hover:bg-slate-800'
+                    }`}
+                  >
+                    <span className="truncate">{style.title}</span>
+                    {isSelected && <Check className="w-3.5 h-3.5 shrink-0 text-wg-orange" aria-hidden="true" />}
+                  </button>
+                </li>
+              );
+            })}
+            {filteredStyles.length === 0 && (
+              <li role="presentation" className="px-3 py-4 text-center text-[10px] font-bold uppercase text-slate-600">
+                Nenhum estilo encontrado
+              </li>
+            )}
+          </ul>
+        )}
       </div>
 
-      {/* Grid de Estilos */}
       <motion.div
         layout
         className={
@@ -137,7 +189,7 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
         }
       >
         <AnimatePresence>
-          {filteredStyles.map((style) => (
+          {filteredStyles.map((style, index) => (
             <motion.div
               key={style.slug || style.id}
               layout
@@ -148,6 +200,7 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
             >
               <StyleCard
                 style={style}
+                priority={index < 4}
                 isSelected={selectedStyles.some((s) => (s.slug || s.id) === (style.slug || style.id))}
                 onSelect={handleStyleSelect}
                 onFavorite={handleFavorite}
@@ -160,7 +213,7 @@ const StyleGrid = ({ selectedStyles, onStylesChange, maxStyles = 3 }) => {
 
       {filteredStyles.length === 0 && (
         <div className="text-center py-8">
-          <p className="text-[10px] text-slate-300 uppercase font-bold">{t('moodboardCore.grid.noneFound')}</p>
+          <p className="text-[10px] text-slate-600 uppercase font-bold">Nenhum estilo encontrado</p>
         </div>
       )}
     </div>

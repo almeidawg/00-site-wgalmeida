@@ -1,0 +1,78 @@
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import MoodboardStepSearch from '@/components/moodboard/MoodboardStepSearch';
+import { readMoodboardCatalog } from '@/services/moodboardCatalog';
+vi.mock('@/services/moodboardCatalog', async importOriginal => ({...await importOriginal(),readMoodboardCatalog:vi.fn()}));
+const product = {id:'a', title:'Rodapé branco', supplier_name:'Leroy Merlin', currency:'BRL', mode:'affiliate', purchasable:false,
+  price_in_cents:2000, image:'https://images.example/a.jpg', external_link:'https://partner.example/item', collections:[{collection_id:'Rodapés'}],variants:[{sku:'R1'}]};
+describe('commercial moodboard search', () => {
+  it('shows disabled state without invented offers and exposes one combined category and free search without supplier filters', async () => {
+    readMoodboardCatalog.mockResolvedValue({status:'unconfigured',products:[]});
+    render(<MoodboardStepSearch mode="finishes" onAssetAdd={vi.fn()}/>);
+    expect(await screen.findByText('Catálogo comercial ainda não habilitado neste ambiente.')).toBeInTheDocument();
+    const input = screen.getByRole('combobox',{name:'Buscar produtos no catálogo'});
+    expect(input).toHaveValue('');
+    fireEvent.click(screen.getByRole('button',{name:'Selecionar categoria'}));
+    expect(screen.getByRole('option',{name:'Todas as categorias'})).toHaveAttribute('aria-selected','true');
+    expect(screen.getByRole('option',{name:'Rodapés'})).toBeInTheDocument();
+    expect(screen.getByRole('combobox',{name:'Buscar produtos no catálogo'})).toBeEnabled();
+    expect(screen.queryByRole('button',{name:'Mercado Livre'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'Westwing'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('link',{name:'Consultar oferta'})).not.toBeInTheDocument();
+  });
+  it('filters approved offers and adds a safe asset without a price', async () => {
+    readMoodboardCatalog.mockResolvedValue({status:'ready',products:[product]});
+    const onAssetAdd=vi.fn();
+    render(<MoodboardStepSearch mode="finishes" onAssetAdd={onAssetAdd}/>);
+    expect(await screen.findByText('Rodapé branco')).toBeInTheDocument();
+    expect(screen.getByRole('link',{name:'Consultar oferta'})).toHaveAttribute('href',product.external_link);
+    fireEvent.click(screen.getByRole('button',{name:'Adicionar'}));
+    expect(onAssetAdd).toHaveBeenCalledWith(expect.objectContaining({offerId:'a',url:product.image,priceMinor:null}));
+    const search = screen.getByRole('combobox',{name:'Buscar produtos no catálogo'});
+    fireEvent.click(screen.getByRole('button',{name:'Selecionar categoria'}));
+    fireEvent.click(screen.getByRole('option',{name:'Rodapés'}));
+    expect(screen.getByRole('button',{name:'Remover categoria Rodapés'})).toBeInTheDocument();
+    fireEvent.change(search,{target:{value:'preto'}});
+    await waitFor(()=>expect(screen.queryByText('Rodapé branco')).not.toBeInTheDocument());
+    fireEvent.change(search,{target:{value:'rodape branco'}});
+    expect(await screen.findByText('Rodapé branco')).toBeInTheDocument();
+    fireEvent.change(search,{target:{value:'pisos'}});
+    fireEvent.keyDown(search,{key:'ArrowDown'});
+    fireEvent.keyDown(search,{key:'Enter'});
+    expect(screen.getByRole('button',{name:'Remover categoria Pisos'})).toBeInTheDocument();
+    await waitFor(()=>expect(screen.queryByText('Rodapé branco')).not.toBeInTheDocument());
+  });
+  it('uses decoration categories and free search without supplier tags', async () => {
+    readMoodboardCatalog.mockResolvedValue({status:'ready',products:[product]});
+    render(<MoodboardStepSearch mode="decor" onAssetAdd={vi.fn()}/>);
+    expect(await screen.findByText('Nenhum produto homologado encontrado para estes filtros.')).toBeInTheDocument();
+    const input = screen.getByRole('combobox',{name:'Buscar produtos no catálogo'});
+    expect(input).toHaveValue('');
+    fireEvent.click(screen.getByRole('button',{name:'Selecionar categoria'}));
+    expect(screen.getByRole('option',{name:'Todas as categorias'})).toHaveAttribute('aria-selected','true');
+    expect(screen.getByRole('option',{name:'Mobiliário'})).toBeInTheDocument();
+    expect(screen.queryByRole('option',{name:'Rodapés'})).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox',{name:'Buscar produtos no catálogo'})).toBeEnabled();
+    expect(screen.queryByRole('button',{name:'Westwing'})).not.toBeInTheDocument();
+    expect(screen.queryByRole('button',{name:'Leroy Merlin'})).not.toBeInTheDocument();
+  });
+  it('combines category selection, free typing and reset in the same control', async () => {
+    readMoodboardCatalog.mockResolvedValue({status:'ready',products:[product]});
+    render(<MoodboardStepSearch mode="finishes" onAssetAdd={vi.fn()}/>);
+    expect(await screen.findByText('Rodapé branco')).toBeInTheDocument();
+    const input=screen.getByRole('combobox',{name:'Buscar produtos no catálogo'});
+    fireEvent.change(input,{target:{value:'rodapes'}});
+    fireEvent.keyDown(input,{key:'ArrowDown'});
+    fireEvent.keyDown(input,{key:'Enter'});
+    expect(input).toHaveValue('');
+    expect(screen.getByRole('button',{name:'Remover categoria Rodapés'})).toBeInTheDocument();
+    fireEvent.change(input,{target:{value:'branco'}});
+    expect(screen.getByText('Rodapé branco')).toBeInTheDocument();
+    fireEvent.keyDown(input,{key:'Escape'});
+    expect(input).toHaveAttribute('aria-expanded','false');
+    fireEvent.click(screen.getByRole('button',{name:'Remover categoria Rodapés'}));
+    expect(input).toHaveValue('branco');
+    expect(screen.queryByRole('button',{name:'Remover categoria Rodapés'})).not.toBeInTheDocument();
+  });
+});

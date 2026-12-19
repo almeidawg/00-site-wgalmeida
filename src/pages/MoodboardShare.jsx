@@ -1,83 +1,26 @@
-import React, { Suspense, lazy, useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { useSearchParams, useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from '@/lib/motion-lite';
-import { Download, CheckCircle2, ShieldCheck, Sparkles, ArrowRight, Loader2 } from 'lucide-react';
+import { Download, ShieldCheck, Sparkles, ArrowRight, Loader2 } from 'lucide-react';
 import { MoodboardCanvas } from '@/components/moodboard';
 import BrandStar from '@/components/BrandStar';
 import Seo from '@/components/SEO';
 import { styleCatalog } from '@/utils/styleCatalog';
 import useMoodboardExport from '@/hooks/useMoodboardExport';
-import { decodeMoodboardShare } from '@/contexts/MoodboardContext';
-
-const MoodboardSocialPanel = lazy(() => import('@/components/moodboard/MoodboardSocialPanel'));
-
-const createValidationCode = () => {
-  const bytes = new Uint8Array(4);
-  globalThis.crypto.getRandomValues(bytes);
-  return Array.from(bytes, (value) => value.toString(36).padStart(2, '0'))
-    .join('')
-    .slice(0, 6)
-    .toUpperCase();
-};
+import { decodeSharePayload } from '@/utils/moodboardSharePayload';
 
 const MoodboardShare = () => {
   const [searchParams] = useSearchParams();
   const { shareId } = useParams();
-  const [showIntro, setShowIntro] = useState(true);
-  const [dbData, setDbData] = useState(null);
-  const [dbLoading, setDbLoading] = useState(!!shareId);
-  const [dbError, setDbError] = useState(false);
+  const [showIntro, setShowIntro] = useState(false);
   const encodedData = searchParams.get('v');
-  const validationCode = useMemo(createValidationCode, []);
   const { exportAsPDF, isExporting, error: exportError } = useMoodboardExport();
 
-  // Modo persistente: buscar do Supabase
-  useEffect(() => {
-    if (!shareId) return undefined;
-    let cancelled = false;
-    setDbLoading(true);
-
-    import('@/services/moodboardShareService')
-      .then(async ({ getMoodboardShare, incrementViews }) => {
-        const row = await getMoodboardShare(shareId);
-        if (cancelled) return;
-        const resolvedStyles = (row.styles || []).map(slug =>
-          styleCatalog.find(s => (s.slug || s.id) === slug)
-        ).filter(Boolean);
-        setDbData({
-          projectName: row.project_name,
-          clientName: row.client_name,
-          colors: row.colors || [],
-          styles: resolvedStyles,
-          customImages: (row.images || []).map((img, i) => ({
-            id: `db-${i}`,
-            url: img.u,
-            thumb: img.u,
-            name: img.t || `Referência ${i + 1}`,
-            price: img.p,
-            source: img.s,
-          })),
-          likes: row.likes || 0,
-          shareUrl: `${window.location.origin}/moodboard/s/${shareId}`,
-        });
-        incrementViews(shareId).catch(() => {});
-      })
-      .catch(() => {
-        if (!cancelled) setDbError(true);
-      })
-      .finally(() => {
-        if (!cancelled) setDbLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [shareId]);
-
+  // Legacy persistent route is disabled until the canonical WGEasy access contract is attested.
   const legacyData = useMemo(() => {
     if (!encodedData) return null;
     try {
-      const decoded = decodeMoodboardShare(encodedData);
+      const decoded = decodeSharePayload(encodedData);
       if (!decoded) return null;
       const resolvedStyles = (decoded.s || []).map(slug =>
         styleCatalog.find(s => (s.slug || s.id) === slug)
@@ -87,7 +30,6 @@ const MoodboardShare = () => {
         projectName: decoded.p || 'Meu Novo Refúgio',
         clientName: decoded.n || 'Visitante',
         colors: decoded.c || [],
-        selectedMaterials: decoded.m || [],
         styles: resolvedStyles,
         customImages: (decoded.i || []).map((img, index) => ({
           id: `share-${index + 1}`,
@@ -95,10 +37,8 @@ const MoodboardShare = () => {
           thumb: img.u,
           title: img.t,
           name: img.t || `Referência ${index + 1}`,
-          source: img.src || 'share',
-          price: img.p, quantity: img.q, priceKind: img.k, category: img.g,
+          source: 'share',
         })),
-        likes: 0,
         shareUrl: window.location.href,
       };
     } catch (err) {
@@ -107,8 +47,8 @@ const MoodboardShare = () => {
     }
   }, [encodedData]);
 
-  // Dados finais: DB tem prioridade sobre Base64 legado
-  const data = dbData || legacyData;
+  // A rota persistente permanece desabilitada até o vínculo canônico.
+  const data = shareId ? null : legacyData;
 
   // Efeito de entrada: esconde a intro após 3 segundos
   useEffect(() => {
@@ -116,19 +56,11 @@ const MoodboardShare = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  if (dbLoading) {
-    return (
-      <div className="min-h-screen bg-[#0a0a0b] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-wg-orange animate-spin" />
-      </div>
-    );
-  }
-
-  if (!data || dbError) {
+  if (!data) {
     return (
       <div className="min-h-screen bg-[#0a0a0b] text-slate-200 flex flex-col items-center justify-center p-6 text-center">
         <BrandStar className="w-12 h-12 text-wg-orange mb-6" />
-        <h1 className="text-2xl font-medium font-playfair italic mb-4">Dossiê não encontrado</h1>
+        <h1 className="text-2xl font-medium font-playfair italic mb-4">{shareId ? 'Compartilhamento persistente indisponível' : 'Dossiê não encontrado'}</h1>
         <Link to="/moodboard/studio" className="px-6 py-3 bg-wg-orange text-white rounded-xl font-bold">Criar meu projeto</Link>
       </div>
     );
@@ -137,7 +69,7 @@ const MoodboardShare = () => {
   return (
     <>
       <Seo title={`${data.projectName} | Dossiê WG Almeida`} noindex />
-      
+
       <AnimatePresence>
         {showIntro && (
           <motion.div 
@@ -190,7 +122,7 @@ const MoodboardShare = () => {
 
            <div className="flex items-center gap-4">
               <Link to="/moodboard/studio" className="hidden sm:flex items-center gap-2 px-5 py-2.5 bg-slate-900 border border-white/10 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
-                 <Sparkles size={14} className="text-wg-orange" /> Editar no Studio
+                 <Sparkles size={14} className="text-wg-orange" /> Criar meu moodboard
               </Link>
               <button
                 type="button"
@@ -212,7 +144,7 @@ const MoodboardShare = () => {
         )}
 
         <main className="max-w-6xl mx-auto w-full py-16 px-6 space-y-32 relative z-10">
-          
+
           {/* Hero: Moodboard Principal */}
           <section className="space-y-10">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
@@ -221,12 +153,12 @@ const MoodboardShare = () => {
                   <h2 className="text-4xl font-playfair italic text-white">A Alma do Projeto</h2>
                </div>
                <div className="flex items-center gap-4 text-slate-500 font-mono text-[10px] bg-white/5 px-4 py-2 rounded-full border border-white/5">
-                  <CheckCircle2 size={12} className="text-green-500" /> CÓDIGO DE VALIDAÇÃO: {validationCode}
+                  Apresentação de referência • sem aprovação técnica
                </div>
             </div>
-            
+
             <div className="relative rounded-[48px] overflow-hidden border border-white/10 shadow-2xl bg-slate-900/40 p-4 md:p-8 aspect-[16/10] md:aspect-video group">
-              <MoodboardCanvas projectName={data.projectName} colors={data.colors} styles={data.styles} customImages={data.customImages} selectedMaterials={data.selectedMaterials || []} />
+              <MoodboardCanvas projectName={data.projectName} colors={data.colors} styles={data.styles} customImages={data.customImages} />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0b] via-transparent to-transparent opacity-40 pointer-events-none" />
             </div>
           </section>
@@ -281,13 +213,13 @@ const MoodboardShare = () => {
                       className="group bg-slate-900/50 rounded-3xl overflow-hidden border border-white/5"
                     >
                        <div className="aspect-square overflow-hidden bg-white/5">
-                          <img src={img.url} alt={img.title} className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110" />
+                          <img src={img.url} referrerPolicy="no-referrer" alt={img.title} className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110" />
                        </div>
                        <div className="p-5 space-y-1">
                           <p className="text-[10px] text-white font-bold truncate uppercase tracking-tight">{img.title || 'Item Selecionado'}</p>
                           <div className="flex justify-between items-center">
                              <span className="text-[9px] text-slate-500 uppercase tracking-tighter">REF-WG-{idx+100}</span>
-                             <span className="text-[9px] text-wg-orange font-bold uppercase tracking-tighter">Validado</span>
+                             <span className="text-[9px] text-wg-orange font-bold uppercase tracking-tighter">Referência</span>
                           </div>
                        </div>
                     </motion.div>
@@ -295,17 +227,6 @@ const MoodboardShare = () => {
                </div>
             </section>
           </div>
-
-          {/* Social: curtidas + comentários */}
-          {shareId && (
-            <Suspense fallback={null}>
-              <MoodboardSocialPanel
-                shareId={shareId}
-                initialLikes={data.likes || 0}
-                shareUrl={data.shareUrl || window.location.href}
-              />
-            </Suspense>
-          )}
 
           {/* Rodapé Dossiê: Garantia e Próximos Passos */}
           <footer className="pt-24 pb-40">
@@ -321,7 +242,7 @@ const MoodboardShare = () => {
                    <div className="space-y-4">
                       <h3 className="text-3xl md:text-5xl font-playfair italic text-white">Sua obra em boas mãos.</h3>
                       <p className="text-white/80 text-lg font-light leading-relaxed">
-                        Este dossiê técnico agora faz parte do nosso ecossistema de inteligência. A Liz e nosso time de engenharia estão prontos para transformar este moodboard em um cronograma de execução real.
+                        Esta apresentação reúne referências visuais. Se desejar, solicite uma avaliação técnica da proposta ao nosso time.
                       </p>
                    </div>
                    <Link to="/solicite-proposta" className="inline-flex items-center gap-3 px-12 py-6 bg-white text-slate-900 rounded-3xl font-bold text-lg hover:bg-slate-100 transition-all shadow-2xl hover:-translate-y-1">
@@ -332,11 +253,9 @@ const MoodboardShare = () => {
 
              <div className="mt-12 flex flex-col items-center gap-4 opacity-40 grayscale hover:opacity-100 hover:grayscale-0 transition-all">
                 <div className="flex gap-12 items-center">
-                   <span className="text-[10px] font-bold uppercase tracking-widest text-white">WGEASY CRM</span>
-                   <span className="text-[10px] font-bold uppercase tracking-widest text-white">OBRA EASY PIPELINE</span>
-                   <span className="text-[10px] font-bold uppercase tracking-widest text-white">WESTWING CONNECT</span>
+
                 </div>
-                <p className="text-[9px] font-mono text-slate-500">WG ALMEIDA DOSSIER VISUAL - DOCUMENTO SEGURO</p>
+                <p className="text-[9px] font-mono text-slate-500">WG Almeida · Apresentação visual</p>
              </div>
           </footer>
         </main>

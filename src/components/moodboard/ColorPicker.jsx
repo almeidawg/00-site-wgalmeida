@@ -1,33 +1,16 @@
 import React, { useState, useRef } from 'react';
 import { motion, AnimatePresence } from '@/lib/motion-lite';
-import { Check, Plus, X, Upload, Link as LinkIcon, Pipette } from 'lucide-react';
+import { Plus, X, Upload, Link as LinkIcon, Pipette } from 'lucide-react';
 import ColorEyedropper from './ColorEyedropper';
 
-import { styleCatalog } from '@/utils/styleCatalog';
-
-// Gera as paletas dinamicamente a partir do catálogo completo de estilos
-const PRESET_PALETTES = styleCatalog.reduce((acc, style) => {
-  if (style.colors && style.colors.length > 0) {
-    acc[style.slug || style.id] = {
-      name: style.name || style.title,
-      colors: style.colors
-    };
-  }
-  return acc;
-}, {});
-
-const ColorSwatch = ({ color, isSelected, onClick, onRemove }) => (
-  <button
-    type="button"
-    className={`h-11 w-11 rounded-full relative shadow-lg border-2 shrink-0 flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-wg-orange ${isSelected ? 'border-orange-500 shadow-orange-500/20' : 'border-white/10'}`}
-    style={{ backgroundColor: color }}
-    aria-label={onRemove ? `Remover cor ${color}` : `Selecionar cor ${color}`}
-    aria-pressed={onRemove ? undefined : isSelected}
-    title={onRemove ? `Remover cor ${color}` : `Selecionar cor ${color}`}
-    onClick={() => onRemove ? onRemove(color) : onClick(color)}
-  >
-    {onRemove ? <span className="flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white"><X size={14} /></span> : isSelected ? <Check className="w-4 h-4 text-white drop-shadow-lg" /> : null}
-  </button>
+const ColorSwatch = ({ color, onRemove }) => (
+  <div className="flex shrink-0 items-center gap-1 rounded-xl border border-white/10 p-1">
+    <span className="h-9 w-9 rounded-full border-2 border-white/10" style={{backgroundColor:color}} title={color} aria-label={color}/>
+    <button type="button" aria-label={`Remover cor ${color}`} title={`Remover cor ${color}`}
+      onClick={() => onRemove(color)} className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-400 hover:text-red-400 focus-visible:ring-2 focus-visible:ring-wg-orange">
+      <X size={16}/>
+    </button>
+  </div>
 );
 
 const ColorPicker = ({
@@ -36,12 +19,12 @@ const ColorPicker = ({
   maxColors = 10
 }) => {
   const [customColor, setCustomColor] = useState('#000000');
-  const [activeCategory, setActiveCategory] = useState(Object.keys(PRESET_PALETTES)[0] || 'moderno');
 
   // States para o Extrator de Cores
   const [extractorImage, setExtractorImage] = useState(null);
   const [urlInput, setUrlInput] = useState('');
   const [showUrlInput, setShowUrlInput] = useState(false);
+  const [imageError, setImageError] = useState('');
   const fileInputRef = useRef(null);
 
   const handleColorSelect = (color) => {
@@ -56,49 +39,41 @@ const ColorPicker = ({
     onColorsChange(selectedColors.filter((c) => c !== color));
   };
 
+  const normalizedColor = /^#[0-9a-f]{6}$/i.test(customColor.trim()) ? customColor.trim().toUpperCase() : null;
   const handleAddCustomColor = () => {
-    if (/^#[0-9a-f]{6}$/i.test(customColor) && !selectedColors.some(c => c.toLowerCase() === customColor.toLowerCase()) && selectedColors.length < maxColors) {
-      onColorsChange([...selectedColors, customColor]);
+    if (normalizedColor && !selectedColors.some(c => c.toUpperCase() === normalizedColor) && selectedColors.length < maxColors) {
+      onColorsChange([...selectedColors, normalizedColor]);
     }
-  };
-
-  const handleApplyPalette = (paletteKey) => {
-    const paletteColors = PRESET_PALETTES[paletteKey].colors;
-    const newColors = [...selectedColors];
-
-    paletteColors.forEach(color => {
-      if (!newColors.includes(color) && newColors.length < maxColors) {
-        newColors.push(color);
-      }
-    });
-
-    onColorsChange(newColors);
   };
 
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type) || file.size > 8 * 1024 * 1024) { setImageError('Selecione uma imagem JPG, PNG, WebP ou GIF de até 8 MB.'); return; }
+      setImageError('');
       const reader = new FileReader();
       reader.onload = (event) => setExtractorImage(event.target?.result);
+      reader.onerror = () => setImageError('Não foi possível ler a imagem.');
       reader.readAsDataURL(file);
     }
   };
 
   const handleUrlSubmit = () => {
-    if (urlInput.trim()) {
-      setExtractorImage(urlInput);
-      setShowUrlInput(false);
-    }
+    try {
+      const url = new URL(urlInput.trim());
+      if (url.protocol !== 'https:' || url.username || url.password) throw new Error('invalid');
+      setImageError(''); setExtractorImage(url.href); setShowUrlInput(false);
+    } catch { setImageError('Informe um link HTTPS válido, sem credenciais.'); }
   };
 
   return (
-    <div className="space-y-6 text-slate-200">
+    <div className="space-y-3 text-slate-200">
       {/* 1. Sua Seleção Atual */}
       <div className="bg-slate-950/40 p-4 rounded-2xl border border-slate-800/50">
-        <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">
+        <h2 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">
           Sua Seleção ({selectedColors.length}/{maxColors})
-        </h3>
-        <div className="flex flex-nowrap items-center gap-2 overflow-x-auto pb-2 custom-scrollbar min-h-[50px]">
+        </h2>
+        <div className="flex flex-wrap items-center gap-2 min-h-[50px]">
           {selectedColors.length === 0 ? (
             <p className="text-slate-600 text-[10px] uppercase font-bold italic py-2">Selecione estilos ou use o conta-gotas</p>
           ) : (
@@ -106,145 +81,37 @@ const ColorPicker = ({
               <ColorSwatch
                 key={color}
                 color={color}
-                isSelected={false}
-                onClick={() => {}}
                 onRemove={handleRemoveColor}
-                size="md"
               />
             ))
           )}
         </div>
       </div>
 
-      {/* 2. Extrator de Cores Inteligente (CONTA-GOTAS) */}
-      <div className="bg-slate-950/30 p-4 rounded-2xl border border-slate-800/50 space-y-4">
-        <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
-          <Pipette className="w-3.5 h-3.5 text-wg-orange" />
-          Identificar cores de imagem
-        </h3>
-
-        {!extractorImage ? (
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center gap-2 p-4 rounded-xl border border-white/5 bg-white/5 hover:bg-white/10 transition-all group"
-            >
-              <Upload size={18} className="text-slate-500 group-hover:text-wg-orange" />
-              <span className="text-[9px] font-bold uppercase tracking-tighter">Upload</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowUrlInput(!showUrlInput)}
-              className="flex flex-col items-center gap-2 p-4 rounded-xl border border-white/5 bg-white/5 hover:bg-white/10 transition-all group"
-            >
-              <LinkIcon size={18} className="text-slate-500 group-hover:text-wg-orange" />
-              <span className="text-[9px] font-bold uppercase tracking-tighter">Link / URL</span>
-            </button>
-            <input type="file" aria-label="Enviar imagem para identificar cores" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept="image/*" />
+      <section className="rounded-xl border border-slate-800/50 bg-slate-950/30 p-3 space-y-3" aria-label="Ferramentas de cores">
+        <h2 className="flex items-center gap-2 text-sm font-light text-slate-300"><Pipette size={16} className="text-wg-orange"/> Adicionar cores</h2>
+        <div className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-2">
+          <button type="button" onClick={()=>fileInputRef.current?.click()} aria-label="Upload" title="Identificar cores de imagem" className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2 text-xs hover:text-wg-orange focus-visible:ring-2 focus-visible:ring-wg-orange"><Upload size={16}/><span className="hidden sm:inline">Upload</span><span className="sr-only sm:hidden" aria-hidden="true">Upload</span></button>
+          <button type="button" onClick={()=>setShowUrlInput(v=>!v)} aria-label="Link / URL" aria-expanded={showUrlInput} className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2 text-xs hover:text-wg-orange focus-visible:ring-2 focus-visible:ring-wg-orange"><LinkIcon size={16}/><span className="hidden sm:inline">Link / URL</span><span className="sr-only sm:hidden" aria-hidden="true">Link / URL</span></button>
+          <div className="flex min-w-0 items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 px-1">
+            <input type="color" aria-label="Selecionar cor personalizada" value={normalizedColor || '#000000'} onChange={e=>setCustomColor(e.target.value)} className="h-11 w-8 shrink-0 cursor-pointer bg-transparent"/>
+            <input type="text" aria-label="Código hexadecimal da cor personalizada" value={customColor} onChange={e=>setCustomColor(e.target.value)} onKeyDown={e=>{if(e.key==='Enter')handleAddCustomColor();}} className="min-w-0 flex-1 bg-transparent text-xs text-slate-200 outline-none" placeholder="#000000"/>
+            <button type="button" aria-label="Adicionar cor personalizada" title="Adicionar cor personalizada" onClick={handleAddCustomColor} disabled={!normalizedColor || selectedColors.length>=maxColors || selectedColors.some(c=>c.toUpperCase()===normalizedColor)} className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-lg bg-wg-orange text-white disabled:opacity-30"><Plus size={16}/></button>
           </div>
-        ) : (
-          <ColorEyedropper
-            imageUrl={extractorImage}
-            onColorPick={handleColorSelect}
-            onClose={() => setExtractorImage(null)}
-          />
-        )}
-
-        <AnimatePresence>
-          {showUrlInput && (
-            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="pt-2">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  aria-label="Link da imagem para identificar cores"
-                  placeholder="Cole o link da imagem..."
-                  value={urlInput}
-                  onChange={(e) => setUrlInput(e.target.value)}
-                  className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs outline-none focus:ring-1 focus:ring-wg-orange"
-                />
-                <button type="button" onClick={handleUrlSubmit} className="min-h-11 px-3 bg-wg-orange text-white rounded-xl text-[9px] font-bold uppercase tracking-widest">
-                  OK
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* 3. Paletas de Estilo (Presets) */}
-      <div className="space-y-4">
-        <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">Inspirado nos Estilos</h3>
-        <div className="flex flex-wrap gap-1 max-h-[100px] overflow-y-auto pr-1 custom-scrollbar">
-          {Object.entries(PRESET_PALETTES).map(([key, item]) => (
-            <button
-              type="button"
-              key={key}
-              onClick={() => setActiveCategory(key)}
-              className={`min-h-11 px-3 py-2 rounded-lg text-[9px] font-bold uppercase tracking-tighter transition-all border ${
-                activeCategory === key
-                  ? 'bg-orange-600 text-white border-orange-500 shadow-lg'
-                  : 'bg-slate-900/50 text-slate-500 border-slate-800 hover:border-slate-700 hover:text-slate-300'
-              }`}
-            >
-              {item.name}
-            </button>
-          ))}
         </div>
+        <input type="file" aria-label="Enviar imagem para identificar cores" ref={fileInputRef} onChange={handleFileUpload} className="hidden" accept="image/jpeg,image/png,image/webp,image/gif"/>
+        {imageError && <p role="alert" className="text-xs text-red-400">{imageError}</p>}
+        <AnimatePresence>{showUrlInput && <motion.div className="flex gap-2"><input type="text" aria-label="Link da imagem para identificar cores" placeholder="Cole o link da imagem..." value={urlInput} onChange={e=>setUrlInput(e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-800 bg-slate-950 px-3 text-xs"/><button type="button" onClick={handleUrlSubmit} className="min-h-[44px] rounded-lg bg-wg-orange px-3 text-xs text-white">OK</button></motion.div>}</AnimatePresence>
+        {extractorImage && <ColorEyedropper imageUrl={extractorImage} onColorPick={handleColorSelect} onClose={()=>setExtractorImage(null)}/>}
+      </section>
 
-        <div className="bg-slate-950/30 p-4 rounded-2xl border border-slate-800/50 flex items-center justify-between">
-          <div className="flex gap-2 overflow-x-auto pb-1 custom-scrollbar">
-            {PRESET_PALETTES[activeCategory]?.colors.map((color) => (
-              <ColorSwatch
-                key={color}
-                color={color}
-                isSelected={selectedColors.includes(color)}
-                onClick={handleColorSelect}
-                size="sm"
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => handleApplyPalette(activeCategory)}
-            className="ml-2 min-h-11 shrink-0 px-3 py-2 bg-slate-800 text-slate-300 rounded-lg hover:bg-slate-700 hover:text-white transition-all flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest"
-          >
-            <Plus size={12} className="text-wg-orange" /> Mesclar
-          </button>
+      <section className="rounded-xl border border-slate-800/50 bg-slate-950/30 p-3 space-y-2" aria-label="Referências oficiais de tinta">
+        <p className="text-xs text-slate-400">Catálogos ainda não sincronizados com o WG Store. Consulte as paletas oficiais dos fabricantes:</p>
+        <div className="flex flex-wrap gap-2">
+          <a href="https://www.suvinil.com.br/paleta-de-cores" target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center rounded-lg border border-slate-800 px-3 text-xs text-slate-300 hover:text-white">Paleta Suvinil</a>
+          <a href="https://www.coral.com.br/pt/paletas-de-cor" target="_blank" rel="noopener noreferrer" className="flex min-h-[44px] items-center rounded-lg border border-slate-800 px-3 text-xs text-slate-300 hover:text-white">Paleta Coral</a>
         </div>
-      </div>
-
-      {/* 4. Customização Manual */}
-      <div className="bg-slate-950/30 p-4 rounded-2xl border border-slate-800/50">
-        <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3">Customização Manual</h3>
-        <div className="flex items-center gap-3">
-          <input
-            type="color"
-            aria-label="Selecionar cor personalizada"
-            value={/^#[0-9a-f]{6}$/i.test(customColor) ? customColor : '#000000'}
-            onChange={(e) => setCustomColor(e.target.value)}
-            className="w-11 h-11 shrink-0 rounded-lg cursor-pointer bg-transparent border-none"
-          />
-          <input
-            type="text"
-            aria-label="Código hexadecimal da cor personalizada"
-            value={customColor}
-            onChange={(e) => setCustomColor(e.target.value)}
-            className="min-h-11 min-w-0 flex-1 bg-slate-950 border border-slate-800 rounded-lg py-2 px-3 text-xs font-mono text-slate-400 focus:border-wg-orange outline-none transition-all"
-            placeholder="#000000"
-          />
-          <button
-            type="button"
-            aria-label="Adicionar cor personalizada"
-            title="Adicionar cor personalizada"
-            onClick={handleAddCustomColor}
-            disabled={selectedColors.length >= maxColors || !/^#[0-9a-f]{6}$/i.test(customColor)}
-            className="flex min-h-11 min-w-11 items-center justify-center p-2 bg-wg-orange text-white rounded-lg hover:bg-[#de5423] transition-all disabled:opacity-30"
-          >
-            <Plus size={16} />
-          </button>
-        </div>
-      </div>
+      </section>
     </div>
   );
 };
