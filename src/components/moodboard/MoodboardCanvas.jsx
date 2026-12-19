@@ -138,7 +138,7 @@ const MoodboardCanvas = ({
           </p>
         </div>
       ) : (
-        <div className="flex-1 overflow-y-auto custom-scrollbar px-3 sm:px-5 pb-20 space-y-8 relative z-10">
+        <div className="wg-dossier flex-1 overflow-y-auto custom-scrollbar px-3 sm:px-5 pb-20 space-y-8 relative z-10">
 
           {/* Progress Indicator */}
           <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
