@@ -389,7 +389,8 @@ const createViteConfig = (isDev) => ({
               return "vendor-icons";
             }
             // React core - critico, carrega primeiro
-            if (reactPathMarkers.some((marker) => id.includes(marker))) {
+            // country-flag-icons/react/ casaria com "/react/" e inflaria o vendor-react (gate: 230 KB): fica com quem importa (campo de WhatsApp).
+            if (!id.includes("country-flag-icons") && reactPathMarkers.some((marker) => id.includes(marker))) {
               return "vendor-react";
             }
             // UI components
