@@ -1,265 +1,193 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useSearchParams, useParams, Link } from 'react-router-dom';
-import { motion, AnimatePresence } from '@/lib/motion-lite';
-import { Download, ShieldCheck, Sparkles, ArrowRight, Loader2 } from 'lucide-react';
-import { MoodboardCanvas } from '@/components/moodboard';
+import { Download, ShieldCheck, Sparkles, ArrowRight, ChevronDown } from 'lucide-react';
 import BrandStar from '@/components/BrandStar';
 import Seo from '@/components/SEO';
 import { styleCatalog } from '@/utils/styleCatalog';
-import useMoodboardExport from '@/hooks/useMoodboardExport';
 import { decodeSharePayload } from '@/utils/moodboardSharePayload';
+import { OBRA_CATEGORIES } from '@/services/moodboardCatalog';
+import useDayNight from '@/hooks/useDayNight';
+import DayNightToggle from '@/components/moodboard/DayNightToggle';
+import MoodboardLeadGate, { readLead } from '@/components/moodboard/MoodboardLeadGate';
+
+const SectionTitle = ({ kicker, title, sub }) => (
+  <div className="space-y-2">
+    <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-wg-orange">{kicker}</p>
+    <h2 className="font-playfair text-3xl italic leading-tight text-white sm:text-4xl">{title}</h2>
+    {sub && <p className="max-w-2xl text-sm font-light leading-relaxed text-slate-400">{sub}</p>}
+  </div>
+);
+
+const ItemGrid = ({ items }) => (
+  <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+    {items.map(img => (
+      <li key={img.id} className="overflow-hidden rounded-2xl border border-white/5 bg-slate-900/50">
+        <div className="aspect-square bg-white/5">
+          <img src={img.url} referrerPolicy="no-referrer" loading="lazy" alt={img.title || 'Item selecionado'} className="h-full w-full object-cover" />
+        </div>
+        <p className="line-clamp-2 p-3 text-xs leading-snug text-slate-200">{img.title || 'Item selecionado'}</p>
+      </li>
+    ))}
+  </ul>
+);
 
 const MoodboardShare = () => {
   const [searchParams] = useSearchParams();
   const { shareId } = useParams();
-  const [showIntro, setShowIntro] = useState(false);
+  const { theme, toggle } = useDayNight();
+  const [gateOpen, setGateOpen] = useState(false);
   const encodedData = searchParams.get('v');
-  const { exportAsPDF, isExporting, error: exportError } = useMoodboardExport();
 
-  // Legacy persistent route is disabled until the canonical WGEasy access contract is attested.
+  // A rota persistente (/moodboard/s/:id) segue desabilitada ate o vinculo canonico.
   const legacyData = useMemo(() => {
     if (!encodedData) return null;
     try {
       const decoded = decodeSharePayload(encodedData);
       if (!decoded) return null;
-      const resolvedStyles = (decoded.s || []).map(slug =>
-        styleCatalog.find(s => (s.slug || s.id) === slug)
-      ).filter(Boolean);
-
+      const styles = (decoded.s || []).map(slug => styleCatalog.find(s => (s.slug || s.id) === slug)).filter(Boolean);
+      const all = (decoded.i || []).map((img, index) => ({
+        id: 'share-' + (index + 1), url: img.u, title: img.t, kind: img.k, category: img.c,
+      }));
+      // Curadoria: so acabamentos e decoracao. Material de obra fica no memorial tecnico.
+      const items = all.filter(img => !OBRA_CATEGORIES.has(img.category));
       return {
         projectName: decoded.p || 'Meu Novo Refúgio',
         clientName: decoded.n || 'Visitante',
         colors: decoded.c || [],
-        styles: resolvedStyles,
-        customImages: (decoded.i || []).map((img, index) => ({
-          id: `share-${index + 1}`,
-          url: img.u,
-          thumb: img.u,
-          title: img.t,
-          name: img.t || `Referência ${index + 1}`,
-          source: 'share',
-        })),
-        shareUrl: window.location.href,
+        styles,
+        finishes: items.filter(i => i.kind === 'finishes'),
+        decor: items.filter(i => i.kind === 'decor'),
+        others: items.filter(i => i.kind !== 'finishes' && i.kind !== 'decor'),
       };
-    } catch (err) {
-      console.error('Erro ao decodificar projeto:', err);
+    } catch {
       return null;
     }
   }, [encodedData]);
 
-  // A rota persistente permanece desabilitada até o vínculo canônico.
   const data = shareId ? null : legacyData;
-
-  // Efeito de entrada: esconde a intro após 3 segundos
-  useEffect(() => {
-    const timer = setTimeout(() => setShowIntro(false), 3500);
-    return () => clearTimeout(timer);
-  }, []);
 
   if (!data) {
     return (
-      <div className="min-h-screen bg-[#0a0a0b] text-slate-200 flex flex-col items-center justify-center p-6 text-center">
-        <BrandStar className="w-12 h-12 text-wg-orange mb-6" />
-        <h1 className="text-2xl font-medium font-playfair italic mb-4">{shareId ? 'Compartilhamento persistente indisponível' : 'Dossiê não encontrado'}</h1>
-        <Link to="/moodboard/studio" className="px-6 py-3 bg-wg-orange text-white rounded-xl font-bold">Criar meu projeto</Link>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#0a0a0b] p-6 text-center text-slate-200">
+        <BrandStar className="mb-6 h-12 w-12 text-wg-orange" />
+        <h1 className="mb-4 font-playfair text-2xl italic">{shareId ? 'Compartilhamento persistente indisponível' : 'Dossiê não encontrado'}</h1>
+        <Link to="/moodboard/studio" className="rounded-xl bg-wg-orange px-6 py-3 font-bold text-white">Criar meu projeto</Link>
       </div>
     );
   }
 
+  const hasItems = data.finishes.length + data.decor.length + data.others.length > 0;
+  const savePdf = () => { if (readLead()) window.print(); else setGateOpen(true); };
+  const nav = [
+    ['estilos', 'Estilos', data.styles.length > 0],
+    ['paleta', 'Paleta', data.colors.length > 0],
+    ['curadoria', 'Curadoria', hasItems],
+  ].filter(([, , show]) => show);
+
   return (
     <>
-      <Seo title={`${data.projectName} | Dossiê WG Almeida`} noindex />
+      <Seo title={data.projectName + ' | Dossiê WG Almeida'} noindex />
+      <style>{'@media print{header,[data-no-print]{display:none!important}body{background:#fff!important}}'}</style>
 
-      <AnimatePresence>
-        {showIntro && (
-          <motion.div 
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.1 }}
-            transition={{ duration: 1, ease: "easeInOut" }}
-            className="fixed inset-0 z-[300] bg-[#0a0a0b] flex flex-col items-center justify-center text-center p-6"
-          >
-             <motion.div
-               initial={{ y: 20, opacity: 0 }}
-               animate={{ y: 0, opacity: 1 }}
-               transition={{ delay: 0.5 }}
-               className="space-y-6"
-             >
-                <BrandStar className="w-16 h-16 text-wg-orange mx-auto animate-pulse" />
-                <div className="space-y-2">
-                   <h2 className="text-sm font-bold uppercase tracking-[0.4em] text-slate-500">Aguardamos por você</h2>
-                   <h3 className="text-4xl md:text-6xl font-playfair italic text-white">Seja bem-vindo, {data.clientName}</h3>
-                </div>
-                <motion.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: "100%" }}
-                  transition={{ duration: 2, delay: 1 }}
-                  className="h-[1px] bg-gradient-to-r from-transparent via-wg-orange to-transparent max-w-xs mx-auto"
-                />
-                <p className="text-xs text-slate-500 font-mono tracking-widest uppercase">Gerando sua experiência imersiva...</p>
-             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="min-h-screen bg-[#0a0a0b] text-slate-200 flex flex-col relative">
-        {/* Marca d'água de luxo no fundo */}
-        <div className="fixed inset-0 overflow-hidden pointer-events-none opacity-20">
-           <div className="absolute top-[-10%] left-[-5%] text-[20vw] font-bold text-white/[0.02] whitespace-nowrap select-none">WG ALMEIDA STUDIO</div>
-        </div>
-
-        {/* Header Profissional */}
-        <header className="h-24 border-b border-white/5 flex items-center justify-between px-8 bg-[#0a0a0b]/80 backdrop-blur-xl sticky top-0 z-50">
-           <div className="flex items-center gap-8">
-              <Link to="/">
-                <BrandStar className="w-8 h-8 text-wg-orange hover:scale-110 transition-transform" />
-              </Link>
-              <div className="h-6 w-[1px] bg-slate-800" />
-              <div className="flex flex-col">
-                <h1 className="text-lg font-medium text-white italic font-playfair leading-tight">{data.projectName}</h1>
-                <span className="text-[9px] text-slate-500 font-bold uppercase tracking-widest">Dossiê de Curadoria Técnica</span>
-              </div>
-           </div>
-
-           <div className="flex items-center gap-4">
-              <Link to="/moodboard/studio" className="hidden sm:flex items-center gap-2 px-5 py-2.5 bg-slate-900 border border-white/10 rounded-xl text-xs font-bold text-slate-400 hover:text-white transition-all">
-                 <Sparkles size={14} className="text-wg-orange" /> Criar meu moodboard
-              </Link>
-              <button
-                type="button"
-                onClick={() => exportAsPDF('moodboard-canvas')}
-                disabled={isExporting}
-                aria-label="Salvar dossiê em PDF"
-                className="flex items-center gap-2 px-6 py-3 bg-wg-orange text-white rounded-xl text-xs font-bold hover:bg-wg-orange/90 transition-all shadow-[0_0_30px_rgba(242,92,38,0.3)] disabled:opacity-60 disabled:cursor-wait"
-              >
-                 {isExporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-                 {isExporting ? 'Gerando PDF...' : 'Salvar PDF'}
+      <div id="share-dossie" className="min-h-screen bg-[#0a0a0b] text-slate-200">
+        <header className="sticky top-0 z-40 border-b border-white/5 bg-[#0a0a0b]/90 backdrop-blur-xl">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link to="/" aria-label="Página inicial WG Almeida"><BrandStar className="h-7 w-7 text-wg-orange" /></Link>
+              <span className="truncate font-playfair text-base italic text-white">{data.projectName}</span>
+            </div>
+            <nav aria-label="Seções do dossiê" className="hidden items-center gap-6 text-xs text-slate-400 md:flex">
+              {nav.map(([id, label]) => <a key={id} href={'#' + id} className="hover:text-white">{label}</a>)}
+            </nav>
+            <div className="flex items-center gap-2">
+              <DayNightToggle theme={theme} onToggle={toggle} />
+              <button type="button" onClick={savePdf} aria-label="Salvar dossiê em PDF" className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-wg-orange px-4 text-xs font-semibold text-white">
+                <Download size={14} aria-hidden="true" /> <span className="hidden sm:inline">Salvar PDF</span>
               </button>
-           </div>
+            </div>
+          </div>
         </header>
 
-        {exportError && (
-          <div role="alert" className="max-w-6xl mx-auto w-full px-6 pt-6 text-sm text-red-300">
-            Não foi possível gerar o PDF agora. Tente novamente.
-          </div>
-        )}
-
-        <main className="max-w-6xl mx-auto w-full py-16 px-6 space-y-32 relative z-10">
-
-          {/* Hero: Moodboard Principal */}
-          <section className="space-y-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-               <div className="space-y-2">
-                  <h3 className="text-[10px] font-bold text-wg-orange uppercase tracking-[0.4em]">01. Conceito Visual</h3>
-                  <h2 className="text-4xl font-playfair italic text-white">A Alma do Projeto</h2>
-               </div>
-               <div className="flex items-center gap-4 text-slate-500 font-mono text-[10px] bg-white/5 px-4 py-2 rounded-full border border-white/5">
-                  Apresentação de referência • sem aprovação técnica
-               </div>
-            </div>
-
-            <div className="relative rounded-[48px] overflow-hidden border border-white/10 shadow-2xl bg-slate-900/40 p-4 md:p-8 aspect-[16/10] md:aspect-video group">
-              <MoodboardCanvas projectName={data.projectName} colors={data.colors} styles={data.styles} customImages={data.customImages} />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0b] via-transparent to-transparent opacity-40 pointer-events-none" />
-            </div>
+        <main>
+          <section className="mx-auto max-w-6xl px-4 pb-14 pt-14 sm:px-6 sm:pt-20">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-wg-orange">01. Conceito Visual</p>
+            <h1 className="mt-3 break-words font-playfair text-4xl italic leading-tight text-white sm:text-6xl">{data.projectName}</h1>
+            <p className="mt-4 max-w-2xl text-base font-light leading-relaxed text-slate-300">
+              {data.clientName !== 'Visitante' ? 'Preparado para ' + data.clientName + '. ' : ''}
+              Referências de estilo, paleta e peças selecionadas para este projeto. Apresentação visual, sem aprovação técnica.
+            </p>
+            {data.styles.length > 0 && (
+              <div className="mt-6 flex flex-wrap gap-2">
+                {data.styles.map(s => <span key={s.slug || s.id} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200">{s.name}</span>)}
+              </div>
+            )}
+            <a href={'#' + (nav[0]?.[0] || 'curadoria')} className="mt-10 inline-flex items-center gap-2 text-xs text-slate-400 hover:text-white">
+              Ver o projeto <ChevronDown size={14} aria-hidden="true" />
+            </a>
           </section>
 
-          {/* Grid de Especificações */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-20">
-            {/* Coluna 01: Estilos e Conceitos */}
-            <section className="space-y-12">
-               <div className="space-y-6">
-                  <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] border-l-2 border-wg-orange pl-4">Definição de Estilos</h3>
-                  <div className="space-y-4">
-                    {data.styles.map((style, idx) => (
-                      <motion.div 
-                        key={style.slug || style.id || style.name}
-                        initial={{ x: -20, opacity: 0 }}
-                        whileInView={{ x: 0, opacity: 1 }}
-                        transition={{ delay: idx * 0.1 }}
-                        className="p-8 bg-gradient-to-br from-white/[0.05] to-transparent rounded-[32px] border border-white/5 hover:border-wg-orange/20 transition-colors"
-                      >
-                         <h4 className="text-xl font-medium text-white mb-3">{style.name}</h4>
-                         <p className="text-sm text-slate-400 leading-relaxed font-light">{style.excerpt}</p>
-                         <div className="flex flex-wrap gap-2 pt-6">
-                            {style.tags?.map(tag => <span key={tag} className="text-[10px] text-slate-500 font-medium px-3 py-1 bg-white/5 rounded-full">#{tag}</span>)}
-                         </div>
-                      </motion.div>
-                    ))}
-                  </div>
-               </div>
-
-               {/* Coluna 02: Paleta Técnica */}
-               <div className="space-y-8 pt-8">
-                  <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] border-l-2 border-wg-orange pl-4">Paleta Cromática Técnica</h3>
-                  <div className="grid grid-cols-5 gap-4">
-                      {data.colors.map((color, idx) => (
-                        <div key={color} className="group">
-                          <div className="aspect-[3/4] rounded-2xl shadow-xl border border-white/10 transition-transform group-hover:scale-105" style={{ backgroundColor: color }} />
-                          <p className="text-[10px] font-mono text-center text-slate-600 mt-3">{color.toUpperCase()}</p>
-                        </div>
-                      ))}
-                  </div>
-               </div>
+          {data.styles.length > 0 && (
+            <section id="estilos" className="mx-auto max-w-6xl scroll-mt-20 space-y-8 px-4 py-14 sm:px-6">
+              <SectionTitle kicker="Estilos escolhidos" title="A identidade do projeto" sub="As imagens abaixo são as referências de estilo que guiam a composição." />
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {data.styles.map(style => (
+                  <article key={style.slug || style.id || style.name} className="overflow-hidden rounded-3xl border border-white/5 bg-slate-900/50">
+                    {style.image && <img src={style.image} alt={'Referência do estilo ' + style.name} loading="lazy" className="aspect-[4/3] w-full object-cover" />}
+                    <div className="space-y-2 p-5">
+                      <h3 className="text-lg text-white">{style.name}</h3>
+                      {style.excerpt && <p className="text-sm font-light leading-relaxed text-slate-400">{style.excerpt}</p>}
+                    </div>
+                  </article>
+                ))}
+              </div>
             </section>
+          )}
 
-            {/* Coluna 02: Itens e Ativos */}
-            <section className="space-y-10">
-               <h3 className="text-[10px] font-bold text-slate-500 uppercase tracking-[0.3em] border-l-2 border-wg-orange pl-4">Curadoria de Mobiliário e Acabamentos</h3>
-               <div className="grid grid-cols-2 gap-4">
-                  {data.customImages.map((img, idx) => (
-                    <motion.div 
-                      key={img.id || img.url}
-                      whileHover={{ y: -10 }}
-                      className="group bg-slate-900/50 rounded-3xl overflow-hidden border border-white/5"
-                    >
-                       <div className="aspect-square overflow-hidden bg-white/5">
-                          <img src={img.url} referrerPolicy="no-referrer" alt={img.title} className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110" />
-                       </div>
-                       <div className="p-5 space-y-1">
-                          <p className="text-[10px] text-white font-bold truncate uppercase tracking-tight">{img.title || 'Item Selecionado'}</p>
-                          <div className="flex justify-between items-center">
-                             <span className="text-[9px] text-slate-500 uppercase tracking-tighter">REF-WG-{idx+100}</span>
-                             <span className="text-[9px] text-wg-orange font-bold uppercase tracking-tighter">Referência</span>
-                          </div>
-                       </div>
-                    </motion.div>
-                  ))}
-               </div>
+          {data.colors.length > 0 && (
+            <section id="paleta" className="mx-auto max-w-6xl scroll-mt-20 space-y-8 px-4 py-14 sm:px-6">
+              <SectionTitle kicker="Paleta" title="Cores do projeto" />
+              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-10">
+                {data.colors.map(color => (
+                  <li key={color}>
+                    <div data-keep-color className="aspect-[3/4] rounded-2xl border border-white/10 shadow-xl" style={{ backgroundColor: color }} />
+                    <p className="mt-2 text-center font-mono text-[11px] text-slate-400">{color.toUpperCase()}</p>
+                  </li>
+                ))}
+              </ul>
             </section>
-          </div>
+          )}
 
-          {/* Rodapé Dossiê: Garantia e Próximos Passos */}
-          <footer className="pt-24 pb-40">
-             <div className="bg-gradient-to-br from-wg-orange to-wg-orange-dark rounded-[64px] p-12 md:p-20 text-center relative overflow-hidden shadow-2xl">
-                {/* Background Decor */}
-                <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-[120px] -mr-48 -mt-48" />
-                <div className="absolute bottom-0 left-0 w-64 h-64 bg-black/20 rounded-full blur-[100px] -ml-32 -mb-32" />
+          {hasItems && (
+            <section id="curadoria" className="mx-auto max-w-6xl scroll-mt-20 space-y-12 px-4 py-14 sm:px-6">
+              <SectionTitle kicker="Curadoria" title="Acabamentos e decoração" sub="Peças e acabamentos visíveis no ambiente. Materiais de obra seguem no memorial técnico." />
+              {data.finishes.length > 0 && <div className="space-y-4"><h3 className="text-sm font-medium uppercase tracking-widest text-slate-300">Acabamentos</h3><ItemGrid items={data.finishes} /></div>}
+              {data.decor.length > 0 && <div className="space-y-4"><h3 className="text-sm font-medium uppercase tracking-widest text-slate-300">Decoração</h3><ItemGrid items={data.decor} /></div>}
+              {data.others.length > 0 && <div className="space-y-4"><h3 className="text-sm font-medium uppercase tracking-widest text-slate-300">Referências</h3><ItemGrid items={data.others} /></div>}
+            </section>
+          )}
 
-                <div className="relative z-10 max-w-2xl mx-auto space-y-10">
-                   <div className="w-20 h-20 bg-white/20 backdrop-blur-md rounded-3xl flex items-center justify-center text-white mx-auto shadow-xl border border-white/20">
-                      <ShieldCheck size={40} />
-                   </div>
-                   <div className="space-y-4">
-                      <h3 className="text-3xl md:text-5xl font-playfair italic text-white">Sua obra em boas mãos.</h3>
-                      <p className="text-white/80 text-lg font-light leading-relaxed">
-                        Esta apresentação reúne referências visuais. Se desejar, solicite uma avaliação técnica da proposta ao nosso time.
-                      </p>
-                   </div>
-                   <Link to="/solicite-proposta" className="inline-flex items-center gap-3 px-12 py-6 bg-white text-slate-900 rounded-3xl font-bold text-lg hover:bg-slate-100 transition-all shadow-2xl hover:-translate-y-1">
-                      Agendar Reunião de Viabilidade <ArrowRight size={20} />
-                   </Link>
-                </div>
-             </div>
-
-             <div className="mt-12 flex flex-col items-center gap-4 opacity-40 grayscale hover:opacity-100 hover:grayscale-0 transition-all">
-                <div className="flex gap-12 items-center">
-
-                </div>
-                <p className="text-[9px] font-mono text-slate-500">WG Almeida · Apresentação visual</p>
-             </div>
-          </footer>
+          <section data-no-print className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6">
+            <div className="rounded-[32px] bg-gradient-to-br from-wg-orange to-wg-orange-dark p-8 text-center sm:p-14">
+              <ShieldCheck size={36} className="mx-auto text-white" aria-hidden="true" />
+              <h2 className="mt-5 font-playfair text-3xl italic text-white sm:text-4xl">Sua obra em boas mãos.</h2>
+              <p className="mx-auto mt-3 max-w-xl text-base font-light text-white/85">Esta apresentação reúne referências visuais. Se desejar, solicite uma avaliação técnica da proposta ao nosso time.</p>
+              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <Link to="/solicite-proposta" className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-white px-8 text-sm font-bold text-slate-900">Agendar reunião de viabilidade <ArrowRight size={16} aria-hidden="true" /></Link>
+                <Link to="/moodboard/studio" className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl border border-white/40 px-6 text-sm text-white"><Sparkles size={14} aria-hidden="true" /> Criar meu moodboard</Link>
+              </div>
+            </div>
+            <p className="mt-8 text-center font-mono text-[10px] text-slate-500">WG Almeida · Apresentação visual</p>
+          </section>
         </main>
       </div>
+
+      <MoodboardLeadGate
+        isOpen={gateOpen}
+        initialProfile="client"
+        projectName={data.projectName}
+        onClose={() => setGateOpen(false)}
+        onDone={() => { setGateOpen(false); setTimeout(() => window.print(), 100); }}
+      />
     </>
   );
 };

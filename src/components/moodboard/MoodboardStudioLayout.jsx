@@ -15,10 +15,11 @@ import {
   Heart
 } from 'lucide-react';
 import BrandStar from '@/components/BrandStar';
+import DayNightToggle from '@/components/moodboard/DayNightToggle';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
-const MoodboardStudioLayout = ({ children, renderCanvas, activeTab, onTabChange, saveMessage, storageStatus, shareLink, shareOpen, shareMode, onShareMode, onPublicSnapshot, onExportDraft, onImportDraft, onCloseShare, onClear, lizInsight }) => {
+const MoodboardStudioLayout = ({ theme, onToggleTheme, children, renderCanvas, activeTab, onTabChange, saveMessage, storageStatus, shareLink, shareOpen, shareMode, onShareMode, onPublicSnapshot, onExportDraft, onImportDraft, onCloseShare, onClear, lizInsight }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { t } = useTranslation();
@@ -134,6 +135,7 @@ const MoodboardStudioLayout = ({ children, renderCanvas, activeTab, onTabChange,
            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 p-1.5 bg-slate-950/95 rounded-xl border border-white/10 shadow-lg z-20 lg:z-40">
               <button type="button" onClick={onClear} aria-label="Limpar composição" className="min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-white/10 rounded-lg transition-colors text-slate-400 hover:text-white" title={t('moodboardPage.studio.tooltips.clear')}><Trash2 size={20}/></button>
               <div className="w-[1px] h-8 bg-white/10 mx-2" />
+              {onToggleTheme && <DayNightToggle theme={theme} onToggle={onToggleTheme} className="mr-1 border-0 bg-transparent" />}
               <button type="button" onClick={toggleFullscreen} aria-label={isFullscreen ? 'Sair da tela cheia' : 'Entrar em tela cheia'} aria-pressed={isFullscreen} className="min-h-[44px] min-w-[44px] flex items-center justify-center bg-wg-orange/10 text-wg-orange rounded-lg border border-wg-orange/20" title={t('moodboardPage.studio.tooltips.fullscreen')}><Maximize2 size={20}/></button>
            </div>
         </div>

@@ -28,6 +28,10 @@ export const CATEGORIES = {
     ['cozinha', 'Utensílios e cozinha', ['utensilios', 'utensilios de cozinha', 'panelas', 'mesa posta', 'louca de mesa', 'cutelaria', 'cozinha']],
   ],
 };
+// Categorias de material de obra: entram no memorial tecnico, mas nao na apresentacao ao cliente.
+export const OBRA_CATEGORIES = new Set(['eletrica', 'hidraulica', 'impermeabilizacao', 'obra']);
+export const isPresentable = asset => !(asset?.kind === 'wg-store-offer' && OBRA_CATEGORIES.has(asset.category));
+
 export const PROVIDERS = {
   finishes: [['leroy', 'Leroy Merlin'], ['mercado-livre', 'Mercado Livre'], ['portobello', 'Portobello'], ['partners', 'Outros fornecedores']],
   decor: [['westwing', 'Westwing'], ['mercado-livre', 'Mercado Livre'], ['partners', 'Outros fornecedores']],

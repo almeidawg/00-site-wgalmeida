@@ -1,6 +1,6 @@
 // URL-only snapshots are public, not authenticated storage. Reject embedded/local
 // images and oversized links instead of silently omitting project content.
-export const MAX_SHARE_PAYLOAD = 6000;
+export const MAX_SHARE_PAYLOAD = 8000;
 const safeText = (value, limit = 120) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
 export const safeShareImage = value => {
   if (typeof value !== 'string' || value.length > 2048) return null;
@@ -22,7 +22,9 @@ export function sanitizeShareData(raw) {
     s:(Array.isArray(raw.s) ? raw.s : []).filter(value => typeof value === 'string' && /^[a-z0-9-]{1,80}$/.test(value)).slice(0,3),
     i:(Array.isArray(raw.i) ? raw.i : []).slice(0,12).flatMap(item => {
       const u = safeShareImage(item?.u);
-      return u ? [{u,t:safeText(item.t)}] : [];
+      const k = item?.k === 'finishes' || item?.k === 'decor' ? item.k : undefined;
+      const c = typeof item?.c === 'string' && /^[a-z0-9-]{1,40}$/.test(item.c) ? item.c : undefined;
+      return u ? [{u,t:safeText(item.t),...(k ? {k} : {}),...(c ? {c} : {})}] : [];
     })
   };
 }

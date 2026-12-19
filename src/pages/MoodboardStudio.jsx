@@ -9,6 +9,8 @@ import {
 import MoodboardStepSearch from '@/components/moodboard/MoodboardStepSearch';
 import MoodboardLeadModal from '@/components/moodboard/MoodboardLeadModal';
 import useMoodboardExport from '@/hooks/useMoodboardExport';
+import useDayNight from '@/hooks/useDayNight';
+import MoodboardLeadGate, { readLead } from '@/components/moodboard/MoodboardLeadGate';
 import Seo from '@/components/SEO';
 import { useState, useEffect, useRef } from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
@@ -28,12 +30,22 @@ const StudioContent = () => {
   const draftFileInput=useRef(null);
 
   const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
+  const pendingAction = useRef(null);
+  const { theme, toggle: toggleTheme } = useDayNight();
+  // Compartilhar, salvar e baixar exigem cadastro do lead (uma vez por navegador).
+  const requireLead = fn => () => {
+    if (readLead()) { fn(); return; }
+    pendingAction.current = fn;
+    setGateOpen(true);
+  };
 
   const {
     colors,
     styles,
     customImages,
     selectedMaterials,
+    projectName,
     updateColors,
     updateStyles,
     removeCustomImage,
@@ -170,11 +182,11 @@ const StudioContent = () => {
             studioMode
             sidebarOpen={sidebarOpen}
             onOpenSidebar={onOpenSidebar}
-            onSave={handleSave}
+            onSave={requireLead(handleSave)}
             isSaving={isSaving}
             storageStatus={storageStatus}
-            onDownload={handleDownload}
-            onExportPDF={handlePDF}
+            onDownload={requireLead(handleDownload)}
+            onExportPDF={requireLead(handlePDF)}
             onShare={handleShare}
             isExporting={isExporting}
           />
@@ -185,7 +197,9 @@ const StudioContent = () => {
         shareOpen={shareOpen}
         shareMode={shareMode}
         onShareMode={mode=>{setShareMode(mode);setShareLink('');setSaveMessage('');}}
-        onPublicSnapshot={handlePublicSnapshot}
+        onPublicSnapshot={requireLead(handlePublicSnapshot)}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onExportDraft={handleExportDraft}
         onImportDraft={()=>draftFileInput.current?.click()}
         onCloseShare={() => {setShareOpen(false);setShareMode('');setShareLink('');}}
@@ -300,6 +314,13 @@ const StudioContent = () => {
          </div>
       </MoodboardStudioLayout>
 
+      <MoodboardLeadGate
+        isOpen={gateOpen}
+        initialProfile={shareMode}
+        projectName={projectName}
+        onClose={() => { pendingAction.current = null; setGateOpen(false); }}
+        onDone={() => { setGateOpen(false); const run = pendingAction.current; pendingAction.current = null; if (run) run(); }}
+      />
       <MoodboardLeadModal
         isOpen={isLeadModalOpen}
         onClose={() => setIsLeadModalOpen(false)}

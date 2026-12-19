@@ -225,7 +225,7 @@ export const MoodboardProvider = ({ children }) => {
     const payload = encodeSharePayload({
       p:projectName, n:clientName || 'Visitante', c:colors,
       s:styles.map(s => s.slug || s.id),
-      i:customImages.map(img => ({u:img.url || img.thumb || '',t:img.name || img.title || ''})),
+      i:customImages.map(img => ({u:img.url || img.thumb || '',t:img.name || img.title || '',k:img.kind === 'wg-store-offer' ? img.catalogMode : undefined,c:img.kind === 'wg-store-offer' ? img.category : undefined})),
     });
     return payload ? `${window.location.origin}/moodboard/share?v=${encodeURIComponent(payload)}` : null;
   }, [projectName, colors, styles, customImages]);

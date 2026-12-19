@@ -1214,3 +1214,7 @@
   }
 
 }
+
+/* Moodboard: modo dia. Inverte o tema escuro e preserva fotos e video. */
+html.wg-day { filter: invert(1) hue-rotate(180deg); background: #0a0a0b; }
+html.wg-day img, html.wg-day video, html.wg-day canvas, html.wg-day iframe, html.wg-day [data-keep-color] { filter: invert(1) hue-rotate(180deg); }
