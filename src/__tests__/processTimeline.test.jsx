@@ -115,9 +115,8 @@ describe('timeline de /processo proporcional a metragem (ICCRI)', () => {
     const { container } = renderProcess();
     setScenario(container, 'reform', 160);
     expect(readTotals(container).monthsText).toContain('faixa do perfil: 2 a 8 meses');
-    // estimatedDataText existe no objeto de copy; a pagina ainda nao o renderiza, entao confere a fonte.
+    expect(screen.getByTestId('process-estimate-note').textContent).toContain('baseadas nas faixas de prazo do ICCRI');
     const source = readFileSync('src/pages/Process.jsx', 'utf8');
-    expect(source).toContain('proporcionais à metragem e baseadas nas faixas de prazo do ICCRI');
     expect(source).toContain('proportional to the area and based on ICCRI timeline ranges');
     expect(source).not.toContain('calculadas localmente a partir da metodologia WG Almeida');
   });

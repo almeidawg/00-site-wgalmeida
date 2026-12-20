@@ -481,6 +481,9 @@ const Process = () => {
                 <p className="text-xs font-light text-white/60 mt-3" data-testid="process-iccri-months">
                   {totalMonths.toFixed(1)} {currentLang === 'en' ? 'months' : 'meses'} · {currentLang === 'en' ? 'profile range' : 'faixa do perfil'}: {iccriRange.mesesMin} {currentLang === 'en' ? 'to' : 'a'} {iccriRange.mesesMax} {currentLang === 'en' ? 'months' : 'meses'}
                 </p>
+                <p className="text-xs font-light text-white/50 mt-4 leading-relaxed" data-testid="process-estimate-note">
+                  <span className="uppercase tracking-widest">{copy.estimatedDataLabel}:</span> {copy.estimatedDataText}
+                </p>
               </div>
             </div>
 
