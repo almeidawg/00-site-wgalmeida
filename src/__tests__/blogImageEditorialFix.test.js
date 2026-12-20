@@ -40,6 +40,29 @@ describe('correcoes editoriais de imagem do blog', () => {
     }
   });
 
+  it('fotos remotas sao gratuitas do Unsplash (sem Unsplash+) e tem texto alternativo', () => {
+    for (const slug of slugs) {
+      for (const variant of ['hero', 'card']) {
+        const asset = getBlogImageAsset({ slug, variant });
+        if (asset.source !== 'unsplash') continue;
+        expect(asset.src, slug).toMatch(/^https:\/\/images\.unsplash\.com\/photo-/);
+        expect(asset.src).not.toMatch(/plus\.unsplash/);
+        expect(asset.alt, `${slug}/${variant}`).toBeTruthy();
+      }
+    }
+  });
+
+  it('cobre os 4 posts que estavam sem foto propria coerente', () => {
+    for (const slug of [
+      'arquiteto-vs-mestre-de-obras-direto',
+      'bim-construcao-civil-como-funciona',
+      'marcenaria-sob-medida-vs-planejados',
+      'reforma-saiu-mais-caro-o-que-fazer',
+    ]) {
+      expect(slugs).toContain(slug);
+    }
+  });
+
   it('o post renderiza um unico formulario de lead e um CTA de WhatsApp', () => {
     const src = readFileSync(join(process.cwd(), 'src/pages/Blog.jsx'), 'utf8');
     expect(src.match(/<BlogLeadCapture /g)).toHaveLength(1);
