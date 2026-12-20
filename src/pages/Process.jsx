@@ -41,8 +41,10 @@ const TIMELINE_CONTENT = {
     stageListLabel: 'Etapas principais',
     stagePanelLabel: 'Detalhamento da etapa',
     estimatedDataLabel: 'Leitura estimativa',
-    estimatedDataText: 'Os tempos desta tela são estimativas orientativas, calculadas localmente a partir da metodologia WG Almeida. Os tempos variam conforme metragem, escopo e dinâmica da obra.',
+    estimatedDataText: 'Os tempos desta tela são estimativas orientativas, proporcionais à metragem e baseadas nas faixas de prazo da metodologia interna WG (ICCRI). Variam conforme escopo e dinâmica da obra.',
     durationUnit: 'semanas',
+    monthsWithin: '{months} meses · dentro da faixa do perfil ({min} a {max} meses)',
+    monthsBeyond: '{months} meses · estimativa estendida além da faixa do perfil ({min} a {max} meses), limitada a {floor} a {ceil} meses',
     areaUnit: 'm²',
     ctaTitle: 'Quer transformar essa estimativa em um cronograma real?',
     ctaText: 'A partir do briefing, da metragem e do escopo do projeto, estruturamos a sequência executiva com muito mais previsibilidade.',
@@ -75,8 +77,10 @@ const TIMELINE_CONTENT = {
     stageListLabel: 'Main stages',
     stagePanelLabel: 'Stage details',
     estimatedDataLabel: 'Estimated reading',
-    estimatedDataText: 'The times on this screen are guideline estimates, calculated locally from the WG Almeida methodology. Times vary according to area, scope and work dynamics.',
+    estimatedDataText: 'The times on this screen are guideline estimates, proportional to the area and based on the timeline ranges of the WG internal methodology (ICCRI). They vary according to scope and work dynamics.',
     durationUnit: 'weeks',
+    monthsWithin: '{months} months · within the profile range ({min} to {max} months)',
+    monthsBeyond: '{months} months · estimate extended beyond the profile range ({min} to {max} months), capped at {floor} to {ceil} months',
     areaUnit: 'sqm',
     ctaTitle: 'Want to transform this estimate into a real schedule?',
     ctaText: 'Based on the briefing, area and project scope, we structure the executive sequence with much more predictability.',
@@ -302,6 +306,31 @@ function formatArea(value, unit = 'm²') {
   return `${Math.round(value)} ${unit}`;
 }
 
+// Prazos de referencia do ICCRI (tabela iccri_perfis_obra). Estimativa, nao historico de obras entregues.
+// Reta por (areaMin, mesesMin) e (areaMax, mesesMax), estendida a todo o slider; piso/teto de perfis ICCRI.
+const ICCRI_PRAZOS = {
+  reform: { codigo: 'REFORMA-INT', areaMin: 30, areaMax: 300, mesesMin: 2, mesesMax: 8, pisoMeses: 1, tetoMeses: 12 },
+  build: { codigo: 'CONST-RES-MED', areaMin: 80, areaMax: 300, mesesMin: 8, mesesMax: 18, pisoMeses: 6, tetoMeses: 24 },
+};
+
+const WEEKS_PER_MONTH = 4.345;
+
+const getPrazos = (projectType) => ICCRI_PRAZOS[projectType] || ICCRI_PRAZOS.reform;
+
+const formatMonths = (value, lang) =>
+  value.toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function fillTemplate(template, values) {
+  return Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
+}
+
+function iccriMonths(projectType, area) {
+  const p = getPrazos(projectType);
+  const slope = (p.mesesMax - p.mesesMin) / (p.areaMax - p.areaMin);
+  const months = p.mesesMin + slope * (area - p.areaMin);
+  return clamp(months, p.pisoMeses, p.tetoMeses);
+}
+
 const areaProfile = (area, projectType, t) => {
   const maxArea = 500;
   const minArea = 20;
@@ -334,11 +363,23 @@ const Process = () => {
   const minProfile = areaProfile(20, projectType, t);
   const maxProfile = areaProfile(500, projectType, t);
   
+  const totalMonths = iccriMonths(projectType, area);
+  const targetWeeks = totalMonths * WEEKS_PER_MONTH;
+  const baseSum = stages.reduce((sum, stage) => sum + stage.baseWeeks, 0);
   const adjustedStages = stages.map((stage) => ({
     ...stage,
-    duration: Math.max(0.8, Math.round(stage.baseWeeks * profile.factor * 2) / 2),
+    duration: Math.max(0.5, Math.round((stage.baseWeeks / baseSum) * targetWeeks * 2) / 2),
   }));
   const totalDuration = adjustedStages.reduce((sum, stage) => sum + stage.duration, 0);
+  const iccriRange = getPrazos(projectType);
+  const outsideProfile = area < iccriRange.areaMin || area > iccriRange.areaMax;
+  const monthsText = fillTemplate(outsideProfile ? copy.monthsBeyond : copy.monthsWithin, {
+    months: formatMonths(totalMonths, currentLang),
+    min: iccriRange.mesesMin,
+    max: iccriRange.mesesMax,
+    floor: iccriRange.pisoMeses,
+    ceil: iccriRange.tetoMeses,
+  });
 
   const leadWhatsappHref = useMemo(() => {
     const summary = [
@@ -457,6 +498,12 @@ const Process = () => {
                 </div>
                 <p className="text-sm font-light text-white/70 leading-relaxed">
                   {projectType === 'reform' ? copy.focusReform : copy.focusBuild}
+                </p>
+                <p className="text-xs font-light text-white/80 mt-3" data-testid="process-iccri-months">
+                  {monthsText}
+                </p>
+                <p className="text-xs font-light text-white/50 mt-4 leading-relaxed" data-testid="process-estimate-note">
+                  <span className="uppercase tracking-widest">{copy.estimatedDataLabel}:</span> {copy.estimatedDataText}
                 </p>
               </div>
             </div>

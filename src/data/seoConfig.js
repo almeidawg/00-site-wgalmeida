@@ -157,6 +157,11 @@ export const SEO_CONFIG = {
     "Arquitetura Corporativa SP | Grupo WG Almeida",
     "Projetos corporativos e comerciais em São Paulo com método Turn Key."
   ),
+  "/consultoria-arquitetura": page(
+    "/consultoria-arquitetura",
+    "Consultoria de Arquitetura e Interiores | Grupo WG Almeida",
+    "Consultoria de arquitetura e interiores online ou presencial, com diagnóstico, direção de layout e prévia de custos."
+  ),
   "/construtora-alto-padrao-sp": page(
     "/construtora-alto-padrao-sp",
     "Construtora Alto Padrão SP | Grupo WG Almeida",

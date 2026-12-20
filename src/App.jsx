@@ -110,6 +110,7 @@ function ObraEasyParceiroRedirect() {
 const ConstrutoraAltoPadraoSP = lazy(() => import('@/pages/ConstrutoraAltoPadraoSP'))
 const ReformaApartamentoSP = lazy(() => import('@/pages/ReformaApartamentoSP'))
 const ArquiteturaCorporativa = lazy(() => import('@/pages/ArquiteturaCorporativa'))
+const ConsultoriaArquitetura = lazy(() => import('@/pages/ConsultoriaArquitetura'))
 const ObraTurnKey = lazy(() => import('@/pages/ObraTurnKey'))
 
 // Landing Pages Serviço + Bairro (SEO Local)
@@ -440,6 +441,7 @@ function App() {
               <Route path="/construtora-alto-padrao-sp" element={<ConstrutoraAltoPadraoSP />} />
               <Route path="/reforma-apartamento-sp" element={<ReformaApartamentoSP />} />
               <Route path="/arquitetura-corporativa" element={<ArquiteturaCorporativa />} />
+              <Route path="/consultoria-arquitetura" element={<ConsultoriaArquitetura />} />
               <Route path="/obra-turn-key" element={<ObraTurnKey />} />
               <Route
                 path="/turn-key/alto_padrao"
