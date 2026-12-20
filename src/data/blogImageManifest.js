@@ -1,6 +1,7 @@
 import { BLOG_UNSPLASH_MANIFEST } from './blogUnsplashManifest.generated.js';
 import BLOG_IMAGE_OVERRIDES from './blogImageOverrides.generated.js';
 import BLOG_IMAGE_OVERRIDES_CANONICAL from './blogImageOverrides.canonical.js';
+import BLOG_IMAGE_OVERRIDES_EDITORIAL from './blogImageOverridesEditorial20261220.js';
 import { buildCloudinaryEditorialUrl } from '../utils/cloudinaryEditorial.js';
 import { withBasePath } from '../utils/assetPaths.js';
 
@@ -1170,7 +1171,9 @@ export const getBlogManifestEntry = (slug) => {
     sourceOverrideEntry,
     curatedWithCanonicalFallback,
   );
-  const withLocalUnsplash = mergeManifestEntries(localUnsplashEntry, persistedEntry);
+  const editorialEntry = BLOG_IMAGE_OVERRIDES_EDITORIAL?.slugs?.[slug] || null;
+  const withEditorial = mergeManifestEntries(editorialEntry, persistedEntry);
+  const withLocalUnsplash = mergeManifestEntries(localUnsplashEntry, withEditorial);
   return mergeManifestEntries(localUploadEntry, withLocalUnsplash);
 };
 

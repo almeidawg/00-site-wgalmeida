@@ -37,6 +37,7 @@ import ICCRILinksBlock from '@/components/ICCRILinksBlock';
 import SmartCTA from '@/components/SmartCTA';
 import BlogEngagementPanel from '@/components/blog/BlogEngagementPanel';
 import BlogLeadCapture from '@/components/blog/BlogLeadCapture';
+import { COMPANY } from '@/data/company';
 import BlogMoodboardPanel from '@/components/blog/BlogMoodboardPanel';
 import CommercialGovernancePanel from '@/components/blog/CommercialGovernancePanel';
 import EditorialThemeBadge from '@/components/blog/EditorialThemeBadge';
@@ -1064,7 +1065,19 @@ const Blog = () => {
 
               <BlogMoodboardPanel article={selectedArticle} />
 
-              <BlogLeadCapture article={selectedArticle} placement="pre_engagement" />
+              <div className="my-8 flex flex-col items-start gap-3 rounded-2xl border border-gray-200 bg-white p-6 sm:flex-row sm:items-center sm:justify-between" data-testid="blog-whatsapp-cta">
+                <p className="text-base text-gray-800">
+                  Prefere conversar agora sobre este tema? Fale com a equipe pelo WhatsApp.
+                </p>
+                <a
+                  href={`${COMPANY.whatsapp}?text=${encodeURIComponent(`Olá, li o artigo "${selectedArticle?.title || ''}" e gostaria de conversar.`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-hero-outline whitespace-nowrap"
+                >
+                  Falar no WhatsApp
+                </a>
+              </div>
 
               <BlogEngagementPanel
                 article={selectedArticle}
