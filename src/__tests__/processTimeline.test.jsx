@@ -1,5 +1,6 @@
 import React from 'react';
-import processSource from '@/pages/Process.jsx?raw';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -104,6 +105,7 @@ describe('timeline de /processo proporcional a metragem (ICCRI)', () => {
     setScenario(container, 'reform', 160);
     expect(readTotals(container).monthsText).toContain('dentro da faixa do perfil (2 a 8 meses)');
     expect(screen.getByTestId('process-estimate-note').textContent).toContain('metodologia interna WG (ICCRI)');
+    const processSource = readFileSync(join(process.cwd(), 'src/pages/Process.jsx'), 'utf8');
     expect(processSource).toContain('WG internal methodology (ICCRI)');
     expect(processSource).not.toContain('calculadas localmente a partir da metodologia WG Almeida');
   });

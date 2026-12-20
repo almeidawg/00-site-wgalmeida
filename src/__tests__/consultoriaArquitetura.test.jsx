@@ -1,13 +1,17 @@
 import React from 'react';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import ConsultoriaArquitetura from '@/pages/ConsultoriaArquitetura';
 import { ETAPAS, FAQ, MODALIDADES } from '@/data/consultoriaArquitetura';
-import pageSource from '@/pages/ConsultoriaArquitetura.jsx?raw';
-import dataSource from '@/data/consultoriaArquitetura.js?raw';
-import appSource from '@/App.jsx?raw';
-import seoSource from '@/data/seoConfig.js?raw';
+
+const read = (file) => readFileSync(join(process.cwd(), file), 'utf8');
+const pageSource = read('src/pages/ConsultoriaArquitetura.jsx');
+const dataSource = read('src/data/consultoriaArquitetura.js');
+const appSource = read('src/App.jsx');
+const seoSource = read('src/data/seoConfig.js');
 
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 
