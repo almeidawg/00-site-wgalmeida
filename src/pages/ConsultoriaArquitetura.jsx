@@ -149,6 +149,15 @@ const Fade = ({ children, delay = 0, className = '' }) => (
   </motion.div>
 );
 
+const RequestButton = () => (
+  <Link to="/solicite-proposta">
+    <Button className="btn-apple">
+      Solicitar consultoria
+      <ArrowRight className="ml-2 w-5 h-5" />
+    </Button>
+  </Link>
+);
+
 const SectionHeader = ({ kicker, title }) => (
   <Fade className="text-center mb-12">
     <span className="text-wg-orange font-light text-sm tracking-[0.18em] uppercase mb-4 block">{kicker}</span>
@@ -215,12 +224,7 @@ const ConsultoriaArquitetura = () => {
               Online ou presencial.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/solicite-proposta">
-                <Button className="btn-apple">
-                  Solicitar consultoria
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
+              <RequestButton />
               <a href="#como-funciona" className="btn-hero-outline">
                 Como funciona
               </a>
@@ -341,12 +345,7 @@ const ConsultoriaArquitetura = () => {
               Envie fotos e medidas e receba a indicação da modalidade certa, com o valor antes de contratar.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/solicite-proposta">
-                <Button className="btn-apple">
-                  Solicitar consultoria
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
-              </Link>
+              <RequestButton />
               <a href={`tel:${COMPANY.phoneRaw}`} className="btn-hero-outline">
                 <Phone className="w-5 h-5" />
                 {COMPANY.phone}

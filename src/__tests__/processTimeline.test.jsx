@@ -11,22 +11,10 @@ vi.mock('@/components/ResponsiveWebpImage', () => ({
   default: (props) => <img alt={props.alt || ''} />,
 }));
 
-vi.mock('@/lib/motion-lite', () => {
-  const strip = ({ initial, animate, exit, transition, whileInView, whileHover, whileTap, viewport, variants, layout, ...rest }) => rest;
-  const make = (Tag) => ({ children, ...props }) => <Tag {...strip(props)}>{children}</Tag>;
-  return {
-    motion: new Proxy({}, { get: (_target, tag) => make(tag) }),
-    AnimatePresence: ({ children }) => <>{children}</>,
-  };
-});
-
-vi.mock('react-i18next', async (importOriginal) => {
-  const actual = await importOriginal();
-  return {
-    ...actual,
-    useTranslation: () => ({ t: (key) => key, i18n: { language: 'pt', resolvedLanguage: 'pt' } }),
-  };
-});
+vi.mock('react-i18next', async (importOriginal) => ({
+  ...(await importOriginal()),
+  useTranslation: () => ({ t: (key) => key, i18n: { language: 'pt', resolvedLanguage: 'pt' } }),
+}));
 
 afterEach(() => cleanup());
 
