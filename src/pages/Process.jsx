@@ -41,7 +41,7 @@ const TIMELINE_CONTENT = {
     stageListLabel: 'Etapas principais',
     stagePanelLabel: 'Detalhamento da etapa',
     estimatedDataLabel: 'Leitura estimativa',
-    estimatedDataText: 'Os tempos desta tela são estimativas orientativas, calculadas localmente a partir da metodologia WG Almeida. Os tempos variam conforme metragem, escopo e dinâmica da obra.',
+    estimatedDataText: 'Os tempos desta tela são estimativas orientativas, proporcionais à metragem e baseadas nas faixas de prazo do ICCRI. Variam conforme escopo e dinâmica da obra.',
     durationUnit: 'semanas',
     areaUnit: 'm²',
     ctaTitle: 'Quer transformar essa estimativa em um cronograma real?',
@@ -75,7 +75,7 @@ const TIMELINE_CONTENT = {
     stageListLabel: 'Main stages',
     stagePanelLabel: 'Stage details',
     estimatedDataLabel: 'Estimated reading',
-    estimatedDataText: 'The times on this screen are guideline estimates, calculated locally from the WG Almeida methodology. Times vary according to area, scope and work dynamics.',
+    estimatedDataText: 'The times on this screen are guideline estimates, proportional to the area and based on ICCRI timeline ranges. They vary according to scope and work dynamics.',
     durationUnit: 'weeks',
     areaUnit: 'sqm',
     ctaTitle: 'Want to transform this estimate into a real schedule?',
@@ -302,6 +302,22 @@ function formatArea(value, unit = 'm²') {
   return `${Math.round(value)} ${unit}`;
 }
 
+// Prazos de referencia do ICCRI (tabela iccri_perfis_obra). Estimativa, nao historico de obras entregues.
+// Reta por (areaMin, mesesMin) e (areaMax, mesesMax), estendida a todo o slider; piso/teto de perfis ICCRI.
+const ICCRI_PRAZOS = {
+  reform: { codigo: 'REFORMA-INT', areaMin: 30, areaMax: 300, mesesMin: 2, mesesMax: 8, pisoMeses: 1, tetoMeses: 12 },
+  build: { codigo: 'CONST-RES-MED', areaMin: 80, areaMax: 300, mesesMin: 8, mesesMax: 18, pisoMeses: 6, tetoMeses: 24 },
+};
+
+const WEEKS_PER_MONTH = 4.345;
+
+function iccriMonths(projectType, area) {
+  const p = ICCRI_PRAZOS[projectType] || ICCRI_PRAZOS.reform;
+  const slope = (p.mesesMax - p.mesesMin) / (p.areaMax - p.areaMin);
+  const months = p.mesesMin + slope * (area - p.areaMin);
+  return clamp(months, p.pisoMeses, p.tetoMeses);
+}
+
 const areaProfile = (area, projectType, t) => {
   const maxArea = 500;
   const minArea = 20;
@@ -334,11 +350,15 @@ const Process = () => {
   const minProfile = areaProfile(20, projectType, t);
   const maxProfile = areaProfile(500, projectType, t);
   
+  const totalMonths = iccriMonths(projectType, area);
+  const targetWeeks = totalMonths * WEEKS_PER_MONTH;
+  const baseSum = stages.reduce((sum, stage) => sum + stage.baseWeeks, 0);
   const adjustedStages = stages.map((stage) => ({
     ...stage,
-    duration: Math.max(0.8, Math.round(stage.baseWeeks * profile.factor * 2) / 2),
+    duration: Math.max(0.5, Math.round((stage.baseWeeks / baseSum) * targetWeeks * 2) / 2),
   }));
   const totalDuration = adjustedStages.reduce((sum, stage) => sum + stage.duration, 0);
+  const iccriRange = ICCRI_PRAZOS[projectType];
 
   const leadWhatsappHref = useMemo(() => {
     const summary = [
@@ -457,6 +477,9 @@ const Process = () => {
                 </div>
                 <p className="text-sm font-light text-white/70 leading-relaxed">
                   {projectType === 'reform' ? copy.focusReform : copy.focusBuild}
+                </p>
+                <p className="text-xs font-light text-white/60 mt-3" data-testid="process-iccri-months">
+                  {totalMonths.toFixed(1)} {currentLang === 'en' ? 'months' : 'meses'} · {currentLang === 'en' ? 'profile range' : 'faixa do perfil'}: {iccriRange.mesesMin} {currentLang === 'en' ? 'to' : 'a'} {iccriRange.mesesMax} {currentLang === 'en' ? 'months' : 'meses'}
                 </p>
               </div>
             </div>
