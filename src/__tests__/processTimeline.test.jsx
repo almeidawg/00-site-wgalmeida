@@ -1,5 +1,5 @@
 import React from 'react';
-import { readFileSync } from 'node:fs';
+import processSource from '@/pages/Process.jsx?raw';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -35,7 +35,7 @@ function setScenario(container, projectType, area) {
 function readTotals(container) {
   const weeks = Number(container.querySelector('.text-5xl').textContent.trim().split(/\s+/)[0]);
   const monthsText = screen.getByTestId('process-iccri-months').textContent;
-  const months = Number(monthsText.trim().split(/\s+/)[0]);
+  const months = Number(monthsText.trim().split(/\s+/)[0].replace(',', '.'));
   return { weeks, months, monthsText };
 }
 
@@ -102,10 +102,28 @@ describe('timeline de /processo proporcional a metragem (ICCRI)', () => {
   it('mostra a faixa do perfil ICCRI e mantem o texto de transparencia atualizado nos dois idiomas', () => {
     const { container } = renderProcess();
     setScenario(container, 'reform', 160);
-    expect(readTotals(container).monthsText).toContain('faixa do perfil: 2 a 8 meses');
-    expect(screen.getByTestId('process-estimate-note').textContent).toContain('baseadas nas faixas de prazo do ICCRI');
-    const source = readFileSync('src/pages/Process.jsx', 'utf8');
-    expect(source).toContain('proportional to the area and based on ICCRI timeline ranges');
-    expect(source).not.toContain('calculadas localmente a partir da metodologia WG Almeida');
+    expect(readTotals(container).monthsText).toContain('dentro da faixa do perfil (2 a 8 meses)');
+    expect(screen.getByTestId('process-estimate-note').textContent).toContain('metodologia interna WG (ICCRI)');
+    expect(processSource).toContain('WG internal methodology (ICCRI)');
+    expect(processSource).not.toContain('calculadas localmente a partir da metodologia WG Almeida');
+  });
+
+  it('avisa quando a metragem esta fora da faixa do perfil, sem contradizer o numero exibido', () => {
+    const { container } = renderProcess();
+    setScenario(container, 'reform', 500);
+    const reform = readTotals(container);
+    expect(reform.months).toBe(12);
+    expect(reform.monthsText).toContain('além da faixa do perfil (2 a 8 meses)');
+    expect(reform.monthsText).toContain('limitada a 1 a 12 meses');
+    setScenario(container, 'build', 20);
+    const build = readTotals(container);
+    expect(build.months).toBe(6);
+    expect(build.monthsText).toContain('limitada a 6 a 24 meses');
+  });
+
+  it('usa virgula decimal em pt-BR', () => {
+    const { container } = renderProcess();
+    setScenario(container, 'reform', 160);
+    expect(readTotals(container).monthsText).toMatch(/^\d+,\d meses/);
   });
 });

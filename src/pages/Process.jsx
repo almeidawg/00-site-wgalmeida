@@ -41,8 +41,10 @@ const TIMELINE_CONTENT = {
     stageListLabel: 'Etapas principais',
     stagePanelLabel: 'Detalhamento da etapa',
     estimatedDataLabel: 'Leitura estimativa',
-    estimatedDataText: 'Os tempos desta tela são estimativas orientativas, proporcionais à metragem e baseadas nas faixas de prazo do ICCRI. Variam conforme escopo e dinâmica da obra.',
+    estimatedDataText: 'Os tempos desta tela são estimativas orientativas, proporcionais à metragem e baseadas nas faixas de prazo da metodologia interna WG (ICCRI). Variam conforme escopo e dinâmica da obra.',
     durationUnit: 'semanas',
+    monthsWithin: '{months} meses · dentro da faixa do perfil ({min} a {max} meses)',
+    monthsBeyond: '{months} meses · estimativa estendida além da faixa do perfil ({min} a {max} meses), limitada a {floor} a {ceil} meses',
     areaUnit: 'm²',
     ctaTitle: 'Quer transformar essa estimativa em um cronograma real?',
     ctaText: 'A partir do briefing, da metragem e do escopo do projeto, estruturamos a sequência executiva com muito mais previsibilidade.',
@@ -75,8 +77,10 @@ const TIMELINE_CONTENT = {
     stageListLabel: 'Main stages',
     stagePanelLabel: 'Stage details',
     estimatedDataLabel: 'Estimated reading',
-    estimatedDataText: 'The times on this screen are guideline estimates, proportional to the area and based on ICCRI timeline ranges. They vary according to scope and work dynamics.',
+    estimatedDataText: 'The times on this screen are guideline estimates, proportional to the area and based on the timeline ranges of the WG internal methodology (ICCRI). They vary according to scope and work dynamics.',
     durationUnit: 'weeks',
+    monthsWithin: '{months} months · within the profile range ({min} to {max} months)',
+    monthsBeyond: '{months} months · estimate extended beyond the profile range ({min} to {max} months), capped at {floor} to {ceil} months',
     areaUnit: 'sqm',
     ctaTitle: 'Want to transform this estimate into a real schedule?',
     ctaText: 'Based on the briefing, area and project scope, we structure the executive sequence with much more predictability.',
@@ -311,8 +315,17 @@ const ICCRI_PRAZOS = {
 
 const WEEKS_PER_MONTH = 4.345;
 
+const getPrazos = (projectType) => ICCRI_PRAZOS[projectType] || ICCRI_PRAZOS.reform;
+
+const formatMonths = (value, lang) =>
+  value.toLocaleString(lang === 'en' ? 'en-US' : 'pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+function fillTemplate(template, values) {
+  return Object.entries(values).reduce((text, [key, value]) => text.replace(`{${key}}`, value), template);
+}
+
 function iccriMonths(projectType, area) {
-  const p = ICCRI_PRAZOS[projectType] || ICCRI_PRAZOS.reform;
+  const p = getPrazos(projectType);
   const slope = (p.mesesMax - p.mesesMin) / (p.areaMax - p.areaMin);
   const months = p.mesesMin + slope * (area - p.areaMin);
   return clamp(months, p.pisoMeses, p.tetoMeses);
@@ -358,7 +371,15 @@ const Process = () => {
     duration: Math.max(0.5, Math.round((stage.baseWeeks / baseSum) * targetWeeks * 2) / 2),
   }));
   const totalDuration = adjustedStages.reduce((sum, stage) => sum + stage.duration, 0);
-  const iccriRange = ICCRI_PRAZOS[projectType];
+  const iccriRange = getPrazos(projectType);
+  const outsideProfile = area < iccriRange.areaMin || area > iccriRange.areaMax;
+  const monthsText = fillTemplate(outsideProfile ? copy.monthsBeyond : copy.monthsWithin, {
+    months: formatMonths(totalMonths, currentLang),
+    min: iccriRange.mesesMin,
+    max: iccriRange.mesesMax,
+    floor: iccriRange.pisoMeses,
+    ceil: iccriRange.tetoMeses,
+  });
 
   const leadWhatsappHref = useMemo(() => {
     const summary = [
@@ -478,8 +499,8 @@ const Process = () => {
                 <p className="text-sm font-light text-white/70 leading-relaxed">
                   {projectType === 'reform' ? copy.focusReform : copy.focusBuild}
                 </p>
-                <p className="text-xs font-light text-white/60 mt-3" data-testid="process-iccri-months">
-                  {totalMonths.toFixed(1)} {currentLang === 'en' ? 'months' : 'meses'} · {currentLang === 'en' ? 'profile range' : 'faixa do perfil'}: {iccriRange.mesesMin} {currentLang === 'en' ? 'to' : 'a'} {iccriRange.mesesMax} {currentLang === 'en' ? 'months' : 'meses'}
+                <p className="text-xs font-light text-white/80 mt-3" data-testid="process-iccri-months">
+                  {monthsText}
                 </p>
                 <p className="text-xs font-light text-white/50 mt-4 leading-relaxed" data-testid="process-estimate-note">
                   <span className="uppercase tracking-widest">{copy.estimatedDataLabel}:</span> {copy.estimatedDataText}

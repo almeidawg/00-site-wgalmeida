@@ -1,9 +1,13 @@
 import React from 'react';
-import { readFileSync } from 'node:fs';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import ConsultoriaArquitetura, { ETAPAS, MODALIDADES, FAQ } from '@/pages/ConsultoriaArquitetura';
+import ConsultoriaArquitetura from '@/pages/ConsultoriaArquitetura';
+import { ETAPAS, FAQ, MODALIDADES } from '@/data/consultoriaArquitetura';
+import pageSource from '@/pages/ConsultoriaArquitetura.jsx?raw';
+import dataSource from '@/data/consultoriaArquitetura.js?raw';
+import appSource from '@/App.jsx?raw';
+import seoSource from '@/data/seoConfig.js?raw';
 
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 
@@ -17,12 +21,13 @@ const renderPage = () =>
 afterEach(() => cleanup());
 
 describe('landing /consultoria-arquitetura', () => {
-  it('renderiza h1 e os CTAs para solicitar consultoria', () => {
-    renderPage();
+  it('renderiza h1 e CTAs como links validos (sem botao dentro de link)', () => {
+    const { container } = renderPage();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toMatch(/Decida certo/);
     const ctas = screen.getAllByRole('link', { name: /Solicitar consultoria/ });
     expect(ctas.length).toBeGreaterThanOrEqual(2);
     ctas.forEach((a) => expect(a.getAttribute('href')).toBe('/solicite-proposta'));
+    expect(container.querySelectorAll('a button').length).toBe(0);
   });
 
   it('mostra as 4 etapas do metodo e as 3 modalidades', () => {
@@ -32,21 +37,28 @@ describe('landing /consultoria-arquitetura', () => {
     MODALIDADES.forEach((m) => expect(screen.getByText(m.titulo)).toBeTruthy());
   });
 
-  it('declara o que nao esta incluido e nao inventa preco', () => {
+  it('declara o que nao esta incluido, nao inventa preco e define o ICCRI como metodologia interna', () => {
     renderPage();
     expect(screen.getByText(/O que não está incluído/)).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/R\$\s?\d/);
+    expect(document.body.textContent).toContain('metodologia interna WG, ICCRI');
     expect(FAQ.length).toBeGreaterThanOrEqual(4);
   });
 
-  it('nao usa travessao nem emoji no texto', () => {
-    const src = readFileSync('src/pages/ConsultoriaArquitetura.jsx', 'utf8');
-    expect(src).not.toMatch(/\u2014/);
-    expect(src).not.toMatch(/\p{Extended_Pictographic}/u);
+  it('imagem decorativa do hero tem alt vazio', () => {
+    const { container } = renderPage();
+    expect(container.querySelector('img').getAttribute('alt')).toBe('');
   });
 
-  it('a rota esta registrada no App', () => {
-    const app = readFileSync('src/App.jsx', 'utf8');
-    expect(app).toMatch(/path="\/consultoria-arquitetura"/);
+  it('nao usa travessao nem emoji no texto', () => {
+    [pageSource, dataSource].forEach((src) => {
+      expect(src).not.toMatch(/\u2014/);
+      expect(src).not.toMatch(/\p{Extended_Pictographic}/u);
+    });
+  });
+
+  it('a rota esta registrada no App e no seoConfig', () => {
+    expect(appSource).toMatch(/path="\/consultoria-arquitetura"/);
+    expect(seoSource).toMatch(/"\/consultoria-arquitetura": page\(/);
   });
 });
