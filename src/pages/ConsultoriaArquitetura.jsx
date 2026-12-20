@@ -149,6 +149,20 @@ const Fade = ({ children, delay = 0, className = '' }) => (
   </motion.div>
 );
 
+const SectionHeader = ({ kicker, title }) => (
+  <Fade className="text-center mb-12">
+    <span className="text-wg-orange font-light text-sm tracking-[0.18em] uppercase mb-4 block">{kicker}</span>
+    <h2 className="text-3xl md:text-4xl font-inter font-light text-wg-black">{title}</h2>
+  </Fade>
+);
+
+const CheckItem = ({ children }) => (
+  <li className="flex items-start gap-2 text-wg-gray">
+    <CheckCircle className="w-4 h-4 text-wg-green flex-shrink-0 mt-1" />
+    <span className="font-light">{children}</span>
+  </li>
+);
+
 const ConsultoriaArquitetura = () => {
   const schema = {
     '@context': 'https://schema.org',
@@ -217,14 +231,7 @@ const ConsultoriaArquitetura = () => {
 
       <section className="section-padding bg-white">
         <div className="container-custom">
-          <Fade className="text-center mb-12">
-            <span className="text-wg-orange font-light text-sm tracking-[0.18em] uppercase mb-4 block">
-              O que evitamos
-            </span>
-            <h2 className="text-3xl md:text-4xl font-inter font-light text-wg-black">
-              Os erros mais caros acontecem antes da obra
-            </h2>
-          </Fade>
+          <SectionHeader kicker="O que evitamos" title="Os erros mais caros acontecem antes da obra" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {DORES.map((d, i) => (
               <Fade key={d.titulo} delay={i * 0.1} className="text-center">
@@ -238,14 +245,7 @@ const ConsultoriaArquitetura = () => {
 
       <section className="section-padding bg-wg-gray-light">
         <div className="container-custom">
-          <Fade className="text-center mb-12">
-            <span className="text-wg-orange font-light text-sm tracking-[0.18em] uppercase mb-4 block">
-              Modalidades
-            </span>
-            <h2 className="text-3xl md:text-4xl font-inter font-light text-wg-black">
-              Escolha o tamanho da ajuda que você precisa
-            </h2>
-          </Fade>
+          <SectionHeader kicker="Modalidades" title="Escolha o tamanho da ajuda que você precisa" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {MODALIDADES.map((m, i) => (
               <Fade key={m.titulo} delay={i * 0.15} className="bg-white rounded-2xl p-8 shadow-lg">
@@ -254,10 +254,7 @@ const ConsultoriaArquitetura = () => {
                 <p className="text-wg-gray mb-4 font-light">{m.para}</p>
                 <ul className="space-y-2">
                   {m.itens.map((item) => (
-                    <li key={item} className="flex items-start gap-2 text-wg-gray">
-                      <CheckCircle className="w-4 h-4 text-wg-green flex-shrink-0 mt-1" />
-                      <span className="font-light">{item}</span>
-                    </li>
+                    <CheckItem key={item}>{item}</CheckItem>
                   ))}
                 </ul>
               </Fade>
@@ -268,14 +265,7 @@ const ConsultoriaArquitetura = () => {
 
       <section id="como-funciona" className="section-padding bg-white">
         <div className="container-custom">
-          <Fade className="text-center mb-12">
-            <span className="text-wg-orange font-light text-sm tracking-[0.18em] uppercase mb-4 block">
-              Como funciona
-            </span>
-            <h2 className="text-3xl md:text-4xl font-inter font-light text-wg-black">
-              Quatro etapas, do atendimento à solução
-            </h2>
-          </Fade>
+          <SectionHeader kicker="Como funciona" title="Quatro etapas, do atendimento à solução" />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
             {ETAPAS.map((e, i) => (
               <Fade key={e.titulo} delay={i * 0.1} className="bg-wg-gray-light rounded-2xl p-6">
@@ -305,10 +295,7 @@ const ConsultoriaArquitetura = () => {
             <h3 className="text-xl font-inter font-light text-wg-black mb-4">O que você recebe</h3>
             <ul className="space-y-2">
               {ENTREGAVEIS.map((item) => (
-                <li key={item} className="flex items-start gap-2 text-wg-gray">
-                  <CheckCircle className="w-4 h-4 text-wg-green flex-shrink-0 mt-1" />
-                  <span className="font-light">{item}</span>
-                </li>
+                <CheckItem key={item}>{item}</CheckItem>
               ))}
             </ul>
           </Fade>

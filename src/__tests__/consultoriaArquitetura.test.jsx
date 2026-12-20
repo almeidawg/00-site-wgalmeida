@@ -7,12 +7,6 @@ import ConsultoriaArquitetura, { ETAPAS, MODALIDADES, FAQ } from '@/pages/Consul
 
 vi.mock('@/components/SEO', () => ({ default: () => null }));
 
-vi.mock('@/lib/motion-lite', () => {
-  const strip = ({ initial, animate, exit, transition, whileInView, whileHover, whileTap, viewport, variants, layout, ...rest }) => rest;
-  const make = (Tag) => ({ children, ...props }) => <Tag {...strip(props)}>{children}</Tag>;
-  return { motion: new Proxy({}, { get: (_target, tag) => make(tag) }) };
-});
-
 const renderPage = () =>
   render(
     <MemoryRouter>
