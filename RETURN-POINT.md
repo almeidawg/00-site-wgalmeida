@@ -1,6 +1,6 @@
 # RETURN POINT — Brand Canonical WG Almeida
 
-Atualizado em: 2026-12-16
+Atualizado em: 2026-12-21
 Owner: William Almeida
 Branch: `main` (merged — branch canonical concluída)
 Base remota validada: `origin/main` em `533432f` (fix(mentoria) #157)
@@ -81,7 +81,34 @@ A formulação pública preferencial para tempo de mercado é `Desde 2011`. A da
 
 ## Histórico de Auditorias SEO Recorrentes
 
-### Auditoria 2026-12-16 (atual)
+### Auditoria 2026-12-21 (atual)
+
+| Métrica | Valor | Status |
+|---|---|---|
+| AI Readiness Score | 0/100¹ | ⚠️ PROXY BLOCK |
+| Rotas no sitemap (produção) | N/A¹ | ⚠️ PROXY BLOCK |
+| Rotas no sitemap (local public/) | 175 | ✅ OK (referência build anterior) |
+| PageSpeed LCP mobile | N/A | Sem API key (429) |
+| PageSpeed CLS mobile | N/A | Sem API key (429) |
+| PageSpeed LCP desktop | N/A | Sem API key (429) |
+
+**¹ Nota importante:** O score 0/100 e o sitemap de produção (0 `<loc>`) NÃO refletem o site. O sandbox bloqueia HTTPS de saída para `wgalmeida.com.br` via proxy (HTTP 403 — connect_rejected), idêntico às auditorias anteriores desde 2026-09-16. Os critérios CRÍTICO (score < 60, rotas < 145) não podem ser avaliados de forma válida; não tratar como regressão real. Referência sem bloqueio (2026-06-23): 100/100 e 161 rotas.
+
+**Alertas registrados pelo script (ambiente):**
+- `[ALTA]` Sitemap XML: fetch failed — bloqueio de proxy (não é falha do site)
+- `[MEDIA]` robots.txt: fetch failed — mesma causa
+- `[INFO]` PageSpeed: Rate limit 429 — sem `PAGESPEED_API_KEY`
+
+**Plano de ação (próximos 5 dias):**
+1. Liberar `wgalmeida.com.br` na política de rede do ambiente do agendamento (pendente desde 2026-09-16) — sem isso a auditoria não mede nada
+2. Configurar `PAGESPEED_API_KEY` para métricas Core Web Vitals reais
+3. Executar manualmente `node scripts/ai-readiness-audit.js` fora do sandbox e confirmar sitemap ≥ 145 rotas em produção
+4. Smoke test público em `/`, `/sobre`, `/buildtech` e `/mentoria` (LCP/CLS)
+5. Próxima auditoria: **2026-12-26**
+
+---
+
+### Auditoria 2026-12-16 (anterior)
 
 | Métrica | Valor | Status |
 |---|---|---|
@@ -145,26 +172,28 @@ A formulação pública preferencial para tempo de mercado é `Desde 2011`. A da
 
 ---
 
-### Auditoria 2026-12-06 (anterior)
+---
+
+### Auditoria 2026-12-11
 
 | Métrica | Valor | Status |
 |---|---|---|
 | AI Readiness Score | 0/100¹ | ⚠️ PROXY BLOCK |
 | Rotas no sitemap (produção) | N/A¹ | ⚠️ PROXY BLOCK |
-| Rotas no sitemap (local dist) | 175 | ✅ OK (referência build anterior) |
+| Rotas no sitemap (local public/) | 175 | ✅ OK (referência build anterior) |
 | PageSpeed LCP mobile | N/A | Sem API key (429) |
 | PageSpeed CLS mobile | N/A | Sem API key (429) |
 | PageSpeed LCP desktop | N/A | Sem API key (429) |
 
-**¹ Nota importante:** O score 0/100 e a falha no sitemap de produção NÃO são problemas reais do site. O ambiente de execução remota (cloud sandbox) continua bloqueando conexões HTTPS de saída para `wgalmeida.com.br` via proxy (fetch failed). Condição idêntica às auditorias anteriores (2026-11-26, 2026-11-21, 2026-11-06, 2026-10-31, 2026-10-26, 2026-10-21, 2026-09-21 e 2026-09-16). A auditoria de referência (2026-06-23, sem restrição de proxy) registrou score 100/100 e 161 rotas. O dist local continua com 175 rotas.
+**¹ Nota importante:** O score 0/100 e a falha no sitemap de produção NÃO são problemas reais do site. O ambiente de execução remota (cloud sandbox) continua bloqueando conexões HTTPS de saída para `wgalmeida.com.br` via proxy (HTTP 403 — connect_rejected). Condição idêntica às auditorias anteriores (2026-12-06, 2026-11-26, 2026-11-21, 2026-11-06, 2026-10-31, 2026-10-26, 2026-10-21, 2026-09-21 e 2026-09-16). A auditoria de referência (2026-06-23, sem restrição de proxy) registrou score 100/100 e 161 rotas. O sitemap local (public/) continua com 175 rotas.
 
-**Estado do repositório em 2026-12-06:**
-- Branch `main` está atualizada — HEAD em `4dcff9d` (chore(seo): relatórios JSON da auditoria 2026-11-26)
-- Commits recentes: chore(seo) auditoria 2026-11-26, fix(seo) #180 (Instagram JSON-LD), feat(mentoria) #179, perf(mentoria) #178, feat(mentoria) #177
+**Estado do repositório em 2026-12-11:**
+- Branch `main` está atualizada — HEAD em `2250b58` (chore(seo): relatórios JSON da auditoria 2026-12-06)
+- Commits recentes: chore(seo) 2026-12-06 (relatórios JSON), chore(seo) 2026-12-06 (auditoria), chore(seo) 2026-11-26, fix(seo) #180 (Instagram JSON-LD), feat(mentoria) #179
 - Sem alterações estruturais pendentes desde a última auditoria
 
 **Alertas registrados pelo script (ambiente):**
-- `[ALTA]` Sitemap XML: fetch failed — bloqueio de proxy do sandbox (não é falha do site)
+- `[ALTA]` Sitemap XML: fetch failed — bloqueio de proxy do sandbox HTTP 403 (não é falha do site)
 - `[MEDIA]` robots.txt: fetch failed — mesma causa acima
 - `[INFO]` PageSpeed: Rate limit 429 — sem `PAGESPEED_API_KEY` configurada — métricas Core Web Vitals indisponíveis
 
@@ -173,6 +202,6 @@ A formulação pública preferencial para tempo de mercado é `Desde 2011`. A da
 2. Verificar/solicitar exceção de proxy no sandbox para `wgalmeida.com.br` — ação recorrente pendente
 3. Validar que sitemap em produção reflete as 175 rotas do dist local após commits recentes
 4. Executar smoke test público em `/`, `/sobre`, `/buildtech` e `/mentoria` — validar LCP e CLS visualmente
-5. Próxima auditoria: **2026-12-11**
+5. Próxima auditoria: **2026-12-16**
 
-
+---
